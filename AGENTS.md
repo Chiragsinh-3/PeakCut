@@ -1,6 +1,8 @@
 # Working on PeakCut
 
-A short map for contributors and AI coding assistants.
+A short map for contributors and AI coding assistants. For how the parts fit together (diagrams of the video
+pipeline, live recording, posting, the request gate, the data folder, every route and thread), read
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before opening the code.
 
 ## Installing or updating PeakCut for someone
 

@@ -148,7 +148,7 @@ model (English) and FastConformer Arabic model, both released by NVIDIA under th
 licence (CC-BY-4.0). The Arabic model was converted for sherpa-onnx with `tools/export_arabic_model.py`.
 Data is kept per user: accounts in the database (SQLite on your own computer, PostgreSQL on a server), videos and
 clips in each user's own folder. [AGENTS.md](AGENTS.md) is a short map of the code for contributors and AI coding
-assistants.
+assistants, and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains how it all fits together, with diagrams.
 
 ## Where your videos and clips are kept
 

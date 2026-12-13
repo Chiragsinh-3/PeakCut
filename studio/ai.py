@@ -324,13 +324,23 @@ def _parse(text):
 
 
 # ---------------------------------------------------------------- one call
-def call(model: str, prompt: str, schema: dict, timeout: float | None = None):
+def call(model: str, prompt: str, schema: dict, timeout: float | None = None, video: str = "", low_res=False):
     """Ask one model. Returns (the parsed JSON answer, tokens sent, tokens written back).
 
     `timeout` is how long one answer may take. A live stream passes a short one, because a slow
-    answer must not stop the recording."""
+    answer must not stop the recording. `video` is a YouTube link for the model to watch: only Gemini
+    can, and `low_res` asks it to look at fewer details per frame so a long video fits."""
     how = PROVIDERS[provider()][2]
+    if video:
+        if how != "gemini":
+            raise AIError("Only Gemini can watch a video from its link.")
+        return _gemini(model, prompt, schema, timeout, video, low_res)
     return {"gemini": _gemini, "openai": _openai, "anthropic": _anthropic}[how](model, prompt, schema, timeout)
+
+
+def can_watch() -> bool:
+    """Can the AI in use watch a YouTube video by itself, from its link?"""
+    return ready() and provider() == "gemini"
 
 
 def see(prompt: str, image: bytes, timeout: float | None = None) -> tuple[str, int, int]:
@@ -387,16 +397,19 @@ def _gem(model: str) -> str:
     return model.removeprefix("models/")
 
 
-def _gemini(model, prompt, schema, timeout=None):
+def _gemini(model, prompt, schema, timeout=None, video="", low_res=False):
     url = f"{base_url()}/{_gem(model)}:generateContent"
     headers = {"x-goog-api-key": key()}
-    body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": 0.4, "responseMimeType": "application/json", "responseSchema": schema}}
+    watch = [{"fileData": {"fileUri": video, "mimeType": "video/mp4"}}] if video else []
+    gen = {"temperature": 0.4, "responseMimeType": "application/json", "responseSchema": schema}
+    if low_res:
+        gen["mediaResolution"] = "MEDIA_RESOLUTION_LOW"
+    body = {"contents": [{"role": "user", "parts": watch + [{"text": prompt}]}], "generationConfig": gen}
     r = httpx.post(url, json=body, headers=headers, timeout=timeout or 120)
     used_plain = False
     if r.status_code in (400, 422) and "api key" not in r.text.lower() and "api_key" not in r.text.lower():
         # Models like Gemma in the Gemini list support generateContent without responseSchema.
-        plain = {"contents": [{"role": "user", "parts": [{"text": _wrapped(prompt, schema)}]}]}
+        plain = {"contents": [{"role": "user", "parts": watch + [{"text": _wrapped(prompt, schema)}]}]}
         r = httpx.post(url, json=plain, headers=headers, timeout=timeout or 120)
         used_plain = True
     if r.status_code != 200:
