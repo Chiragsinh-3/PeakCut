@@ -111,7 +111,7 @@ _lock = threading.RLock()
 on_clip_ready: list = []   # callbacks (job, clip), run once when a clip first finishes
 
 DEFAULTS = {"max_clips": 6, "min_len": 15, "max_len": 60, "style": "bounce", "layout": "blur", "quality": 720,
-            "range_start": None, "range_end": None, "captions": True, "hook_text": "", "description_text": "",
+            "range_start": None, "range_end": None, "captions": True, "hook_first": True, "hook_text": "", "description_text": "",
             "lang": "en",        # lang: the language spoken
             "template": "", "cap_lang": ""}   # cap_lang: the captions' language ("" is the language spoken)
 
@@ -123,9 +123,9 @@ def clean_options(options) -> dict:
     """Only known settings, each inside its allowed range. Raises ValueError on nonsense."""
     out = {}
     for k, v in (options if isinstance(options, dict) else {}).items():
-        if k == "captions":
+        if k in ("captions", "hook_first"):
             if not isinstance(v, bool):
-                raise ValueError("Captions must be on or off.")
+                raise ValueError(("Captions" if k == "captions" else "Hook first") + " must be on or off.")
             out[k] = v
             continue
         if k in ("hook_text", "description_text"):     # kept even when empty: it clears the creator's own text for this video
@@ -801,7 +801,9 @@ def render_one(job, clip, words):
         local_start, local_end = max(0.0, clip["start"] - off), clip["end"] - off
         if local_end <= local_start:
             raise RuntimeError(f"Invalid clip timestamps: start ({clip['start']:.2f}s) must be before end ({clip['end']:.2f}s).")
-        local = dict(clip, start=local_start, end=local_end, hook=roman.to_roman(clip.get("hook") or ""))
+        first = (job.get("options") or {}).get("hook_first", True) and clip.get("peak") is not None
+        local = dict(clip, start=local_start, end=local_end, hook=roman.to_roman(clip.get("hook") or ""),
+                     peak=clip["peak"] - off if first else None)     # its peak shown first, unless turned off
         span = [round(clip["start"], 2), round(clip["end"], 2), "en2"]      # "en2": captions made always-English
         if not caps:                           # a style without captions: no words, and no AI call for them
             raw = []
@@ -1278,19 +1280,29 @@ def _run_job(job):
         if not job.get("thumb") and media.save_thumb(d, url=src["url"]):
             _set(job, thumb=True)
         usage.set_context(job["creator"], meta["title"])
-        if not resuming and not o.get("force") and meta["duration"] > 0 and media.is_youtube(src["url"]) and _ai_can_watch():
+        if (not resuming and not o.get("force") and not o.get("no_watch") and meta["duration"] > 0
+                and media.is_youtube(src["url"]) and _ai_can_watch()):
             # Gemini watches the video itself: no audio download, no full transcript. If it can't (a private
-            # video, too long, a model that does not take video), the transcript way below is used instead.
+            # video, too long, a model that does not take video), the video stops and the person chooses whether
+            # the transcript way is used instead.
             _set(job, stage="The AI is watching the video", progress=0.08)
+            yt = None
+            if config.YT_TRANSCRIPT:   # YouTube's own transcript, free: the AI times its clips by it
+                try:
+                    yt = media.youtube_words(src["url"])
+                except Exception:  # noqa: BLE001 - without it the clips are timed by the picture alone
+                    yt = None
             try:
-                found, got = brain.watch_clips(src["url"], meta["duration"], meta["title"], meta["uploader"],
+                # the plain link: Gemini skips one with extras such as "&t=16s" without saying so
+                watch = f"https://www.youtube.com/watch?v={meta['id']}" if meta.get("id") else src["url"]
+                found, got = brain.watch_clips(watch, meta["duration"], meta["title"], meta["uploader"],
                                                int(o["max_clips"]), int(o["min_len"]), int(o["max_len"]),
-                                               o["range_start"] or 0, o["range_end"], game=game)
+                                               o["range_start"] or 0, o["range_end"], game=game,
+                                               words=yt[0] if yt else None)
             except Exception as e:  # noqa: BLE001
-                notes.append(f"The AI could not watch the video ({safe.friendly(e, 120)}), so it read the transcript instead")
-                _set(job, stage="Getting the audio", progress=0.03)
-            else:
-                return _cut_watched(job, found, got, speech, game, notes, t0)
+                _set(job, watch_failed=True)
+                raise RuntimeError(f"The AI could not watch this video. {safe.friendly(e, 200)}") from e
+            return _cut_watched(job, found, got, speech, game, notes, t0)
         span = (o["range_end"] or meta["duration"]) - (o["range_start"] or 0)
         # long videos, and styles that zoom in (they need more than 1080p): only each clip's stretch is fetched,
         # at that quality, never the whole video

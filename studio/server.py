@@ -1256,6 +1256,25 @@ def clip_anyway(jid: str):
     return jobs.public(job)
 
 
+@app.post("/api/jobs/{jid}/read-transcript")
+def read_transcript(jid: str):
+    """The AI could not watch this video: the person chose to have it read the transcript instead."""
+    job = jobs.get(jid)
+    if not job:
+        raise HTTPException(404, "No such video")
+    if job["status"] in ("queued", "running", "live"):
+        raise HTTPException(400, "This video is still being worked on.")
+    if not job.get("watch_failed"):
+        raise HTTPException(400, "This video was not stopped for that.")
+    _job_slots()
+    _need_ai()
+    job["watch_failed"] = False                  # false, not removed: the page merges what it gets into its copy
+    job["options"]["no_watch"] = True
+    job.update(status="queued", stage="Waiting to read the transcript", progress=0.0, error=None)
+    jobs.enqueue(job)
+    return jobs.public(job)
+
+
 @app.post("/api/jobs/{jid}/clips/{cid}/render")
 def rerender(jid: str, cid: str, body: dict = Body(...)):
     job = _job_or_404(jid)

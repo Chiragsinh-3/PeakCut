@@ -4208,7 +4208,9 @@ function jobHtml(j) {
       ? `<div class="noclips"><span class="nc-ic">${ic("scissors")}</span><div><b>No clip-worthy moments found</b><span>The AI didn't rate any moment highly enough. Press Clip anyway and it looks again, closely, and makes clips from the best moments there are.</span></div>
           <button class="btn primary" data-act="clipanyway" data-j="${esc(j.id)}">${ic("scissors")}Clip anyway</button></div>`
       : j.status === "done" && !j.clips.length ? `<p class="sub">${esc(j.stage)}</p>` : ""}
-    ${j.error && isYtRefused(j) ? getVid(j) : j.error ? `<div class="err">${esc(j.error)}<button class="rep" data-act="report" data-ctx="${esc("Video failed: " + (j.title || j.source.name || "") + " | " + j.error)}">Report this</button></div>` : ""}${j.ai?.note ? `<p class="sub">${esc(j.ai.note)}</p>` : ""}`;
+    ${j.error && j.watch_failed && !busy ? `<div class="noclips"><span class="nc-ic">${ic("scissors")}</span><div><b>Read the transcript instead?</b><span>${esc(j.error)} The AI can read what is said in it instead. That downloads the audio, so it takes a few minutes longer.</span></div>
+          <button class="btn primary" data-act="readtranscript" data-j="${esc(j.id)}">${ic("scissors")}Read the transcript</button></div>`
+      : j.error && isYtRefused(j) ? getVid(j) : j.error ? `<div class="err">${esc(j.error)}<button class="rep" data-act="report" data-ctx="${esc("Video failed: " + (j.title || j.source.name || "") + " | " + j.error)}">Report this</button></div>` : ""}${j.ai?.note ? `<p class="sub">${esc(j.ai.note)}</p>` : ""}`;
 }
 /* ---- selecting several videos and clips: delete or download them together */
 const sel = () => (S.sel = S.sel || new Set());
@@ -6103,7 +6105,7 @@ function drawClipDlg(full) {
   const j = jobOf(D.jid), c = j?.clips.find(x => x.id === D.cid), dlg = $("#clipdlg");
   if (!c) { if (dlg.open) dlg.close(); return; }
   const m = `/media/${j.id}/`, sig = c.status + c.version;
-  const stage = c.status === "done" ? `<div class="vp"><video src="${m}${esc(c.file)}?v=${c.version}" poster="${m}${esc(c.cover)}?v=${c.version}" autoplay playsinline></video>
+  const stage = c.status === "done" ? `<div class="vp"><video src="${m}${esc(c.file)}?v=${c.version}" poster="${m}${esc(c.cover)}?v=${c.version}" playsinline></video>
       <button type="button" class="vp-big" aria-label="Play">${VP.play}</button>
       <div class="vp-bar"><button type="button" class="vp-b vp-pp" aria-label="Play or pause">${VP.pause}</button>
         <input type="range" class="vp-seek" min="0" max="1000" value="0" step="1" aria-label="Seek"><span class="vp-t">0:00</span>
@@ -6659,12 +6661,13 @@ document.addEventListener("click", async e => {
       const j = jobOf(d.j); if (j) Object.assign(j, nj);
       render(); toast("Cancelled.", "ok"); return tick();
     }
-    if (a === "clipanyway") {
+    if (a === "clipanyway" || a === "readtranscript") {
       b.disabled = true; const was = b.innerHTML; b.innerHTML = `<span class="spin" style="width:14px;height:14px;border-width:2px"></span>Starting…`;
       try {
-        const nj = await send(`/api/jobs/${encodeURIComponent(d.j)}/clip-anyway`);
+        const nj = await send(`/api/jobs/${encodeURIComponent(d.j)}/${a === "clipanyway" ? "clip-anyway" : "read-transcript"}`);
         const j = jobOf(d.j); if (j) Object.assign(j, nj);
-        render(); toast("Looking again, closely. The clips show up here in a few minutes.", "ok");
+        render(); toast(a === "clipanyway" ? "Looking again, closely. The clips show up here in a few minutes."
+                                           : "Reading the transcript. The clips show up here in a few minutes.", "ok");
       } catch (e) { b.disabled = false; b.innerHTML = was; throw e; }
       return tick();
     }

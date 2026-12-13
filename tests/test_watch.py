@@ -37,12 +37,15 @@ class Reply:
 URL = "https://www.youtube.com/watch?v=abc123"
 ANSWER = []
 seen = []
+OPENED = [True]                # did Gemini really open the video (its tokens are counted as VIDEO)
 
 
 def fake_post(url, json=None, headers=None, timeout=None, **_k):  # noqa: A002
     seen.append((url, json, timeout))
+    kind = "VIDEO" if OPENED[0] else "TEXT"
     return Reply(200, {"candidates": [{"content": {"parts": [{"text": globals()["json"].dumps(ANSWER)}]}}],
-                       "usageMetadata": {"promptTokenCount": 5000, "totalTokenCount": 5200}})
+                       "usageMetadata": {"promptTokenCount": 5000, "totalTokenCount": 5200,
+                                         "promptTokensDetails": [{"modality": kind, "tokenCount": 4990}]}})
 
 
 ai.httpx.post = fake_post
@@ -69,6 +72,27 @@ check("clips outside the video, or ending before they start, are left out",
       not any(c["start"] >= 800 or c["start"] < 0 or c["start"] == 40 for c in found), str(found))
 check("clips come back in time order, tidied", [c["start"] for c in found] == [100, 500] and found[0]["hook"] == brain.hook_text("WOW"))
 check("the model and tokens are kept", got == {"model": "model-a", "tokens": 5200}, str(got))
+
+# with YouTube's transcript: it goes in the prompt, and each cut lands on a whole sentence
+said = [{"w": ("plan." if i % 5 == 4 else "word"), "s": 100 + i * 0.5, "e": 100 + i * 0.5 + 0.4} for i in range(60)]
+ANSWER[:] = [clip(101.2, 118.9)]
+with ctx.as_user(u.id):
+    found, _ = brain.watch_clips(URL, 800, max_clips=6, min_len=15, max_len=60, words=said)
+text = seen[-1][1]["contents"][0]["parts"][1]["text"]
+check("YouTube's transcript goes to the AI with its times", "<transcript>" in text and "[100.0] word" in text)
+starts = [l["s"] - 0.15 for l in brain.make_lines(said)]
+check("a watched clip starts where a line starts", any(abs(found[0]["start"] - s) < 0.01 for s in starts), str(found[0]))
+check("a watched clip ends where a sentence ends",
+      any(0 <= found[0]["end"] - x < 0.4 for x in brain.sentence_ends(said)), str(found[0]))
+
+OPENED[0] = False
+try:
+    with ctx.as_user(u.id):
+        brain.watch_clips(URL, 800)
+    check("an answer given without opening the video is not used", False)
+except RuntimeError:
+    check("an answer given without opening the video is not used", True)
+OPENED[0] = True
 
 ANSWER = {"highlights": [clip(10, 30)] + [clip(100 * i, 100 * i + 20) for i in range(1, 9)]}
 with ctx.as_user(u.id):
@@ -112,10 +136,11 @@ def no_full_download(*_a, **_k):
     raise RuntimeError("full audio download")
 
 
-info = {"kind": "video", "title": "Game night", "uploader": "Streamer", "duration": 1200.0, "is_live": False}
+info = {"kind": "video", "title": "Game night", "uploader": "Streamer", "duration": 1200.0, "is_live": False, "id": "abc123"}
 ANSWER = [clip(100, 130), clip(400, 440)]
 common = [patch.object(media, "info", lambda url: info), patch.object(media, "save_thumb", lambda *a, **k: False),
           patch.object(media, "download_audio", no_full_download), patch.object(jobs, "_piece_again", fake_piece),
+          patch.object(media, "youtube_words", lambda url: None),
           patch.object(media, "extract_audio", lambda a, b: Path(b).write_bytes(b"w")),
           patch.object(media, "load_audio", lambda p: np.zeros(16000)),
           patch.object(transcribe, "model_ready", lambda *a, **k: True),
@@ -124,8 +149,10 @@ common = [patch.object(media, "info", lambda url: info), patch.object(media, "sa
 for p in common:
     p.start()
 with ctx.as_user(u.id):
-    job = jobs.create({"type": "url", "url": URL, "name": URL}, {}, enqueue=False)
+    job = jobs.create({"type": "url", "url": URL + "&t=16s", "name": URL}, {}, enqueue=False)
     jobs._run_job(job)
+check("Gemini gets the plain link, without the time in it",
+      seen[-1][1]["contents"][0]["parts"][0]["fileData"]["fileUri"] == URL, str(seen[-1][1]["contents"][0]["parts"][0]))
 check("the video is done without downloading its audio", job["status"] == "done" and job.get("transcript_from") == "gemini",
       str((job["status"], job.get("error"), job["ai"])))
 check("every clip the AI picked is made", [c["id"] for c in job["clips"]] == ["clip01", "clip02"] and len(made) == 2, str(made))
@@ -136,15 +163,25 @@ check("the clips' words are saved, so a clip can be re-made later", [w["s"] for 
 check("hashtags are added to the description", all("#" in c["description"] for c in job["clips"]))
 check("the AI's model and tokens are on the video", job["ai"]["model"] == "model-a" and job["ai"]["tokens"] == 5200)
 
-# Gemini can't watch it (private, too long...): the transcript way is used instead
+# Gemini can't watch it (private, too long...): the video stops and asks; the transcript way only when told to
 with ctx.as_user(u.id), patch.object(brain, "watch_clips", side_effect=RuntimeError("HTTP 400 video unavailable")):
     job = jobs.create({"type": "url", "url": URL, "name": URL}, {}, enqueue=False)
+    try:
+        jobs._run_job(job)
+        why = ""
+    except RuntimeError as e:
+        why = str(e)
+check("when the AI can't watch the video, it stops and asks first",
+      "could not watch" in why and job.get("watch_failed") is True, why)
+seen.clear()
+job["options"]["no_watch"] = True                   # what POST /api/jobs/{jid}/read-transcript sets
+with ctx.as_user(u.id):
     try:
         jobs._run_job(job)
         reached = False
     except RuntimeError as e:
         reached = "full audio download" in str(e)
-check("when the AI can't watch the video, the transcript way is used", reached)
+check("told to, it reads the transcript without watching again", reached and not seen)
 
 # Watched, nothing worth clipping: no empty transcript is saved, and "Clip anyway" reads it the transcript way
 ANSWER[:] = []

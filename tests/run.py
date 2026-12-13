@@ -120,7 +120,8 @@ def main() -> int:
                 ("clip timestamps stay in order before ffmpeg runs", ["tests/test_clip_timestamps.py"]),
                 ("one clip out of a long HLS video (Twitch)", ["tests/test_hls_section.py"]),
                 ("a clip starts where it was cut, not on a repeated frame", ["tests/test_clip_start.py"]),
-                ("Gemini watches YouTube videos to find clips", ["tests/test_watch.py"])]
+                ("Gemini watches YouTube videos to find clips", ["tests/test_watch.py"]),
+                ("hook first: a clip opens on its peak", ["tests/test_hook_first.py"])]
         for name, args in runs:
             print(f"\n=== {name} ===", flush=True)
             r = subprocess.run([sys.executable, *args], cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")

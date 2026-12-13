@@ -368,6 +368,8 @@ def explain(e, about: str = "") -> str:
     if (status == "404" and "model" in low) or (not status and ("404" in text or "not found" in low or "does not exist" in low or "unknown model" in low or "not_found" in low)) \
             or (status and "is not found for api version" in low):
         return f"{service} doesn't know the model \"{name}\". Open the AI page, press Find models and pick one from the list."
+    if "could not open the video" in low:
+        return "Gemini could not open this video."
     if "429" in text or "quota" in low or "rate limit" in low or "exhausted" in low:
         return f"{service} says the key has hit its limit or has no credit left. Check the account with {service}, or try again later."
     if "connect" in low or "timed out" in low or "timeout" in low or "getaddrinfo" in low or "refused" in low or "nodename" in low or "servname" in low or "nameresolutionerror" in low or "name resolution" in low:
@@ -678,6 +680,9 @@ def _gemini(model, prompt, schema, timeout=None, temperature=0.4, images=None, a
         _fail(r, model)
     data = r.json()
     u = data.get("usageMetadata", {})
+    if video and not any(p.get("modality") == "VIDEO" for p in u.get("promptTokensDetails") or []):
+        # Gemini sometimes skips a link it can't open and answers anyway, from guesswork: that answer is not used
+        raise AIError("Gemini could not open the video.")
     sent = int(u.get("promptTokenCount") or 0)
     wrote = max(0, int(u.get("totalTokenCount") or 0) - sent)    # the answer, and any thinking counted with it
     try:

@@ -678,10 +678,46 @@ _qsv_ok = None
 RENDER_SECONDS = 600      # one clip's video encode; far beyond normal, so a frozen encoder is stopped, not waited on
 
 
+TEASE = 3.0   # seconds of a clip's peak shown first, before the clip, as its hook
+
+
+def tease_span(words, peak, start, end):
+    """The stretch shown first: about TEASE seconds from the peak, never cutting a word in half. None when there is
+    no peak, or it is too near the clip's start to be worth showing twice."""
+    if peak is None or not (start + 4 <= peak <= end - 1):
+        return None
+    a, b = peak, min(end, peak + TEASE)
+    for w in words:
+        if w["s"] < a < w["e"]:           # start on a whole word: this one, or the next when most of it is past
+            a = w["s"] if a - w["s"] <= w["e"] - a else w["e"]
+        if w["s"] < b < w["e"] <= b + 0.6:
+            b = w["e"]                    # finish the word being said
+    return round(max(start, a), 2), round(min(end, b), 2)
+
+
+def _hook_first(src, out_dir, name, clip, words, src_w, src_h, extras, tease, start, end):
+    """The peak, then the whole clip from its start: joined into one short file, which is made like any clip."""
+    a, b = tease
+    work = Path(tempfile.mkdtemp(prefix="pt"))
+    try:
+        run(["ffmpeg", "-y", "-v", "error", "-ss", f"{a:.2f}", "-t", f"{b - a:.2f}", "-i", str(src),
+             "-ss", f"{start:.2f}", "-t", f"{end - start:.2f}", "-i", str(src),
+             "-filter_complex", "[0:v][0:a][1:v][1:a]concat=n=2:v=1:a=1[v][a]", "-map", "[v]", "-map", "[a]",
+             "-c:v", "libx264", "-crf", "16", "-preset", "ultrafast", "-c:a", "aac", "-b:a", "192k", "j.mp4"], cwd=work)
+        t = b - a
+        moved = ([dict(w, s=w["s"] - a, e=min(w["e"], b) - a) for w in words if a <= w["s"] < b]
+                 + [dict(w, s=w["s"] - start + t, e=w["e"] - start + t) for w in words if start <= w["s"] < end])
+        return render_clip(work / "j.mp4", out_dir, name, dict(clip, start=0.0, end=t + end - start, peak=None),
+                           moved, src_w, src_h, extras)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
 def render_clip(src: Path, out_dir: Path, name: str, clip: dict, words: list, src_w: int, src_h: int, extras: dict = None) -> dict:
     """Writes <name>.mp4, <name>.jpg and <name>.ass into out_dir. Returns file names.
     extras: what the creator's campaign puts on every clip: {"logo": {"path", "pos", "size"}, "note": "a fixed line",
-    "cam": where the streamer's cam was found in the source (shares of its frame)}."""
+    "cam": where the streamer's cam was found in the source (shares of its frame)}.
+    clip["peak"] (seconds in src): that moment is shown first, then the clip from its start."""
     extras = extras or {}
     start, end = float(clip["start"]), float(clip["end"])
     if start < 0:
@@ -689,6 +725,9 @@ def render_clip(src: Path, out_dir: Path, name: str, clip: dict, words: list, sr
     if end <= start:
         raise ValueError(f"Invalid clip timestamps: start ({start:.2f}s) must be before end ({end:.2f}s).")
     out_dir.mkdir(parents=True, exist_ok=True)
+    tease = tease_span(words, clip.get("peak"), start, end)
+    if tease:
+        return _hook_first(src, out_dir, name, clip, words, src_w, src_h, extras, tease, start, end)
     look = templates.clean_look(clip["look"]) if isinstance(clip.get("look"), dict) else templates.legacy(clip.get("style", "bounce"), clip.get("layout", "blur"))
     gs, crop = look.get("game_src"), ""
     if gs:                                # only this part of the video is shown (a zoomed-in stream, say)
