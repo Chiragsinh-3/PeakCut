@@ -17,6 +17,9 @@ storage.json
 
 # ---- this computer only
 .claude/
+.agents/
+skills-lock.json
+tools/test_gemini_youtube.py
 CLAUDE.local.md
 .vscode/
 .idea/

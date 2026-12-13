@@ -1,4 +1,5 @@
-"""Job pipeline: get video -> audio -> transcript -> AI picks -> rendered clips. One heavy task at a time."""
+"""Job pipeline: a YouTube link with Gemini -> the AI watches it and picks clips -> each clip fetched, captioned and
+rendered. Anything else: get video -> audio -> transcript -> AI picks -> rendered clips. One heavy task at a time."""
 import collections
 import json
 import os
@@ -13,6 +14,7 @@ import uuid
 from pathlib import Path
 
 from . import ai, brain, config, creators, ctx, facecam, fetch_model, games, hashtags, load, media, quality, render, roman, safe, templates, transcribe, usage
+from .ai import can_watch as _ai_can_watch   # by its own name: _run_job has a local called "ai"
 
 class _FairQueue:
     """Whose video is next. Each person has their own line and the lines take turns, so someone who adds ten
@@ -1276,6 +1278,19 @@ def _run_job(job):
         if not job.get("thumb") and media.save_thumb(d, url=src["url"]):
             _set(job, thumb=True)
         usage.set_context(job["creator"], meta["title"])
+        if not resuming and not o.get("force") and meta["duration"] > 0 and media.is_youtube(src["url"]) and _ai_can_watch():
+            # Gemini watches the video itself: no audio download, no full transcript. If it can't (a private
+            # video, too long, a model that does not take video), the transcript way below is used instead.
+            _set(job, stage="The AI is watching the video", progress=0.08)
+            try:
+                found, got = brain.watch_clips(src["url"], meta["duration"], meta["title"], meta["uploader"],
+                                               int(o["max_clips"]), int(o["min_len"]), int(o["max_len"]),
+                                               o["range_start"] or 0, o["range_end"], game=game)
+            except Exception as e:  # noqa: BLE001
+                notes.append(f"The AI could not watch the video ({safe.friendly(e, 120)}), so it read the transcript instead")
+                _set(job, stage="Getting the audio", progress=0.03)
+            else:
+                return _cut_watched(job, found, got, speech, game, notes, t0)
         span = (o["range_end"] or meta["duration"]) - (o["range_start"] or 0)
         # long videos, and styles that zoom in (they need more than 1080p): only each clip's stretch is fetched,
         # at that quality, never the whole video
@@ -1511,7 +1526,75 @@ def _run_job(job):
     renders.shutdown(wait=False)
     ahead.shutdown(wait=False)
     fetch.shutdown(wait=False)
-    o.pop("force", None)
+    _finish(job, model, tokens, notes, t0, forcing, audio)
+
+
+def _cut_watched(job, found, got, speech, game, notes, t0):
+    """The clips the AI picked by watching the video: fetch just each clip's stretch, transcribe only that
+    stretch for its captions, and make the clip. Nothing else of the video is downloaded or transcribed."""
+    from concurrent.futures import ThreadPoolExecutor
+    d, o = Path(job["dir"]), job["options"]
+    if found and o.get("captions", True) and speech != fetch_model.DEFAULT and not transcribe.REMOTE and not fetch_model.ready(speech):
+        fetch_model.ensure(speech, start=False)  # captions need this language's model: waits for it, or says what to do
+    job.update(transcript_from="gemini", lang=speech)
+    words, began, face = [], {}, {}
+    wlock, flock = threading.Lock(), threading.Lock()
+
+    def make(clip):
+        began[clip["id"]] = time.time()
+        try:
+            _piece_again(job, clip)             # cut exactly at the asked time, so no sound matching is needed
+            mine = []
+            if clip.get("captions", True):
+                wav = d / "clips" / f"{clip['id']}.wav"
+                try:
+                    media.extract_audio(Path(clip["src"]), wav)
+                    off = clip["src_offset"]
+                    mine = [dict(w, s=round(w["s"] + off, 2), e=round(w["e"] + off, 2))
+                            for w in transcribe.transcribe(media.load_audio(wav), lang=speech)]
+                finally:
+                    wav.unlink(missing_ok=True)
+                with wlock:
+                    words.extend(mine)
+            if not clip.get("fixed_description"):   # no description of their own: fitting hashtags go at the end
+                hashtags.apply(clip, mine, job["title"], job["uploader"], game)
+            if o["layout"] == "gameplay":       # the webcam is looked for once, on the first clip's piece
+                with flock:
+                    if "box" not in face:
+                        face["box"] = _facecam(dict(job, source_path=clip["src"]))
+                if face["box"]:
+                    clip["facecam"] = job["facecam"] = face["box"]
+        except Exception as e:  # noqa: BLE001 - one clip failing does not stop the others
+            clip.update(status="error", error=safe.friendly(e, 250))
+            save(job)
+            return
+        render_one(job, clip, mine)
+
+    for c in found:
+        c.update(id=f"clip{len(job['clips']) + 1:02d}", style=o["style"], layout=o["layout"],
+                 captions=o.get("captions", True), status="queued", version=0)
+        if o.get("look"):
+            c.update(look=o["look"], template=o.get("template", ""))
+        if o.get("hook_text"):                  # the person's own big text, on every clip, in place of the AI's
+            c["hook"] = o["hook_text"]
+        if o.get("description_text"):           # ...and their own description, exactly as written
+            c["description"], c["fixed_description"] = o["description_text"], True
+        job["clips"].append(c)
+    _set(job, stage="Making the clips", progress=0.5, word_count=0)
+    cpus = os.cpu_count() or 4
+    renders = ThreadPoolExecutor(max(2, min(6, cpus // 3)))
+    futures = [(renders.submit(ctx.bind(make), c), c) for c in job["clips"]]
+    _wait_for_clips(job, futures, began, renders._max_workers)
+    renders.shutdown(wait=False)
+    if words:      # what re-making a clip later reads its captions from; none means "Clip anyway" reads the whole video
+        words.sort(key=lambda w: w["s"])
+        (d / "words.json").write_text(json.dumps(words), encoding="utf-8")
+    _finish(job, got["model"], got["tokens"], notes, t0)
+
+
+def _finish(job, model, tokens, notes, t0, forcing=False, audio=None):
+    """The end of a video, either way it was clipped: say it's done, tell the person, and tidy up."""
+    job["options"].pop("force", None)
     clips = [c for c in job["clips"] if c.get("status") != "dropped"]
     if not clips:
         job["empty_since"] = time.time()     # its source is kept a few days, for "Clip anyway"

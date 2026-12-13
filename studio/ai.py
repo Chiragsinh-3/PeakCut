@@ -481,16 +481,21 @@ def _parse(text):
 
 # ---------------------------------------------------------------- one call
 def call(model: str, prompt: str, schema: dict, timeout: float | None = None, temperature: float = 0.4,
-         images=None, thinking: str = ""):
+         images=None, thinking: str = "", video: str = "", low_res=False):
     """Ask one model. Returns (the parsed JSON answer, tokens sent, tokens written back).
 
     `timeout` is how long one answer may take. A live stream passes a short one, because a slow
     answer must not stop the recording. `images`: pictures shown with the question, as (bytes, type) pairs,
     for the models that can look at them. `thinking` is only understood by Gemini (a number is a thinking
-    budget, a word a thinking level) and is left out for every other service."""
+    budget, a word a thinking level) and is left out for every other service. `video` is a YouTube link for
+    the model to watch: only Gemini can, and `low_res` asks it to look at fewer details per frame so a long
+    video fits."""
     how = PROVIDERS[provider()][2]
+    if video and how != "gemini":
+        raise AIError("Only Gemini can watch a video from its link.")
     if how == "gemini":
-        return _gemini(model, prompt, schema, timeout, temperature, images=images, thinking=thinking)
+        return _gemini(model, prompt, schema, timeout, temperature, images=images, thinking=thinking,
+                       video=video, low_res=low_res)
     return {"openai": _openai, "anthropic": _anthropic}[how](model, prompt, schema, timeout, temperature, images=images)
 
 
@@ -581,6 +586,11 @@ def _gemini_text(data):
     return "".join(p.get("text", "") for p in parts)
 
 
+def can_watch() -> bool:
+    """Can the AI in use watch a YouTube video by itself, from its link?"""
+    return ready() and provider() == "gemini"
+
+
 def see(prompt: str, image: bytes, timeout: float | None = None) -> tuple[str, int, int]:
     """Ask one model about one picture: (the answer as text, tokens in, tokens out).
 
@@ -644,11 +654,16 @@ def _media_parts(images=None, audio=None) -> list:
     return parts
 
 
-def _gemini(model, prompt, schema, timeout=None, temperature=0.4, images=None, audio=None, thinking=""):
+def _gemini(model, prompt, schema, timeout=None, temperature=0.4, images=None, audio=None, thinking="",
+            video="", low_res=False):
     url = f"{base_url()}/{_gem(model)}:generateContent"
     headers = {"x-goog-api-key": key()}
     media = _media_parts(images, audio)
+    if video:                      # a YouTube link Gemini watches by itself
+        media.append({"fileData": {"fileUri": video, "mimeType": "video/mp4"}})
     gen = {"temperature": temperature, "responseMimeType": "application/json", "responseSchema": schema}
+    if low_res:
+        gen["mediaResolution"] = "MEDIA_RESOLUTION_LOW"
     if thinking:                   # a number is a thinking budget (older models), a word a thinking level (newer ones)
         gen["thinkingConfig"] = {"thinkingBudget": int(thinking)} if str(thinking).isdigit() else {"thinkingLevel": str(thinking)}
     body = {"contents": [{"role": "user", "parts": media + [{"text": prompt}]}], "generationConfig": gen}
