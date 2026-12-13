@@ -146,6 +146,23 @@ with ctx.as_user(u.id), patch.object(brain, "watch_clips", side_effect=RuntimeEr
         reached = "full audio download" in str(e)
 check("when the AI can't watch the video, the transcript way is used", reached)
 
+# Watched, nothing worth clipping: no empty transcript is saved, and "Clip anyway" reads it the transcript way
+ANSWER[:] = []
+with ctx.as_user(u.id):
+    job = jobs.create({"type": "url", "url": URL, "name": URL}, {}, enqueue=False)
+    jobs._run_job(job)
+check("a watched video with nothing found saves no empty transcript",
+      job["status"] == "done" and not job["clips"] and not (Path(job["dir"]) / "words.json").exists(), str(job["status"]))
+seen.clear()
+job["options"]["force"] = True                      # what POST /api/jobs/{jid}/clip-anyway sets
+with ctx.as_user(u.id):
+    try:
+        jobs._run_job(job)
+        reached = False
+    except RuntimeError as e:
+        reached = "full audio download" in str(e)
+check("Clip anyway on a watched video reads it the transcript way, without watching again", reached and not seen)
+
 # Not YouTube: never sent to be watched
 seen.clear()
 with ctx.as_user(u.id):

@@ -1586,7 +1586,7 @@ def _cut_watched(job, found, got, speech, game, notes, t0):
     futures = [(renders.submit(ctx.bind(make), c), c) for c in job["clips"]]
     _wait_for_clips(job, futures, began, renders._max_workers)
     renders.shutdown(wait=False)
-    if words:      # what re-making a clip later reads its captions from; none means "Clip anyway" reads the whole video
+    if words:      # what re-making a clip later reads its captions from; with none, "Clip anyway" reads it the transcript way
         words.sort(key=lambda w: w["s"])
         (d / "words.json").write_text(json.dumps(words), encoding="utf-8")
     _finish(job, got["model"], got["tokens"], notes, t0)

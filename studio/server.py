@@ -1242,7 +1242,8 @@ def clip_anyway(jid: str):
         raise HTTPException(400, "This video is still being worked on.")
     if any(c.get("status") == "done" for c in job.get("clips", [])):
         raise HTTPException(400, "This video already has clips.")
-    if not (jobs.job_dir(jid) / "words.json").is_file():
+    # a video the AI watched has no transcript: it is read the transcript way this time
+    if not (jobs.job_dir(jid) / "words.json").is_file() and job.get("transcript_from") != "gemini":
         raise HTTPException(400, "This video has no transcript to look at again. Add it again to make clips.")
     if (job.get("source") or {}).get("type") != "url" and not jobs._source_files(job):
         raise HTTPException(400, "The original upload is no longer on our server. Upload the video again to clip it.")
