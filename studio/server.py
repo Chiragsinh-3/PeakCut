@@ -26,7 +26,7 @@ from . import admin as admins
 from . import campaigns, discover, rising
 from . import account, load, shortcut, updates
 from . import (accounts, ai, alerts, auth, brain, config, creators, ctx, db, jobs, live, media, posting,
-               profiles, render, safe, templates, transcribe, usage)
+               profiles, render, safe, taste, templates, transcribe, usage)
 
 from . import tools as _tools  # noqa: E402
 
@@ -762,7 +762,7 @@ def status(request: Request):
     me_ = _me(request)
     return {"user": auth.public(me_), "update": updates.latest() if me_.is_admin else None, "updater": updates.state() if me_.is_admin and (updates.latest() or updates.auto_on()) else None,
             "updated": updates.updated() if me_.is_admin else None, "accounts": config.ACCOUNTS, "disk_full": load.disk_full(), "no_ffmpeg": bool(_tools.missing()), "links": {"repo": config.REPO_URL, "follow": config.FOLLOW_URL}, "ai": usage.brief(), "unread": notices.unread(),
-            "tour": not accounts.settings()["tour_done"], "ask_rating": _ask_rating(),
+            "tour": not accounts.settings()["tour_done"], "look": accounts.settings()["look"], "ask_rating": _ask_rating(),
             "youtube": accounts.youtube_ready(), "connect": {p: accounts.can_connect(p) and (accounts.app_open(p) or bool(getattr(me_, "is_admin", False))) for p in accounts.PLATFORM_NAMES}, "open": {p: accounts.can_connect(p) and accounts.app_open(p) for p in accounts.PLATFORM_NAMES}, "max_upload_mb": config.MAX_UPLOAD_MB, "upload_part_mb": config.UPLOAD_PART_MB, "max_batch": config.MAX_ACTIVE_JOBS_PER_USER,
             "styles": {k: v["label"] for k, v in render.STYLES.items()}, "layouts": render.LAYOUTS, "speech": _speech_brief(),
             "cap_langs": brain.CAP_LANGS,
@@ -1333,6 +1333,12 @@ def edit_clip_text(jid: str, cid: str, body: dict = Body(...)):
         raise HTTPException(404, "No such clip")
     jobs.update_text(jid, cid, body)
     return jobs.public(job)
+
+
+@app.get("/api/taste")
+def my_taste():
+    """How many clips this person rated, and the note PeakCut learned from them."""
+    return taste.summary(ctx.uid())
 
 
 @app.post("/api/jobs/{jid}/clips/{cid}/copy")

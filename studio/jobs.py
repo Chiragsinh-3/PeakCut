@@ -13,7 +13,7 @@ import traceback
 import uuid
 from pathlib import Path
 
-from . import ai, brain, config, creators, ctx, facecam, fetch_model, games, hashtags, load, media, quality, render, roman, safe, templates, transcribe, usage
+from . import ai, brain, config, creators, ctx, facecam, fetch_model, games, hashtags, load, media, quality, render, roman, safe, taste, templates, transcribe, usage
 from .ai import can_watch as _ai_can_watch   # by its own name: _run_job has a local called "ai"
 
 class _FairQueue:
@@ -463,6 +463,13 @@ def update_text(jid, cid, changes: dict):
             clip[k] = str(changes[k] or "")[:n]
     if "hashtags" in changes:
         clip["hashtags"] = _tags(changes["hashtags"])
+    if "rating" in changes:            # 👍 1, 👎 -1, taken back 0: what PeakCut learns this person's taste from
+        r = changes["rating"] if changes["rating"] in (1, -1) else 0
+        clip["rating"], clip["rating_note"] = r, str(changes.get("rating_note") or "").strip()[:200] if r == -1 else ""
+        if r:
+            taste.record(job.get("user"), "like" if r == 1 else "dislike", clip, key=f"{jid}/{cid}", note=clip["rating_note"])
+        else:
+            taste.forget(job.get("user"), f"{jid}/{cid}")
     if "draft" in changes:
         d = changes["draft"] if isinstance(changes["draft"], dict) else {}
         keep = {}
@@ -576,6 +583,8 @@ def request_render(jid, cid, changes: dict):
     if new.get("layout") not in render.LAYOUTS:
         new["layout"] = DEFAULTS["layout"]
     new.pop("draft", None)
+    if new.get("hook") and new["hook"] != clip.get("hook"):   # a heading picked or written over the AI's: taste learns from it
+        taste.record(job.get("user"), "hook", new, was=clip.get("hook") or "")
     clip.update(new, status="queued")
     clip.pop("draft", None)
     save(job)
@@ -685,7 +694,8 @@ def _listen(job, clip, src: Path, off: float, words: list):
     got = brain.listen(sound, pcm, b - a, clip["start"] - a, clip["end"] - a, int(o.get("min_len", 15)), int(o.get("max_len", 60)),
                        local, near=bool(clip.get("asked")), title=job.get("title") or "", why=clip.get("reason") or "",
                        hook=clip.get("hook") or "", retime=(lambda lang: brain.word_times(sound, lang)) if caps else None,
-                       spoken=job.get("lang") or "", heading=head)
+                       spoken=job.get("lang") or "", heading=head, others=clip.get("hook_options") or (),
+                       taste=taste.note(job.get("user")) if head else "")
     if caps:
         try:                             # the last pass: misheard words fixed from what is being talked about
             talk = " ".join(w["w"] for w in words if clip["start"] - 150 <= w["s"] < clip["start"])
@@ -693,7 +703,8 @@ def _listen(job, clip, src: Path, off: float, words: list):
         except Exception:  # noqa: BLE001 - the words as heard
             pass
     if got.get("hook") and head and not o.get("hook_text"):   # a heading written for the final cut (never over the person's own)
-        clip.update(hook=got["hook"], first_hook=clip.get("hook") or "")
+        clip.update(hook=got["hook"], first_hook=clip.get("hook") or "",
+                    hook_options=list(dict.fromkeys([got["hook"], *(clip.get("hook_options") or [])]))[:4])
     clip.update(start=round(a + got["start"], 2), end=round(a + got["end"], 2),
                 heard={"a": round(a + got["start"], 2), "b": round(a + got["end"], 2), "lang": got["lang"],
                        "words": [dict(w, s=round(w["s"] + a, 2), e=round(w["e"] + a, 2)) for w in got["words"]],
@@ -795,7 +806,9 @@ def render_one(job, clip, words):
             allowed = max(1, -(-(len(others) + 1) // 3))
             ahead = [c for c in others if render.split_hook(c.get("hook") or "")[1] and c.get("score", 0) >= clip.get("score", 0)]
             if len(ahead) >= allowed:
-                clip["hook"] = render.split_hook(clip["hook"])[0]
+                was, clip["hook"] = clip["hook"], render.split_hook(clip["hook"])[0]
+                if clip.get("hook_options"):   # the choices show it as it now is, so it still reads as picked
+                    clip["hook_options"] = list(dict.fromkeys(clip["hook"] if h == was else h for h in clip["hook_options"]))
         heard = clip.get("heard")
         caps = shows(job, clip)[0] and clip.get("captions", True)     # the style shows captions, and they are not turned off
         local_start, local_end = max(0.0, clip["start"] - off), clip["end"] - off
@@ -1244,6 +1257,7 @@ def _run_job(job):
     t0 = time.time()
     job.setdefault("started_at", t0)
     notes = []
+    liked = taste.note(job.get("user"))   # what this person liked and disliked before: steers the picks and headings
     face = False       # where the webcam is in the source, found once; False means not looked for yet
     usage.set_context(job["creator"], job["title"] or src.get("name"))
     resuming = bool(job.pop("resume", False)) and (d / "words.json").is_file()
@@ -1296,9 +1310,10 @@ def _run_job(job):
                 # the plain link: Gemini skips one with extras such as "&t=16s" without saying so
                 watch = f"https://www.youtube.com/watch?v={meta['id']}" if meta.get("id") else src["url"]
                 found, got = brain.watch_clips(watch, meta["duration"], meta["title"], meta["uploader"],
-                                               int(o["max_clips"]), int(o["min_len"]), int(o["max_len"]),
+                                               brain.clip_cap((o["range_end"] or meta["duration"]) - (o["range_start"] or 0)),
+                                               int(o["min_len"]), int(o["max_len"]),
                                                o["range_start"] or 0, o["range_end"], game=game,
-                                               words=yt[0] if yt else None)
+                                               words=yt[0] if yt else None, taste=liked)
             except Exception as e:  # noqa: BLE001
                 # a refused or used-up key would fail the transcript way too, so it isn't offered then
                 _set(job, watch_failed=not re.search(r"\bHTTP (401|403|429)\b", str(e)))
@@ -1473,7 +1488,7 @@ def _run_job(job):
             words += [dict(w, s=round(w["s"] + shift, 2), e=round(w["e"] + shift, 2)) for w in bw]
             (d / "words.json").write_text(json.dumps(words), encoding="utf-8")
         _set(job, stage=("Looking closely for the best moments" if forcing else "Finding the best moments") + where, word_count=len(words))
-        left = int(o["max_clips"]) - len(job["clips"])
+        left = (brain.FORCE_CLIPS if o.get("force") else brain.clip_cap(span)) - len(job["clips"])
         if left <= 0 or len(bw) < 8:
             job["done_blocks"] = bi + 1
             save(job)
@@ -1483,7 +1498,7 @@ def _run_job(job):
         try:
             found, ai = brain.find_clips(bw, db[s0: s0 + int((b - a) / 16000) + 1], (b - a) / 16000, job["title"],
                                          job["uploader"], quota, int(o["min_len"]), int(o["max_len"]), notes.append,
-                                         game=game, force=bool(o.get("force")), focus=o.get("focus", ""))
+                                         game=game, force=bool(o.get("force")), focus=o.get("focus", ""), taste=liked)
         except brain.NoAI as e:
             if not job["clips"]:
                 raise RuntimeError(f"No clips were made. {e}") from e

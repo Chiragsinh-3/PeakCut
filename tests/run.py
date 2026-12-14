@@ -121,6 +121,7 @@ def main() -> int:
                 ("one clip out of a long HLS video (Twitch)", ["tests/test_hls_section.py"]),
                 ("a clip starts where it was cut, not on a repeated frame", ["tests/test_clip_start.py"]),
                 ("Gemini watches YouTube videos to find clips", ["tests/test_watch.py"]),
+                ("PeakCut learns what you like from your ratings", ["tests/test_taste.py"]),
                 ("hook first: a clip opens on its peak", ["tests/test_hook_first.py"])]
         for name, args in runs:
             print(f"\n=== {name} ===", flush=True)

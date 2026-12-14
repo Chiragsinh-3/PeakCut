@@ -85,6 +85,17 @@ check("a watched clip starts where a line starts", any(abs(found[0]["start"] - s
 check("a watched clip ends where a sentence ends",
       any(0 <= found[0]["end"] - x < 0.4 for x in brain.sentence_ends(said)), str(found[0]))
 
+# the AI decides how many: a weak moment is never made into a clip; the three headings are kept to choose from
+ANSWER[:] = [clip(100, 130, 80, "Best one"), clip(300, 330, 64), clip(500, 530, 40)]
+ANSWER[0]["hooks"] = ["Other idea", "Best one", "", "Third idea 💀", "Fourth"]
+with ctx.as_user(u.id):
+    found, _ = brain.watch_clips(URL, 800, max_clips=6, min_len=15, max_len=60)
+check("a moment scored under the bar is not made into a clip", [c["start"] for c in found] == [100], str(found))
+check("the chosen heading comes first, then the other ideas, no empty or repeated one, at most four",
+      found[0]["hook_options"] == ["Best one", "Other idea", "Third idea 💀", "Fourth"], str(found[0]["hook_options"]))
+check("the most clips grows with the video's length, within 3 and 15",
+      [brain.clip_cap(x) for x in (0, 300, 3600, 4 * 3600)] == [3, 3, 12, 15])
+
 OPENED[0] = False
 try:
     with ctx.as_user(u.id):

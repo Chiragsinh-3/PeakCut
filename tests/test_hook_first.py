@@ -36,6 +36,14 @@ check("a teaser starts on a whole word and finishes the word being said",
 check("a teaser never runs past the clip's end", render.tease_span(words, 10.5, 2, 12)[1] <= 12)
 check("a peak late in a word starts the teaser on the next word, not half a word",
       render.tease_span(words, 8.5, 2, 12)[0] == 8.6, str(render.tease_span(words, 8.5, 2, 12)))
+talk = [{"w": w, "s": round(10 + i * 0.35, 2), "e": round(10.35 + i * 0.35, 2)} for i, w in enumerate(
+    "Dolores! Dolores idhar ko actually rone ko aayega. Main jhoot nahi bol raha.".split())]
+check("a teaser ends where a sentence ends, never halfway through one",
+      render.tease_span(talk, 10.0, 2, 30) == (10.0, 12.8), str(render.tease_span(talk, 10.0, 2, 30)))
+check("with no talking, a teaser runs its longest: the action is the payoff",
+      render.tease_span([], 10.0, 2, 30) == (10.0, 14.5), str(render.tease_span([], 10.0, 2, 30)))
+check("quiet after the last sentence, the teaser runs on to show what happens",
+      render.tease_span(talk[:8], 10.0, 2, 30) == (10.0, 14.5), str(render.tease_span(talk[:8], 10.0, 2, 30)))
 
 # ---- the AI's peak is kept only when it is inside the clip
 base = {"score": 80, "hook": "x", "title": "t", "description": "d", "hashtags": [], "reason": "r"}

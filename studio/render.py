@@ -679,36 +679,62 @@ RENDER_SECONDS = 600      # one clip's video encode; far beyond normal, so a fro
 
 
 TEASE = 3.0   # seconds of a clip's peak shown first, before the clip, as its hook
+TEASE_MIN, TEASE_MAX = 2.5, 4.5   # the teaser may stretch to end where the talking stops, within these
+DIP = 0.12    # seconds of the quick flash to white (and the sound dipping) where the teaser jumps back to the start
 
 
 def tease_span(words, peak, start, end):
-    """The stretch shown first: about TEASE seconds from the peak, never cutting a word in half. None when there is
-    no peak, or it is too near the clip's start to be worth showing twice."""
+    """The stretch shown first: from the peak to where the talking stops (a sentence's end, or a pause), between
+    TEASE_MIN and TEASE_MAX seconds, so it never stops halfway through a sentence. With no such place, about TEASE
+    seconds, finishing the word being said. None when there is no peak, or it is too near the clip's start to be
+    worth showing twice."""
     if peak is None or not (start + 4 <= peak <= end - 1):
         return None
-    a, b = peak, min(end, peak + TEASE)
+    a = peak
     for w in words:
         if w["s"] < a < w["e"]:           # start on a whole word: this one, or the next when most of it is past
             a = w["s"] if a - w["s"] <= w["e"] - a else w["e"]
-        if w["s"] < b < w["e"] <= b + 0.6:
-            b = w["e"]                    # finish the word being said
+    said = sorted((w for w in words if w["e"] > a), key=lambda w: w["s"])
+    stops, pauses = [], []
+    for i, w in enumerate(said):
+        if not (a + TEASE_MIN <= w["e"] <= min(end, a + TEASE_MAX)):
+            continue
+        if str(w["w"]).rstrip("\"')”’").endswith((".", "!", "?", "…")):
+            stops.append(w["e"])
+        elif i + 1 == len(said) or said[i + 1]["s"] - w["e"] >= 0.3:
+            pauses.append(w["e"])
+    if stops or pauses:
+        b = (stops or pauses)[-1]         # the latest one: the payoff often lands just after the words
+    else:
+        b = min(end, a + TEASE)
+        for w in said:
+            if w["s"] < b < w["e"] <= b + 0.6:
+                b = w["e"]                # finish the word being said
+    if not any(b <= w["s"] < a + TEASE_MAX for w in said):
+        b = max(b, min(end, a + TEASE_MAX))   # quiet after: the payoff is the action (a car flipping), so it runs on
     return round(max(start, a), 2), round(min(end, b), 2)
 
 
 def _hook_first(src, out_dir, name, clip, words, src_w, src_h, extras, tease, start, end):
-    """The peak, then the whole clip from its start: joined into one short file, which is made like any clip."""
+    """The peak, then the whole clip from its start: joined into one short file, which is made like any clip.
+    A quick flash to white and a dip in the sound mark the jump back, so it reads as a rewind, not a glitch."""
     a, b = tease
+    t = b - a
     work = Path(tempfile.mkdtemp(prefix="pt"))
     try:
         try:
-            run(["ffmpeg", "-y", "-v", "error", "-ss", f"{a:.2f}", "-t", f"{b - a:.2f}", "-i", str(src),
+            join = (f"[0:v]setpts=PTS-STARTPTS,fade=t=out:st={t - DIP:.2f}:d={DIP}:color=white[v0];"
+                    f"[1:v]setpts=PTS-STARTPTS,fade=t=in:st=0:d={DIP}:color=white[v1];"
+                    f"[0:a]asetpts=PTS-STARTPTS,afade=t=out:st={t - DIP:.2f}:d={DIP}[a0];"
+                    f"[1:a]asetpts=PTS-STARTPTS,afade=t=in:st=0:d={DIP}[a1];"
+                    "[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a]")
+            run(["ffmpeg", "-y", "-v", "error", "-ss", f"{a:.2f}", "-t", f"{t:.2f}", "-i", str(src),
                  "-ss", f"{start:.2f}", "-t", f"{end - start:.2f}", "-i", str(src),
-                 "-filter_complex", "[0:v][0:a][1:v][1:a]concat=n=2:v=1:a=1[v][a]", "-map", "[v]", "-map", "[a]",
+                 "-filter_complex", join, "-map", "[v]", "-map", "[a]",
                  "-c:v", "libx264", "-crf", "16", "-preset", "ultrafast", "-c:a", "aac", "-b:a", "192k", "j.mp4"], cwd=work)
         except RuntimeError:     # the teaser couldn't be joined on: the clip is still made, just without it
             traceback.print_exc()
             return render_clip(src, out_dir, name, dict(clip, peak=None), words, src_w, src_h, extras)
-        t = b - a
         moved = ([dict(w, s=w["s"] - a, e=min(w["e"], b) - a) for w in words if a <= w["s"] < b]
                  + [dict(w, s=w["s"] - start + t, e=w["e"] - start + t) for w in words if start <= w["s"] < end])
         return render_clip(work / "j.mp4", out_dir, name, dict(clip, start=0.0, end=t + end - start, peak=None),

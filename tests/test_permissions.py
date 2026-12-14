@@ -85,6 +85,9 @@ check("new user gets the tour", b.get("/api/status").json()["tour"], True)
 b.put("/api/settings", json={"tour_done": True}, headers=ORIGIN)
 check("tour shows once", b.get("/api/status").json()["tour"], False)
 check("alice still gets her tour", a.get("/api/status").json()["tour"], True)
+b.put("/api/settings", json={"look": '{"mode":"dark"}'}, headers=ORIGIN)
+check("appearance is kept on the server", b.get("/api/status").json()["look"], '{"mode":"dark"}')
+check("and is each person's own", a.get("/api/status").json()["look"], "")
 
 # ---- make alice an admin by hand, on the server
 check("grant unknown email fails", cli("grant", "nobody@example.com").returncode, 1)
