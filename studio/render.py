@@ -700,10 +700,14 @@ def _hook_first(src, out_dir, name, clip, words, src_w, src_h, extras, tease, st
     a, b = tease
     work = Path(tempfile.mkdtemp(prefix="pt"))
     try:
-        run(["ffmpeg", "-y", "-v", "error", "-ss", f"{a:.2f}", "-t", f"{b - a:.2f}", "-i", str(src),
-             "-ss", f"{start:.2f}", "-t", f"{end - start:.2f}", "-i", str(src),
-             "-filter_complex", "[0:v][0:a][1:v][1:a]concat=n=2:v=1:a=1[v][a]", "-map", "[v]", "-map", "[a]",
-             "-c:v", "libx264", "-crf", "16", "-preset", "ultrafast", "-c:a", "aac", "-b:a", "192k", "j.mp4"], cwd=work)
+        try:
+            run(["ffmpeg", "-y", "-v", "error", "-ss", f"{a:.2f}", "-t", f"{b - a:.2f}", "-i", str(src),
+                 "-ss", f"{start:.2f}", "-t", f"{end - start:.2f}", "-i", str(src),
+                 "-filter_complex", "[0:v][0:a][1:v][1:a]concat=n=2:v=1:a=1[v][a]", "-map", "[v]", "-map", "[a]",
+                 "-c:v", "libx264", "-crf", "16", "-preset", "ultrafast", "-c:a", "aac", "-b:a", "192k", "j.mp4"], cwd=work)
+        except RuntimeError:     # the teaser couldn't be joined on: the clip is still made, just without it
+            traceback.print_exc()
+            return render_clip(src, out_dir, name, dict(clip, peak=None), words, src_w, src_h, extras)
         t = b - a
         moved = ([dict(w, s=w["s"] - a, e=min(w["e"], b) - a) for w in words if a <= w["s"] < b]
                  + [dict(w, s=w["s"] - start + t, e=w["e"] - start + t) for w in words if start <= w["s"] < end])

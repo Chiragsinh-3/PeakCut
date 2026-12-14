@@ -78,5 +78,23 @@ check("with a peak it is the teaser plus the whole clip",
 ass = (root / "out" / "teased.ass").read_text(encoding="utf-8")
 check("captions follow the teaser and the clip", "W6" in ass.upper() and "W2" in ass.upper())
 
+real_run = render.run
+
+
+def join_fails(cmd, *a, **k):
+    if any("concat=n=2" in str(x) for x in cmd):
+        raise RuntimeError("ffmpeg failed: made up for the test")
+    return real_run(cmd, *a, **k)
+
+
+render.run = join_fails
+try:
+    n = length(root / "out" / render.render_clip(src, root / "out", "nojoin", dict(clip, peak=6.0), words, 320, 180)["file"])
+except Exception as e:  # noqa: BLE001
+    n = str(e)[:200]
+finally:
+    render.run = real_run
+check("when the teaser can't be joined on, the clip is still made without it", isinstance(n, float) and abs(n - 8.0) < 0.3, str(n))
+
 print("\nALL PASSED" if not fails else f"\n{len(fails)} FAILED")
 sys.exit(1 if fails else 0)

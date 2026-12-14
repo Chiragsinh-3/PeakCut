@@ -173,6 +173,13 @@ with ctx.as_user(u.id), patch.object(brain, "watch_clips", side_effect=RuntimeEr
         why = str(e)
 check("when the AI can't watch the video, it stops and asks first",
       "could not watch" in why and job.get("watch_failed") is True, why)
+with ctx.as_user(u.id), patch.object(brain, "watch_clips", side_effect=RuntimeError("HTTP 429 quota exceeded")):
+    spent = jobs.create({"type": "url", "url": URL, "name": URL}, {}, enqueue=False)
+    try:
+        jobs._run_job(spent)
+    except RuntimeError:
+        pass
+check("a used-up key does not offer the transcript way (it needs the same key)", spent.get("watch_failed") is False)
 seen.clear()
 job["options"]["no_watch"] = True                   # what POST /api/jobs/{jid}/read-transcript sets
 with ctx.as_user(u.id):

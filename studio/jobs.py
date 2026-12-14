@@ -1300,7 +1300,8 @@ def _run_job(job):
                                                o["range_start"] or 0, o["range_end"], game=game,
                                                words=yt[0] if yt else None)
             except Exception as e:  # noqa: BLE001
-                _set(job, watch_failed=True)
+                # a refused or used-up key would fail the transcript way too, so it isn't offered then
+                _set(job, watch_failed=not re.search(r"\bHTTP (401|403|429)\b", str(e)))
                 raise RuntimeError(f"The AI could not watch this video. {safe.friendly(e, 200)}") from e
             return _cut_watched(job, found, got, speech, game, notes, t0)
         span = (o["range_end"] or meta["duration"]) - (o["range_start"] or 0)
@@ -1680,6 +1681,13 @@ def _worker(quick_only=False):
                         c.update(status="error", error="The video stopped before this clip was made.")
                 _set(job, status="error", error=safe.friendly(e), stage="Stopped")
                 creators.log(job["creator"], f"Video failed: {safe.friendly(e)[:200]}")
+                try:                     # the bell, and Discord or Telegram when set up, like a failed recording
+                    from . import alerts
+                    alerts.notify(f"video failed: {job.get('title') or job['source'].get('name') or 'a video'}: "
+                                  f"{safe.friendly(e)[:200]}", kind="clips",
+                                  link=f"/app/creators/{job['creator']}" if job.get("creator") else "/app/videos")
+                except Exception:  # noqa: BLE001 - an alert that can't be sent never hides the failure itself
+                    traceback.print_exc()
         finally:
             ctx._uid.reset(token)
             if kind == "job":
