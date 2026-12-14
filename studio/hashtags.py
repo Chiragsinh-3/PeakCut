@@ -4,7 +4,8 @@ Three to five tags, picked from what is really there:
   - the game's main tag (#GTA6), when it is known
   - the channel the video is from (#kaicenat)
   - the AI's own tags for the clip, when it wrote sensible ones
-  - the words said most in the clip, and a game or product named in the title ("GTA 6" becomes #gta6)
+  - only when the AI wrote none: the words said most in the clip
+  - a game or product named in the title ("GTA 6" becomes #gta6)
   - what kind of moment it is (#funny, #fails, #clutch)
   - #shorts and #clips, only if too few others were found
 
@@ -89,10 +90,12 @@ def make(text="", title="", uploader="", game=None, category="other", ai_tags=()
     for t in games.tags_of(game)[:1]:       # the game's main tag; its look-alikes would only use up the room
         add(t)
     add(channel_tag(uploader))
-    for t in list(ai_tags or [])[:2]:
+    n = len(out)
+    for t in list(ai_tags or [])[:4]:       # the AI saw the moment: its tags say what happens in it
         add(t)
-    for t in keywords(text, title):
-        add(t)
+    if len(out) == n:                       # no AI tags: the words said most stand in (random in a busy stream)
+        for t in keywords(text, title):
+            add(t)
     for t in numbered(title)[:1]:
         add(t)
     add(CATEGORY_TAGS.get(str(category or "").lower(), ""))

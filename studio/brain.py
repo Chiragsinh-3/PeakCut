@@ -82,7 +82,9 @@ FIELDS = """- score: 0-100, how likely a stranger who has never heard of this ch
   ranked" or "Forgot the mic was on during the boss fight". Never ALL CAPS, no hashtags, no emoji, no "you won't
   believe", no "insane moment", and never give away the ending when the clip is built on a surprise.
 - description: one or two sentences.
-- hashtags: 5 tags without the # sign.
+- hashtags: 3 or 4 tags without the # sign that someone would search to find this exact moment: what happens
+  (carflip, policechase, clutch), the mode, the character, a meme it fits. Not the channel's name and not the game's
+  main tag (both are added for you), and never a word that was only said in passing.
 - highlight_words: 3 to 6 single words spoken in the clip that carry the punch.
 - Write hook, title, description, hashtags and highlight_words in the language the video is in, when that language
   is written in Latin letters (a Spanish video gets Spanish ones, a French video French ones), with its proper
@@ -194,7 +196,7 @@ This stream is {game}. Pick the moments that only mean something with that game 
   two or three words ("1 vs 3", "The shot", "He got me", "Clutch"). Never a sentence that needs
   the game explained.
 - The title names the game when the clip is about it.
-- The hashtags include {tags}.
+- The game's main tag is added for you. One of these may be used too, when it fits the moment: {tags}.
 """
 
 _LINKS = re.compile(r"(?i)(?:https?://|www\.)\S+|\b[\w-]+\.(?:com|net|org|io|gg|tv|ly|me|co|xyz|app|link|shop)\b\S*|@\w+")
@@ -482,7 +484,7 @@ def _game_rules(game):
     """The extra rules for a known game, or nothing."""
     if not game:
         return ""
-    tags = ", ".join(games.tags_of(game)) or "the game's own tags"
+    tags = ", ".join(games.tags_of(game)[1:]) or "the game's own tags"   # [0] is put on every post by hashtags.make
     # The creator types the game in themselves, so it is treated like any other text from outside.
     return GAME_RULES.format(game=_safe(games.name_of(game) or str(game), 40), tags=tags)
 
