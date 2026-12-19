@@ -48,7 +48,7 @@ def _mirror(p):
     job = jobs.get(p["job"])
     clip = next((c for c in job["clips"] if c["id"] == p["clip"]), None) if job else None
     if clip is not None:
-        clip.setdefault("posts", {})[p["id"]] = {k: p.get(k) for k in ("account", "account_name", "platform", "status", "url", "due_at", "error", "processing", "checking")}
+        clip.setdefault("posts", {})[p["id"]] = {k: p.get(k) for k in ("account", "account_name", "platform", "status", "url", "due_at", "error", "processing", "checking", "draft")}
         jobs.save(job)
 
 
@@ -81,11 +81,12 @@ def _when(at) -> float:
     return max(t, time.time())
 
 
-def enqueue(job, clip, account_ids, now=False, at=None, day=None, gap_min=None, cap=None) -> list:
+def enqueue(job, clip, account_ids, now=False, at=None, day=None, gap_min=None, cap=None, tiktok=None) -> list:
     c = creators.get(job["creator"]) or creators.DEFAULTS
     gap_min = c["post_gap_min"] if gap_min is None else gap_min    # a campaign's auto-post brings its own spacing
     cap = c["daily_cap"] if cap is None else cap
     at = None if now or at is None else _when(at)
+    tt = accounts.tiktok_choices(tiktok)   # chosen on the posting screen: drafts, or the person's own choices. None: as always
     made = []
     with _lock:
         if day is not None and at is not None:  # added from a day on the calendar: that day's limit counts
@@ -100,7 +101,7 @@ def enqueue(job, clip, account_ids, now=False, at=None, day=None, gap_min=None, 
                 used = sum(1 for p in _mine() if p["status"] in OPEN + ("posted",) and p.get("platform") == plat
                            and d0 <= (p.get("posted_at") or p["due_at"]) < d0 + 86400)
                 if used + n > dcap:
-                    name = {"youtube": "YouTube", "instagram": "Instagram", "tiktok": "TikTok"}.get(plat, plat)
+                    name = accounts.PLATFORM_NAMES.get(plat, plat)
                     raise ValueError(f"{name} already has {used} of {dcap} posts on this day. Pick another day for {name}.")
         for aid in account_ids:
             acc = accounts.get(aid)
@@ -116,6 +117,8 @@ def enqueue(job, clip, account_ids, now=False, at=None, day=None, gap_min=None, 
                  "score": clip.get("score", 0), "tries": 0, "url": "", "remote_id": "", "error": None, "views": None,
                  "now": bool(now),     # "Post now" was pressed: it goes out even while posting is paused
                  "auto": not now and at is None}   # PeakCut picked the time: that slot goes to the best clip waiting
+            if tt and acc["platform"] == "tiktok":
+                p.update(draft=tt["mode"] == "draft", tt=tt)
             _posts.append(p)
             made.append(p)
         _save()
@@ -199,11 +202,26 @@ def _post(p):
         # a public clip goes up private first, so YouTube's copyright check runs before anyone can see it
         check = acc["platform"] == "youtube" and creator["privacy"] == "public" and accounts.can_check(acc)
         if acc["platform"] == "youtube":
-            rid, url = accounts.youtube_upload(acc, path, title, cap + "\n\n#Shorts", clip.get("hashtags", []), "private" if check else creator["privacy"])
+            # the language the captions are in (Hinglish counts as Hindi), and when it was streamed or recorded
+            lang = ((job.get("options") or {}).get("cap_lang") or (clip.get("heard") or {}).get("lang") or job.get("lang") or "")[:2]
+            lang = {"ro": "hi"}.get(lang, lang)
+            rid, url = accounts.youtube_upload(acc, path, title, cap + "\n\n#Shorts", clip.get("hashtags", []),
+                                               "private" if check else creator["privacy"], lang=lang, recorded=float(job.get("created") or 0))
         elif acc["platform"] == "instagram":
             rid, url = accounts.instagram_upload(acc, path, f"{title}\n\n{cap}", job["id"])
         elif acc["platform"] == "tiktok":
-            rid, url = accounts.tiktok_upload(acc, path, f"{title}\n\n{cap}", creator["privacy"])
+            if (p.get("tt") or {}).get("mode") == "direct":    # chosen on the posting screen: posted just so
+                rid, url = accounts.tiktok_direct(acc, path, p["tt"])
+            elif p.get("draft"):                                # to the person's TikTok drafts: they post it there
+                rid, url = accounts.tiktok_draft(acc, path)
+            else:                                               # an automatic post: as public as TikTok allows
+                rid, url = accounts.tiktok_upload(acc, path, f"{title}\n\n{cap}", creator["privacy"])
+        elif acc["platform"] == "twitter":
+            rid, url = accounts.x_upload(acc, path, f"{title}\n\n{cap}")
+        elif acc["platform"] == "linkedin":
+            rid, url = accounts.linkedin_upload(acc, path, f"{title}\n\n{cap}", title)
+        elif acc["platform"] == "threads":
+            rid, url = accounts.threads_upload(acc, path, f"{title}\n\n{cap}", job["id"])
         else:
             raise RuntimeError("That kind of account is no longer supported.")
         if acc["platform"] == "youtube":
@@ -212,9 +230,17 @@ def _post(p):
             p.update(status="posting", processing=True, uploaded_at=time.time(), remote_id=rid, url=url, error=None, checking=check)
         else:
             p.update(status="posted", posted_at=time.time(), remote_id=rid, url=url, error=None)
-            creators.log(p["creator"], f"Posted to {acc['name']}: {title}")
+            creators.log(p["creator"], f"{'Sent to the TikTok drafts of' if p.get('draft') else 'Posted to'} {acc['name']}: {title}")
     except Exception as e:  # noqa: BLE001
-        if "quotaExceeded" in str(e) or "dailyLimitExceeded" in str(e):
+        if "spam_risk_too_many_pending_share" in str(e) and p.get("waited", 0) < 8:
+            # TikTok holds at most five unposted drafts a day for one account: this one waits its turn
+            p["waited"] = p.get("waited", 0) + 1
+            p.update(status="scheduled", due_at=time.time() + 6 * 3600,
+                     error="TikTok already has 5 drafts waiting on this account. Post or delete them in TikTok; this one is tried again later.")
+            _save()
+            _mirror(p)
+            return
+        if ("quotaExceeded" in str(e) or "dailyLimitExceeded" in str(e)):
             # the app's own daily allowance from Google (every channel together) is used up: every YouTube post waits
             # until it resets (midnight Pacific time), then goes out in order. Nothing fails.
             _yt_pause[0] = _pacific_midnight()

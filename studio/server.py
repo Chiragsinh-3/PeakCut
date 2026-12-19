@@ -25,6 +25,9 @@ from fastapi import Body, FastAPI, File, Form, HTTPException, Request, UploadFil
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 
+import asyncio
+import tempfile
+from . import clipstudio
 from . import admin as admins
 from . import campaigns, discover, rising
 from . import account, load, shortcut, updates
@@ -148,6 +151,8 @@ class Gate:
                 if path == "/api/upload" or piece else 256 * 1024
             if method == "POST" and path.endswith("/logo") and path.startswith(("/api/my-campaigns/", "/api/creators/")):
                 cap = 26 * 1024 * 1024          # a campaign's logo: a picture, a GIF or a short video (MAX_LOGO_MB)
+            if method == "POST" and path.startswith("/api/jobs/") and path.endswith(("/studio/music", "/studio/image")):
+                cap = 42 * 1024 * 1024          # a song or a picture for a clip's Studio
             try:
                 if int(req.headers.get("content-length") or 0) > cap:
                     return await deny(413, f"That file is too big. The limit is {config.MAX_UPLOAD_MB} MB." if path == "/api/upload"
@@ -772,7 +777,7 @@ def status(request: Request):
     from . import notices
     me_ = _me(request)
     return {"user": auth.public(me_), "update": updates.latest() if me_.is_admin else None, "updater": updates.state() if me_.is_admin and (updates.latest() or updates.auto_on()) else None,
-            "updated": updates.updated() if me_.is_admin else None, "accounts": config.ACCOUNTS, "disk_full": load.disk_full(), "no_ffmpeg": bool(_tools.missing()), "links": {"repo": config.REPO_URL, "follow": config.FOLLOW_URL}, "ai": usage.brief(), "unread": notices.unread(),
+            "updated": updates.updated() if me_.is_admin else None, "accounts": config.ACCOUNTS, "disk_full": load.disk_full(), "no_ffmpeg": bool(_tools.missing()), "links": {"repo": config.REPO_URL, "follow": config.FOLLOW_URL, "support": config.SUPPORT_URL}, "ai": usage.brief(), "unread": notices.unread(),
             "tour": not accounts.settings()["tour_done"], "look": accounts.settings()["look"], "ask_rating": _ask_rating(),
             "youtube": accounts.youtube_ready(), "connect": {p: accounts.can_connect(p) and (accounts.app_open(p) or bool(getattr(me_, "is_admin", False))) for p in accounts.PLATFORM_NAMES}, "open": {p: accounts.can_connect(p) and accounts.app_open(p) for p in accounts.PLATFORM_NAMES}, "max_upload_mb": config.MAX_UPLOAD_MB, "upload_part_mb": config.UPLOAD_PART_MB, "max_batch": config.MAX_ACTIVE_JOBS_PER_USER,
             "styles": {k: v["label"] for k, v in render.STYLES.items()}, "layouts": render.LAYOUTS, "speech": _speech_brief(),
@@ -952,6 +957,23 @@ def link_preview(request: Request, url: str = ""):
         raise
     except Exception:
         raise HTTPException(422, "Couldn't open that video. Check the link is public and complete.")
+
+
+@app.get("/api/preview/frames")
+def link_frames(request: Request, url: str = ""):
+    """A link's length and pictures from along it, for the bar that picks the part to clip. Without them the video
+    is simply clipped whole, so a failure here is an empty answer."""
+    url = url.strip()[:500]
+    if not media.site_allowed(url):
+        raise HTTPException(400, "Paste a full link to a YouTube, Twitch or Kick video.")
+    try:
+        auth.throttle(f"frames:{_me(request).id}", 20, 60)
+    except auth.AuthError:
+        raise HTTPException(429, "Too many links at once. Wait a moment.")
+    try:
+        return _lookup(media.preview_frames, url)
+    except Exception:  # noqa: BLE001
+        return {"duration": 0, "frames": []}
 
 
 def _need_ai():
@@ -1240,6 +1262,62 @@ def cancel_job(jid: str):
         raise HTTPException(400, str(e))
 
 
+@app.post("/api/jobs/{jid}/range")
+def clip_by_hand(jid: str, body: dict = Body(...)):
+    """A clip of the part marked by hand on a finished video's timeline."""
+    job = _job_or_404(jid)
+    _throttle("range:" + ctx.uid(), 20, 600, "That's a lot of clips in a short time. Wait a few minutes.")
+    body = body if isinstance(body, dict) else {}
+    try:
+        cid = jobs.add_range(jid, body.get("start"), body.get("end"), str(body.get("hook") or "")[:80])
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return {"job": jobs.public(job), "clip": cid}
+
+
+@app.post("/api/jobs/{jid}/sb")
+def job_storyboard_make(jid: str):
+    """The pictures on a video's timeline, made once (in a moment: only key frames are read)."""
+    job = _job_or_404(jid)
+    _throttle("sb:" + ctx.uid(), 20, 600, "Too many at once. Wait a minute.")
+    return {"sb": jobs.storyboard(job)}
+
+
+@app.get("/api/jobs/{jid}/said")
+def job_said(jid: str, a: float = 0, b: float = 0):
+    """What was said between a and b (seconds) of a video, for the part marked on its timeline."""
+    job = _job_or_404(jid)
+    a, b = max(0.0, a), min(max(a, b), a + 300)
+    try:
+        words = json.loads((Path(job["dir"]) / "words.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"text": ""}
+    return {"text": " ".join(w["w"] for w in words if a <= w["s"] < b)[:3000]}
+
+
+@app.get("/api/jobs/{jid}/sb/{i}.jpg")
+def job_storyboard_pic(jid: str, i: int):
+    """One mosaic of a video's timeline pictures."""
+    job = _job_or_404(jid)
+    if not 0 <= i < min(int((job.get("sb") or {}).get("n") or 0), 400):
+        raise HTTPException(404)
+    f = Path(job["dir"]) / "sb" / f"{i}.jpg"
+    if not f.is_file():
+        raise HTTPException(404)
+    return FileResponse(f, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=86400"})
+
+
+@app.post("/api/jobs/{jid}/ask")
+def live_ask(jid: str, body: dict = Body(default={})):
+    """Tell the AI what to look for on a live recording: used from its next check."""
+    if not jobs.get(jid):
+        raise HTTPException(404, "No such recording")
+    try:
+        return jobs.public(jobs.set_live_ask(jid, (body or {}).get("ask", "")))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
 @app.post("/api/jobs/{jid}/clip-anyway")
 def clip_anyway(jid: str):
     """The AI found nothing clip-worthy: look again, and this time take the best moments there are. The transcript
@@ -1493,9 +1571,146 @@ def delete_my_account(request: Request, body: dict = Body(...)):
     return resp
 
 
+def _clip_or_404(jid, cid):
+    job = _job_or_404(jid)
+    clip = next((c for c in job["clips"] if c["id"] == cid), None)
+    if not clip:
+        raise HTTPException(404, "No such clip")
+    return job, clip
+
+
+async def _studio_upload(job, file: UploadFile, max_mb: int, too_big: str) -> Path:
+    fd, tmp = tempfile.mkstemp(prefix="studio-", suffix=".tmp", dir=str(Path(job["dir"]) / "clips"))
+    size = 0
+    try:
+        with os.fdopen(fd, "wb") as out:
+            while chunk := await file.read(1 << 20):
+                size += len(chunk)
+                if size > max_mb * 1024 * 1024:
+                    raise HTTPException(413, too_big)
+                out.write(chunk)
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
+    return Path(tmp)
+
+
+@app.post("/api/jobs/{jid}/clips/{cid}/studio/music")
+async def studio_music(jid: str, cid: str, file: UploadFile = File(...)):
+    """A song for this clip's background, kept beside it (the one before it is deleted)."""
+    _throttle("studiomusic:" + ctx.uid(), 30, 600)
+    job, clip = _clip_or_404(jid, cid)
+    tmp = await _studio_upload(job, file, clipstudio.MUSIC_MAX_MB, f"That song is too big. Songs can be up to {clipstudio.MUSIC_MAX_MB} MB.")
+    try:
+        await asyncio.to_thread(clipstudio.put_music, job, clip, tmp, file.filename or "song.mp3")
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    finally:
+        tmp.unlink(missing_ok=True)
+    jobs.save(job)
+    return jobs.public(job)
+
+
+@app.post("/api/jobs/{jid}/clips/{cid}/studio/image")
+async def studio_image(jid: str, cid: str, file: UploadFile = File(...)):
+    """A picture for this clip's Studio (a sticker, a logo): kept beside the clip."""
+    _throttle("studioimg:" + ctx.uid(), 40, 600)
+    job, clip = _clip_or_404(jid, cid)
+    tmp = await _studio_upload(job, file, clipstudio.IMG_MAX_MB, f"That picture is too big. Pictures can be up to {clipstudio.IMG_MAX_MB} MB.")
+    try:
+        name = await asyncio.to_thread(clipstudio.put_image, job, clip, tmp, file.filename or "picture.png")
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    finally:
+        tmp.unlink(missing_ok=True)
+    return {"file": name}
+
+
+@app.get("/api/jobs/{jid}/clips/{cid}/campaign-logo")
+def clip_campaign_logo(jid: str, cid: str):
+    """The logo of the campaign this clip's video is in (the Studio shows it as a layer)."""
+    job, _clip = _clip_or_404(jid, cid)
+    lg = jobs.campaign_extras(job).get("logo") or {}
+    f = Path(lg.get("path", "")) if lg else None
+    if not f or not f.is_file():
+        raise HTTPException(404, "This clip has no campaign logo.")
+    return FileResponse(f, headers={"Cache-Control": "private, max-age=600"})
+
+
+@app.delete("/api/jobs/{jid}/clips/{cid}/studio/music")
+def studio_music_drop(jid: str, cid: str):
+    """The song taken off this clip (the clip goes back to its own sound)."""
+    job, clip = _clip_or_404(jid, cid)
+    if clip.get("status") != "done":
+        raise HTTPException(409, "This clip is being made. Wait a moment.")
+    had = bool((clip.get("studio") or {}).get("music"))
+    clipstudio.drop_music(job, clip)
+    if had:                    # drawn again without it: the rest of the Studio's work stays
+        jobs.studio_export(jid, cid, {k: v for k, v in (clip.get("studio") or {}).items() if k in clipstudio.SETTINGS})
+    else:
+        jobs.save(job)
+    return jobs.public(job)
+
+
+@app.get("/api/studio/library")
+def studio_library():
+    """The Studio's music and sound effects, free for anyone to use (CC0)."""
+    lib = clipstudio.library()
+    return {k: [{**x, "url": f"/api/studio/lib/{x['file']}"} for x in lib.get(k, [])] for k in ("music", "sounds")}
+
+
+@app.get("/api/studio/lib/{kind}/{name}")
+def studio_lib_file(kind: str, name: str):
+    if kind not in ("music", "sounds") or not re.fullmatch(r"[a-z0-9\-]+\.mp3", name):
+        raise HTTPException(404)
+    f = clipstudio.LIB / kind / name
+    if not f.is_file():
+        raise HTTPException(404)
+    return FileResponse(f, media_type="audio/mpeg", headers={"Cache-Control": "public, max-age=604800"})
+
+
+@app.post("/api/jobs/{jid}/clips/{cid}/studio/music/lib")
+def studio_music_lib(jid: str, cid: str, body: dict = Body(default={})):
+    """A track from the library under this clip."""
+    job, clip = _clip_or_404(jid, cid)
+    try:
+        clipstudio.use_library_music(job, clip, str((body or {}).get("id", "")))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    jobs.save(job)
+    return jobs.public(job)
+
+
+@app.post("/api/jobs/{jid}/clips/{cid}/studio")
+def studio_export(jid: str, cid: str, body: dict = Body(default={})):
+    """Save: the Studio's settings drawn onto the clip."""
+    job, clip = _clip_or_404(jid, cid)
+    _throttle("studio:" + ctx.uid(), 40, 600)
+    body = dict(body or {})
+    lay = body.pop("layers", None)
+    if clip.get("status") != "done":
+        raise HTTPException(409, "This clip is being made. Wait a moment.")
+    try:
+        if lay:
+            jobs.studio_look(clip, lay)
+        return jobs.public(jobs.studio_export(jid, cid, body))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.post("/api/jobs/{jid}/clips/{cid}/studio/layers")
+def studio_layers(jid: str, cid: str):
+    """The Studio's layers (the picture without captions or heading, and the caption words): made in the
+    background the first time, then kept."""
+    _clip_or_404(jid, cid)
+    _throttle("studiolayers:" + ctx.uid(), 900, 600)     # the page asks every second while they are made
+    state = jobs.request_layers(jid, cid)
+    return {"state": state, **(jobs.layers_info(jid, cid) if state == "ready" else jobs.layer_prog(jid, cid) if state == "making" else {})}
+
+
 @app.get("/media/{jid}/{name}")
 def media_file(jid: str, name: str, download: int = 0):
-    if not re.fullmatch(r"[\w\-]+\.(mp4|jpg)", name):
+    if not re.fullmatch(r"[\w\-]+(\.base)?\.(mp4|jpg)|[\w\-]+\.music\.(mp3|m4a|aac|wav|ogg|opus|flac|webm)|[\w\-]+\.img-[a-z0-9]+\.(png|jpg|webp|gif)", name):
         raise HTTPException(404)
     job = _job_or_404(jid)
     f = Path(job["dir"]) / "clips" / name
@@ -2264,6 +2479,32 @@ def stop_live(jid: str, body: dict = Body(default={})):
     return {"ok": True}
 
 
+@app.post("/api/live/{jid}/mark")
+def clip_live_range(jid: str, body: dict = Body(...)):
+    """A clip of the part marked on the live timeline (start and end on the recording's clock, in seconds)."""
+    s = live.mine(jid)
+    if not s or s.ended:
+        raise HTTPException(404, "This recording has already ended")
+    _throttle("clipnow:" + ctx.uid(), 6, 60, "Give it a moment: your last clips are still being made.")
+    if len(s.manual) >= 3:
+        raise HTTPException(429, "Give it a moment: your last clips are still being made.")
+    try:
+        s.clip_range(body.get("start"), body.get("end"), str(body.get("hook") or "")[:80])
+    except (TypeError, ValueError) as e:
+        raise HTTPException(400, str(e) if isinstance(e, ValueError) else "Mark where the clip starts and ends.")
+    return {"ok": True}
+
+
+@app.post("/api/live/{jid}/pause")
+def pause_live_ai(jid: str, body: dict = Body(default={})):
+    """Pause AI on a recording ({"on": true}), or carry on ({"on": false}). The recording itself goes on."""
+    s = live.mine(jid)
+    if not s or s.ended:
+        raise HTTPException(404, "This recording has already ended")
+    s.set_ai_paused(bool((body or {}).get("on", True)))
+    return jobs.public(s.job)
+
+
 @app.post("/api/live/{jid}/clip")
 def clip_now(jid: str, body: dict = Body(...)):
     s = live.mine(jid)
@@ -2428,13 +2669,25 @@ def list_accounts():
     return accounts.list_accounts()
 
 
+@app.get("/api/accounts/{aid}/tiktok")
+def tiktok_account(aid: str):
+    """Who a TikTok post would go to and what it may choose, asked of TikTok as the posting screen opens."""
+    try:
+        return accounts.tiktok_info(aid)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    except Exception as e:  # noqa: BLE001
+        print(f"TikTok account check failed: {str(e)[:300]}", flush=True)
+        raise HTTPException(502, "TikTok didn't answer about this account. Try again in a moment, or connect it again.")
+
+
 @app.delete("/api/accounts/{aid}")
 def remove_account(aid: str):
     accounts.remove(aid)
     return {"ok": True}
 
 
-# ---------------------------------------------------------------- connecting YouTube, Instagram and TikTok
+# ---------------------------------------------------------------- connecting YouTube, Instagram, TikTok, X, LinkedIn and Threads
 # Connect sends the browser to the platform's own sign-in page; the platform sends it back here, and the person lands
 # on Settings, Connected apps, with the account added (or a message saying what went wrong).
 def _back(**q):
@@ -2461,7 +2714,7 @@ def connect_callback(platform: str, code: str = "", state: str = "", error: str 
         raise HTTPException(404)
     name = accounts.PLATFORM_NAMES[platform]
     if error or not code:
-        why = "you cancelled" if error in ("access_denied",) or error_reason == "user_denied" else (error_description or error or "no sign-in code came back")
+        why = "you cancelled" if error in ("access_denied", "user_cancelled_login", "user_cancelled_authorize") or error_reason == "user_denied" else (error_description or error or "no sign-in code came back")
         return _back(connect_error=f"{name} was not connected: {why[:160]}.")
     try:
         _throttle("connect:" + ctx.uid(), 30, 600)
@@ -2505,7 +2758,30 @@ def _on_this_computer(request: Request) -> bool:
 def storage_get(request: Request):
     from . import storage
     _admin(request)
-    return storage.info(_on_this_computer(request))
+    return {**storage.info(_on_this_computer(request)), "keep_hours": jobs.keep_hours()}
+
+
+@app.put("/api/storage/keep")
+def storage_keep(request: Request, body: dict = Body(...)):
+    """How long a finished video is kept whole once its clips are made (0: for good)."""
+    _admin(request)
+    try:
+        return {"keep_hours": jobs.set_keep_hours(body.get("hours"))}
+    except (TypeError, ValueError) as e:
+        raise HTTPException(400, str(e) if isinstance(e, ValueError) else "Pick one of the choices.")
+
+
+@app.post("/api/jobs/{jid}/slim")
+def job_slim(jid: str):
+    """Delete a finished video's full file now, keeping each clip with a few seconds around it."""
+    job = _job_or_404(jid)
+    if job.get("status") != "done" or any(c.get("status") in ("queued", "rendering") for c in job.get("clips", [])):
+        raise HTTPException(409, "Wait until its clips are made.")
+    if not job.get("clips"):
+        raise HTTPException(400, "This video has no clips to keep. Delete the video instead.")
+    if not jobs.slim(job, force=True):
+        raise HTTPException(409, "The full video couldn't be deleted right now. Try again in a minute.")
+    return jobs.public(job)
 
 
 @app.post("/api/storage/open")
@@ -2567,7 +2843,7 @@ def add_posts(body: dict = Body(...)):
     if not clip or clip.get("status") != "done":
         raise HTTPException(404, "That clip is not ready")
     try:
-        made = posting.enqueue(job, clip, [str(a) for a in body.get("accounts", [])][:20], now=bool(body.get("now")), at=body.get("at"), day=body.get("day"))
+        made = posting.enqueue(job, clip, [str(a) for a in body.get("accounts", [])][:20], now=bool(body.get("now")), at=body.get("at"), day=body.get("day"), tiktok=body.get("tiktok"))
     except ValueError as e:
         raise HTTPException(400, str(e))
     if not made:

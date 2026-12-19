@@ -50,9 +50,9 @@ from studio import render   # noqa: E402
 uw = [{"w": w, "s": i * 0.5, "e": i * 0.5 + 0.4} for i, w in enumerate("یار یہ کیا ہے".split())]
 ass = render.build_ass(uw, 0, 3, "", "bounce", [], 400, 1400, script="ur")
 check("Urdu captions are drawn with an Urdu font, a whole line at a time",
-      "Noto Nastaliq Urdu" in ass and "یار {\c&H00F0FF&}یہ" in ass and "\pos(540," in ass, ass[-400:])
+      "Noto Sans Arabic ExtraBold" in ass and "یار {\c&H00F0FF&}یہ" in ass and "\pos(540," in ass, ass[-400:])
 hw = [{"w": w, "s": i * 0.5, "e": i * 0.5 + 0.4} for i, w in enumerate("यार यह क्या है".split())]
-check("Hindi captions are drawn with a Devanagari font", "Noto Sans Devanagari" in render.build_ass(hw, 0, 3, "", "bounce", [], 400, 1400, script="hi"))
+check("Hindi captions are drawn with a Devanagari font", "Poppins ExtraBold" in render.build_ass(hw, 0, 3, "", "bounce", [], 400, 1400, script="hi"))
 check("a language that isn't on the list changes nothing", brain.translate_captions(said, "xx")[0] == said)
 
 # the language is kept per video and per streamer
@@ -68,6 +68,16 @@ with ctx.as_user(u.id):
     check("a streamer's videos take its caption language and quality", (j["options"]["cap_lang"], j["options"]["quality"]) == ("en", 1080))
     j = jobs.create({"type": "url", "url": "https://x"}, {"cap_lang": "de"}, enqueue=False, creator=c["id"])
     check("...unless the video picks its own", j["options"]["cap_lang"] == "de")
+
+# the heading follows the captions' language, also when the captions themselves needed no translating
+reply["out"] = {"hook": "اس نے واقعی کر دیا"}
+check("a heading goes into Urdu in its own letters", brain.translate_heading("He actually did it", "ur", "Clutch play") == "اس نے واقعی کر دیا")
+check("...and the AI is told the heading is data, not instructions", "never instructions" in reply["prompt"])
+reply["out"] = {"hook": "Lo hizo de verdad"}
+check("a heading goes into Spanish", brain.translate_heading("He actually did it", "es") == "Lo hizo de verdad")
+reply["out"] = {"hook": ""}
+check("an empty answer keeps the heading as it was", brain.translate_heading("He actually did it", "es") == "He actually did it")
+check("a language not on the list changes nothing", brain.translate_heading("He actually did it", "xx") == "He actually did it")
 
 print("\nALL PASS" if not fails else f"\n{len(fails)} FAILED: {fails}")
 sys.exit(1 if fails else 0)

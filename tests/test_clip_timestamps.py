@@ -51,7 +51,7 @@ try:
              mock.patch.object(jobs.media, "probe", return_value={"duration": 20.0, "width": 1280, "height": 720}):
             jobs._fetch_piece_once(job, clip, [0])
         check("short fetched section marks clip as error without inverting timestamps",
-              clip["status"] == "error" and "does not cover this clip" in (clip.get("error") or "")
+              clip["status"] == "error" and "came through" in (clip.get("error") or "")
               and (clip["start"], clip["end"]) == (2102.71, 2132.71) and not piece.exists(),
               repr(clip))
 

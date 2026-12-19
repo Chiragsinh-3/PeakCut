@@ -147,7 +147,7 @@ accounts.httpx.get = real_get
 
 sent = []
 real_up = accounts.youtube_upload
-accounts.youtube_upload = lambda a_, path, t, d, tags, privacy: (sent.append(privacy), ("vidcheck001", "https://youtu.be/x"))[1]
+accounts.youtube_upload = lambda a_, path, t, d, tags, privacy, **kw: (sent.append(privacy), ("vidcheck001", "https://youtu.be/x"))[1]
 job2 = jobs.create({"type": "url", "url": src, "name": "y"}, {}, enqueue=False)
 job2["clips"] = [{"id": "k1", "title": "K", "score": 90, "status": "done", "file": "k1.mp4"}, {"id": "k2", "title": "K2", "score": 90, "status": "done", "file": "k2.mp4"}]
 p1 = posting.enqueue(job2, job2["clips"][0], ["yt_b"], now=True)[0]

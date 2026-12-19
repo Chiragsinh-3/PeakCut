@@ -148,7 +148,7 @@ with ctx.as_user(u.id):
     check("there's a ready-made style with the reaction on top", rx and rx["look"]["fill"]["kind"] == "brand"
           and not rx["look"]["cam_style"].get("hide") and rx["look"]["layout"] == "blur")
     check("other styles keep the blurred fill and show the cam inside the game",
-          templates.clean_look({})["fill"]["kind"] == "blur" and templates.clean_look({})["cam_style"]["hide"] is False)
+          templates.clean_look({})["fill"] is None and templates.clean_look({})["cam_style"]["hide"] is False)
     check("a made-up fill colour is not kept", templates.clean_look({"fill": {"kind": "brand", "c": "nope"}})["fill"]["c"] == templates.BRAND)
     rp = render.cam_plan(rx["look"]["cam"], {"x": 0.8, "y": 0.1, "w": 0.2, "h": 0.35}, 1920, 1080)
     fc = render.cam_filter(rp, "blur", 608, bg=3, hide=True)

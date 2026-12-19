@@ -37,9 +37,12 @@ if render.emoji_font():
     check("the emoji is placed to the right of the words, on the title's line", (e.get("ch"), 540 < e.get("x", 0) < 1000, abs(e.get("y", 0) + e.get("size", 0) / 2 - 466) < 6), ("😭", True, True))
 long = {"emoji": []}
 ev = render._hook_events("he really thought nobody would notice that at all and kept going anyway 💀", 10, 466, long)
-check("a long sentence takes a second line, never a third: the text is made smaller instead", len(ev) - 1, 2)
-check("...and fits the frame", all(int(re.search(r"\\fs(\d+)", x).group(1)) < render.HOOK["size"] for x in ev[1:]))
-check("an old shouted title still draws", len(render._hook_events("WAIT FOR IT", 10, 466)), 2)
+# each line of the heading is drawn as it comes in and then as it stays: lines are counted by where they sit
+rows = lambda evs: len({re.search(r"\\(?:pos|move)\(\d+,(\d+)", x).group(1) for x in evs if x.startswith("Dialogue: 4")})  # noqa: E731
+check("a long sentence takes a second line, never a third: the text is made smaller instead", rows(ev), 2)
+check("...and fits the frame", all(int(m.group(1)) < render.HOOK["size"] for x in ev if (m := re.search(r"\\fs(\d+)", x))))
+short = render._hook_events("WAIT FOR IT", 10, 466)
+check("an old shouted title still draws", (rows(short), any(x.startswith("Dialogue: 3") for x in short)), (1, True))
 
 # ---- a campaign's own look
 u, _ = auth._create("clipper@example.com", "clipper", password_hash="x")

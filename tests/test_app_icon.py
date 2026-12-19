@@ -38,6 +38,7 @@ updates.note_version(used_before=True)
 check("a new version is announced", (updates.updated() or {}).get("version"), "b" * 7)
 updates.note_version(used_before=True)
 check("and stays announced after another start", bool(updates.updated()), True)
+check("...and knows the version it came from, for See what's new", (updates.updated() or {}).get("since"), "a" * 7)
 
 print("ALL PASSED" if not fails else f"{len(fails)} FAILED")
 sys.exit(1 if fails else 0)

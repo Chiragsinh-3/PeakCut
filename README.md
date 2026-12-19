@@ -11,6 +11,8 @@ Paste a YouTube, Twitch or Kick link (or upload a file) and PeakCut finds the mo
 9:16, adds word-by-word captions and a hook, and can post them to your connected accounts. It can also record a
 creator's live stream and clip the highlights while the stream is still running.
 
+If PeakCut helps you, you can [support my project](https://haziqqasmi.com/membership).
+
 ## This repository or peakcut.live
 
 This repository is the free, open-source PeakCut: you run it yourself and bring your own AI key. The web version at
@@ -22,7 +24,7 @@ This repository is the free, open-source PeakCut: you run it yourself and bring 
 | Setup | Python, ffmpeg and a terminal | None: sign in and paste a link |
 | AI | Your own key from an AI service | Included |
 | Live recording | Only while your computer is on | On PeakCut's servers: your computer can be off |
-| Posting to YouTube and TikTok | Make your own Google and TikTok developer apps first | Connect your account in one click |
+| Posting to YouTube and TikTok | Make your own developer apps first | Connect your account in one click |
 | YouTube links YouTube blocks | Download the video and upload it | Extra routes that get the video for you |
 | Newest features | Added here later, and not all of them | First, like the "follow the speaker" layout |
 | Updates | Update now in the dashboard | Always the latest version |
@@ -46,8 +48,8 @@ Get the open-source version only from this repository: forks and copies linked e
 - **Live clipping.** Records a stream into a rolling buffer and clips as it happens, using loudness, chat activity
   and the transcript.
 - **Workspaces per creator.** Channels, clip settings, posting rules and an activity log for each creator you clip.
-- **Posting.** Connect YouTube, Instagram and TikTok in one click, then queue or auto-post finished clips, with
-  spacing and daily caps (see [DEPLOY.md](DEPLOY.md#connecting-youtube-instagram-and-tiktok) for the one-time setup).
+- **Posting.** Connect YouTube, Instagram, TikTok, X, LinkedIn and Threads with your own developer apps, then queue or auto-post finished clips, with spacing and daily caps (see
+  [Posting your clips](#posting-your-clips)).
 - **No sign-in on your own computer.** It opens straight into the dashboard. On a shared server, switch accounts on
   (`PEAKCUT_ACCOUNTS=1`) for email or Google sign-in and an admin dashboard.
 - **Your own AI.** Gemini, OpenAI, Grok, Groq, OpenRouter, Claude, a local model through Ollama, or anything that
@@ -166,6 +168,26 @@ Everything is set through environment variables, normally in a `.env` file next 
 | `PEAKCUT_DATA` | Where videos, clips and the database are kept (default `./data`) |
 
 `.env`, the `secrets/` folder and all user data are ignored by git. Keep keys there, never in the code.
+
+## Posting your clips
+
+PeakCut can post finished clips for you, by hand, on a schedule, or by itself as they are made. Register your own app
+with each network once, and people connect their accounts with one click. In **Settings → Connected apps**, press
+**Set up** on each and follow the steps shown, or put the keys in `.env` (see [`.env.example`](.env.example) and
+[DEPLOY.md](DEPLOY.md#connecting-youtube-instagram-and-tiktok)):
+
+| Network | Where to make the app | Keys in `.env` |
+|---|---|---|
+| YouTube | Google Cloud console | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` |
+| Instagram | Meta for Developers | `PEAKCUT_IG_APP_ID`, `PEAKCUT_IG_APP_SECRET` |
+| TikTok | TikTok for Developers | `PEAKCUT_TIKTOK_CLIENT_KEY`, `PEAKCUT_TIKTOK_CLIENT_SECRET` |
+| X | X Developer Console (posting needs a paid X developer plan) | `PEAKCUT_X_CLIENT_ID`, `PEAKCUT_X_CLIENT_SECRET` |
+| LinkedIn | LinkedIn Developers | `PEAKCUT_LINKEDIN_CLIENT_ID`, `PEAKCUT_LINKEDIN_CLIENT_SECRET` |
+| Threads | Meta for Developers, Threads use case | `PEAKCUT_THREADS_APP_ID`, `PEAKCUT_THREADS_APP_SECRET` |
+
+Until each network reviews your app, uploads may stay private and only test accounts can connect. Instagram and
+Threads fetch each clip from your server, so they need PeakCut on a public https address. LinkedIn sign-ins last
+60 days; PeakCut shows the date, then you press Connect again.
 
 ## Admins
 

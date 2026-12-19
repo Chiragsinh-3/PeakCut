@@ -96,6 +96,17 @@ check("the chosen heading comes first, then the other ideas, no empty or repeate
 check("the most clips grows with the video's length, within 3 and 15",
       [brain.clip_cap(x) for x in (0, 300, 3600, 4 * 3600)] == [3, 3, 12, 15])
 
+# Tell AI: the moments asked for are kept whatever their score, the best others are put aside
+ANSWER[:] = [dict(clip(100, 130, 50, "Asked"), match=True), dict(clip(300, 330, 90, "Other"), match=False)]
+with ctx.as_user(u.id):
+    found, got = brain.watch_clips(URL, 800, max_clips=6, min_len=15, max_len=60, ask="the plane crash")
+check("a watched video keeps the moments asked for", [c["hook"] for c in found] == ["Asked"], str(found))
+check("...and puts the best others aside", [c["hook"] for c in got["spare"]] == ["Other"])
+cfg = seen[-1][1]
+check("...the note is in the prompt, and the answer has room for it", "the plane crash" in cfg["contents"][0]["parts"][1]["text"]
+      and "match" in cfg["generationConfig"]["responseSchema"]["items"]["properties"])
+check("without a note the answer format is as it was", "match" not in brain.SCHEMA["items"]["properties"])
+
 OPENED[0] = False
 try:
     with ctx.as_user(u.id):

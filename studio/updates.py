@@ -180,18 +180,23 @@ def note_version(used_before: bool):
     except (OSError, ValueError):
         had = {}
     if had.get("version") != RUNNING:
-        had = {"version": RUNNING, "updated": time.time() if had.get("version") or used_before else 0}
+        # (the version that ran before is kept too, so "See what's new" can list what came in between)
+        had = {"version": RUNNING, "updated": time.time() if had.get("version") or used_before else 0,
+               "from": str(had.get("version") or "")}
         try:
             f.write_text(json.dumps(had), encoding="utf-8")
         except OSError:
             pass
     _updated.clear()
     if had.get("updated") and time.time() - had["updated"] < 7 * 86400:
-        _updated.update(version=RUNNING[:7], at=had["updated"])
+        _updated.update(version=RUNNING[:7], at=had["updated"], since=str(had.get("from") or ""))
 
 
 def updated():
-    return dict(_updated) or None
+    """The version this copy was updated to in the last week, and when ("since": the one before, for the page)."""
+    if not _updated:
+        return None
+    return {k: (v[:7] if k == "since" else v) for k, v in _updated.items()}
 
 
 def _git(*args, timeout=300) -> str:

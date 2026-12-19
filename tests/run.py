@@ -124,7 +124,20 @@ def main() -> int:
                 ("PeakCut learns what you like from your ratings", ["tests/test_taste.py"]),
                 ("finding videos to clip, the best clip posting first, and crediting the source", ["tests/test_picks.py"]),
                 ("the webcam part by part, for edited videos where it moves", ["tests/test_cam_parts.py"]),
-                ("hook first: a clip opens on its peak", ["tests/test_hook_first.py"])]
+                ("hook first: a clip opens on its peak", ["tests/test_hook_first.py"]),
+                ("posting to X, LinkedIn and Threads with your own apps", ["tests/test_networks.py"]),
+                ("a clip's stretch that came back as a scrap is never cut into a clip", ["tests/test_piece_check.py"]),
+                ("Auto brand kit: the AI picks one ready-made look for a whole video", ["tests/test_autostyle.py"]),
+                ("TikTok: drafts, or a post with the person's own choices", ["tests/test_tiktok_choices.py"]),
+                ("a YouTube live stream that is refused is recorded from the streamer's Twitch or Kick", ["tests/test_live_elsewhere.py"]),
+                ("a re-trim inside the seconds drawn around a clip is only a cut", ["tests/test_quick_trim.py"]),
+                ("headings that move and tilt, and every ready-made brand kit draws", ["tests/test_heading_moves.py"]),
+                ("Tell AI: a note on a video or a live recording steers which moments are clipped", ["tests/test_tell_ai.py"]),
+                ("The live timeline: a part marked by hand is clipped; Pause AI", ["tests/test_live_timeline.py"]),
+                ("Clip it yourself: a part of a finished video marked by hand becomes a clip", ["tests/test_clip_by_hand.py"]),
+                ("the Studio: music, cuts, text and captions drawn onto a made clip", ["tests/test_studio.py"]),
+                ("Full videos deleted after a set time, keeping each clip's stretch", ["tests/test_keep_videos.py"]),
+                ("Clips ready sooner: drawn in pieces on idle processors, the same as in one go", ["tests/test_pieces.py"])]
         for name, args in runs:
             print(f"\n=== {name} ===", flush=True)
             r = subprocess.run([sys.executable, *args], cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")

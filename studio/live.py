@@ -20,7 +20,7 @@ _NICK = re.compile(r"(?m)^:([A-Za-z0-9_]{2,25})!")
 SESSIONS: dict = {}
 SEG_SEC = 6           # length of each buffer piece
 STALL_SEC = 90        # sound arriving but no picture for this long: start the recorder again
-PAD = 8               # seconds kept either side of a clip so it can be re-trimmed later
+PAD = 14              # seconds kept either side of a clip so it can be re-trimmed later
 CHECK_EVERY = 180     # look at the stream every 3 minutes...
 QUIET_MAX = 600       # ...but only ask the AI when something happened, or at most every 10 minutes when calm
 WINDOW = 240          # seconds of transcript shown to the AI per check
@@ -207,6 +207,7 @@ class Session:
         self.last_ai = 0.0
         self.tokens = 0
         self.manual = []
+        self.ai_paused = False        # Pause AI: no AI checks (the recording, and clips asked for by hand, go on)
         self.n = 0
         self.spike = None             # a jump in loudness or chat waiting for its transcript
         self.said = None              # someone said "clip": that moment, waiting for its transcript
@@ -415,6 +416,24 @@ class Session:
             while len(self.afiles) > 1 and self.afiles[1][1] <= upto:
                 (self.buf / self.afiles.pop(0)[0]).unlink(missing_ok=True)
 
+    def _elsewhere(self, url, want):
+        """(url, info) of the same streamer live on their other channel (Twitch or Kick), when YouTube won't hand
+        over its stream; None if there is none."""
+        if not media.is_youtube(url) or not self.job.get("creator"):
+            return None
+        try:
+            with ctx.as_user(self.job["user"]):
+                c = creators.get(self.job["creator"]) or {}
+        except Exception:  # noqa: BLE001
+            return None
+        for other in (c.get("channels") or {}).values():
+            if other and other != url and not media.is_youtube(other):
+                try:
+                    return other, resolve(other, want)
+                except NotLive:
+                    continue
+        return None
+
     def _ingest(self, attached=None, resumed=None):
         """Record the stream. However this ends, even when ffmpeg cannot start at all, the session is marked as
         ended, so it stops showing as recording and gives its place to the next one."""
@@ -444,7 +463,17 @@ class Session:
             try:
                 # 720p, or 1080p for a streamer whose style zooms in (its cam, Fill the screen): sharp where it's enlarged
                 look = self.settings.get("look")
-                info = resolve(url, 1080 if look and render.needed_height(look, self.settings.get("cam")) > 1080 else 720)
+                want = 1080 if look and render.needed_height(look, self.settings.get("cam")) > 1080 else 720
+                try:
+                    info = resolve(url, want)
+                except NotLive:
+                    # YouTube refusing the server, the same streamer live elsewhere (a simulcast on Twitch or Kick):
+                    # that stream is recorded instead
+                    alt = self._elsewhere(url, want)
+                    if not alt:
+                        raise
+                    url, info = alt
+                    self.job["source"]["url"] = url
             except NotLive as e:
                 fails += 1
                 if self.samples == 0 or fails >= 3:
@@ -791,7 +820,8 @@ class Session:
         try:
             cands, tok = brain.judge_transcript(win, ws, now, title, up, st["min_len"], st["max_len"], self.job["clips"],
                                                 n=1 if every <= 2 else 2, must=must, focus=st.get("focus", ""),
-                                                game=self._game(), timeout=config.LIVE_AI_TIMEOUT)  # Auto (0) asks for one
+                                                game=self._game(), timeout=config.LIVE_AI_TIMEOUT,
+                                                ask=(self.job.get("options") or {}).get("ask", ""))  # Auto (0) asks for one
         except Exception as e:  # noqa: BLE001
             self.job["ai"]["last_error"] = str(e)[-200:]
             return self._verdict(verdict, "AI error: " + str(e)[-80:])
@@ -1014,6 +1044,8 @@ class Session:
             c.update(start=round(req["start"], 2), end=round(min(req["end"], self.samples / SR), 2), score=0, asked=True)
             if req.get("why"):
                 c["reason"] = req["why"]
+            if req.get("hook"):                  # a heading typed on the timeline
+                c["hook"] = req["hook"]
             self._add_clip(c)
 
     def _add_clip(self, c):
@@ -1161,6 +1193,29 @@ class Session:
             pass
         return guess
 
+    def clip_range(self, a, b, hook=""):
+        """A clip of a..b of this recording (marked on the live timeline), made like one asked for by hand: the AI
+        writes its title and heading from what is said, unless a heading was typed."""
+        end = self.samples / SR
+        if self.seg_clock and self.seg_clock < end:
+            end = self.seg_clock
+        a, b = max(0.0, float(a)), min(end, float(b))
+        if b - a < 3:
+            raise ValueError("Mark at least 3 seconds.")
+        if b - a > 10800:
+            raise ValueError("A clip can be 3 hours at most.")
+        if self.segments and a < self.segments[0][1] - 1:
+            raise ValueError("That part is no longer kept. Mark something more recent.")
+        self.manual.append({"start": round(a, 2), "end": round(b, 2), "why": "Marked on the timeline",
+                            **({"hook": " ".join(str(hook).split())[:80]} if str(hook or "").strip() else {})})
+
+    def set_ai_paused(self, on: bool):
+        """Pause AI or carry on: while paused no AI checks are made; clips asked for by hand are still made."""
+        self.ai_paused = bool(on)
+        if not on:
+            self.last_check = self.t_done          # the AI's schedule starts again from here
+        self._publish()
+
     def clip_last(self, seconds):
         end = self.samples / SR
         if self.seg_clock and self.seg_clock < end:
@@ -1195,7 +1250,11 @@ class Session:
                       "every_min": int(self.settings.get("ai_every_min", 1)) or 1,
                       "review_min": self._batch() // 60 if self.settings.get("live_review") else 0,
                       "auto": None,
-                      "pending_clips": len(self.manual)})
+                      "pending_clips": len(self.manual), "ai_paused": self.ai_paused,
+                      # the live timeline: loudness of the last 10 minutes (one value a second, ending at tl_end),
+                      # and the earliest moment still kept
+                      "tl_db": [round(x) for x in self.db[-600:]], "tl_end": len(self.db),
+                      "tl_from": round(self.segments[0][1], 1) if self.segments else 0.0})
             base = self.job["live_state"]["pending_base"]
         jobs.save(self.job)
         # Audio the transcript has passed is deleted, one save behind: what is on disk always says the transcript
@@ -1229,7 +1288,7 @@ class Session:
                     self.review_pick, self.review_tries, self.review_pics = None, 0, {}
                     self.review_gen += 1
                 sp, said = self.spike, self.said
-                if self.user_stopped:
+                if self.user_stopped or self.ai_paused:
                     pass
                 elif reviewing:
                     self._review_step(busy)

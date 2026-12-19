@@ -162,7 +162,7 @@ def brief_tags(text: str) -> list:
     return [t for t in tag_list(" ".join(re.findall(r"(?<![\w&/])#([A-Za-z0-9_]{2,30})", str(text or "")))) if not t.isdigit()]
 
 
-RULE_NUM = {"min_len": (5, 120), "max_len": (10, 180), "max_clips": (1, 20), "live_per_hour": (1, 60), "min_score": (0, 100)}
+RULE_NUM = {"min_len": (5, 10800), "max_len": (10, 10800), "max_clips": (1, 50), "live_per_hour": (1, 60), "min_score": (0, 100)}
 RULE_KEYS = tuple(RULE_NUM) + ("style", "layout", "focus")
 
 
@@ -431,7 +431,7 @@ def drop_campaign(cid, key: str):
     return c, e
 
 
-NUMERIC = {"live_review_min": (10, 15), "min_len": (5, 120), "max_len": (10, 180), "max_clips": (1, 20), "min_score": (0, 100), "buffer_min": (5, 120), "live_per_hour": (1, 60), "ai_every_min": (1, 30), "auto_jump_pct": (20, 300), "must_clip_min": (0, 240), "min_gap_min": (0, 60),
+NUMERIC = {"live_review_min": (10, 15), "min_len": (5, 10800), "max_len": (10, 10800), "max_clips": (1, 50), "min_score": (0, 100), "buffer_min": (5, 120), "live_per_hour": (1, 60), "ai_every_min": (1, 30), "auto_jump_pct": (20, 300), "must_clip_min": (0, 240), "min_gap_min": (0, 60),
            "post_min_score": (0, 100), "post_gap_min": (5, 1440), "daily_cap": (1, 50)}
 
 

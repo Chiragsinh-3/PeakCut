@@ -69,6 +69,9 @@ are there, and only then offer to delete the old folder. Never delete anything w
   step cannot open paths longer than 260 characters on Windows.
 - **Secrets** are read from the environment or from files named by `*_FILE` settings. Never write a key, a real
   address or a personal path into a tracked file.
+- **What's new**: for a release people will notice, rewrite `WN` in `web/index.html` (a short title and one plain
+  line each, with a small drawing from `WN_ART`), and set the same date in `WN_VER` and `config.RELEASE`. Everyone then
+  sees it once, and the "PeakCut is updated" banner's See what's new opens it.
 - **Pages** are plain HTML, CSS and JavaScript. **Before changing anything you can see, read
   [docs/DESIGN.md](docs/DESIGN.md)**: colours, type, shapes, motion, how dialogs and flows behave.
 - Comments and messages are written in plain language for people who do not program. Keep that tone.

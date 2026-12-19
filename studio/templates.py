@@ -20,6 +20,11 @@ FONTS = {"Poppins ExtraBold": "Poppins-ExtraBold.ttf", "Poppins Black": "Poppins
          "Permanent Marker": "PermanentMarker-Regular.ttf", "Righteous": "Righteous-Regular.ttf"}
 # how the word being said stands out: grows in its colour, sits in a box of that colour, the said words fill with it, or nothing
 ANIMS = {"pop": "Pop", "box": "Box", "fill": "Fill", "none": "Plain"}
+# how the heading comes in and goes out, and how fast; which side its box keeps to
+HOOK_IN = ("none", "fade", "pop", "zoom", "down", "up", "bounce", "words")
+HOOK_OUT = ("none", "fade", "pop", "zoom", "up", "down")
+HOOK_SPEEDS = ("quick", "normal", "slow")
+ALIGNS = ("center", "left", "right")
 LAYOUTS = ("blur", "zoom", "crop", "left", "right", "fit", "split", "gameplay", "podcast")
 MAX_OWN = 30
 
@@ -33,12 +38,10 @@ BRAND = "FF7A1A"    # the channel's colour until it has its own (shortcut: one f
 
 
 def _look(cap=None, layout="blur", hook=None, cam=None, cam_style=None, fill=None):
-    look = {"cap": {**_CAP, **(cap or {})}, "hook": {**_HOOK, **(hook or {})}, "layout": layout, "cam": cam,
+    look = {"cap": {**_CAP, **(cap or {})}, "hook": {**_HOOK, **(hook or {})}, "layout": layout, "cam": cam, "fill": fill,
             "cam_src": None, "game_src": None}
     if cam_style:
         look["cam_style"] = cam_style
-    if fill:
-        look["fill"] = fill
     return look
 
 
@@ -69,7 +72,77 @@ BUILTIN = [
     {"id": "b-react", "name": "Reaction on top", "look": _look(
         LEGACY["bounce"], layout="blur", hook={"y": 29.5}, cam={"x": 30, "y": 2.5, "w": 40, "h": 22.5},
         cam_style={"r": 50, "bw": 8, "bc": BRAND}, fill={"kind": "brand", "c": BRAND})},
+    # --- the newer looks: headings that move in, tilted sticker headings, boxes behind the words ---
+    # breaking-news: white words on a red bar, a black tag above
+    {"id": "b-news", "name": "Breaking", "look": _look({"font": "Poppins ExtraBold", "size": 96, "hi": "FFE600", "outline": 0, "per": 3,
+                                                        "pop": 108, "bg": True, "bgc": "E11D48", "y": 72},
+                                                       hook={"y": 20, "bgc": "0E1014", "color": "FFFFFF", "upper": True,
+                                                             "size": 100, "r": 4, "in": "down"}, fill="FFFFFF")},
+    # a yellow sticker slapped on at a tilt, big round letters underneath
+    {"id": "b-sticker", "name": "Sticker", "look": _look({"font": "Luckiest Guy", "size": 128, "hi": "FFE600", "key": "FF8B33",
+                                                          "outline": 10, "per": 2, "pop": 114},
+                                                         hook={"bgc": "FFE600", "color": "0E1014", "font": "Poppins ExtraBold", "rot": -5,
+                                                               "size": 106, "r": 10, "in": "pop", "y": 20})},
+    # gaming: comic letters, the said word in cyan, a purple heading that bounces in
+    {"id": "b-gamer", "name": "Gamer", "look": _look({"font": "Bangers", "size": 140, "hi": "22D3EE", "key": "A3E635", "outline": 11,
+                                                      "per": 2, "pop": 116, "shadow": True},
+                                                     hook={"bgc": "7C3AED", "color": "FFFFFF", "font": "Poppins ExtraBold", "size": 116, "rot": 3,
+                                                           "r": 14, "in": "bounce", "y": 20})},
+    # cinematic: tall thin capitals low on a full screen, a title that fades away
+    {"id": "b-cinema", "name": "Cinematic", "look": _look({"anim": "none", "font": "Bebas Neue", "size": 104, "outline": 4, "shadow": True,
+                                                           "per": 4, "y": 80}, layout="crop",
+                                                          hook={"bg": False, "color": "FFFFFF", "font": "Bebas Neue", "size": 146,
+                                                                "outline": 4, "upper": True, "y": 17, "out": "fade", "after": 4, "speed": "slow"})},
+    # podcast talk: calm low lines, the said words filling in sky blue, a clean name tag
+    {"id": "b-talk", "name": "Talk show", "look": _look({"anim": "fill", "font": "Poppins ExtraBold", "size": 92, "hi": "7DD3FC",
+                                                         "outline": 6, "shadow": True, "upper": False, "per": 4, "y": 68},
+                                                        hook={"y": 17, "size": 104, "r": 14, "in": "up", "bgc": "0F172A", "color": "7DD3FC"}, layout="zoom")},
+    # hand-written: marker letters, a white note stuck on at an angle
+    {"id": "b-marker", "name": "Marker", "look": _look({"font": "Permanent Marker", "size": 116, "hi": "FF6B6B", "key": "FFE600",
+                                                        "outline": 8, "upper": False, "per": 3, "pop": 110},
+                                                       hook={"font": "Permanent Marker", "rot": 4, "size": 98, "r": 6, "in": "pop", "y": 20}, fill="F4EBDD")},
+    # the said word sits in a red box; a red heading above
+    {"id": "b-redbox", "name": "Red box", "look": _look({"anim": "box", "font": "Poppins ExtraBold", "size": 104, "hi": "E11D48",
+                                                         "outline": 0, "shadow": True, "per": 2, "y": 70},
+                                                        hook={"y": 20, "bgc": "E11D48", "color": "FFFFFF", "size": 100, "r": 8, "in": "down"})},
+    # karaoke: chunky round letters filling in gold, a dark pill heading
+    {"id": "b-karaoke", "name": "Karaoke", "look": _look({"anim": "fill", "font": "Lilita One", "size": 128, "hi": "FFC300",
+                                                          "outline": 10, "per": 3, "upper": False},
+                                                         hook={"bgc": "0E1014", "color": "FFFFFF", "font": "Poppins ExtraBold", "size": 106,
+                                                               "r": 60, "in": "zoom", "y": 17}, layout="zoom", fill="14213D")},
+    # documentary: plain subtitles on a black bar, a big white title without a box, zoomed in on the speaker
+    {"id": "b-docu", "name": "Documentary", "look": _look({"anim": "none", "font": "Poppins ExtraBold", "size": 82, "outline": 0,
+                                                           "upper": False, "per": 5, "bg": True, "bgc": "0E1014", "y": 84}, layout="zoom",
+                                                          hook={"bg": False, "color": "FFFFFF", "font": "Poppins ExtraBold", "size": 110,
+                                                                "outline": 7, "y": 17, "in": "words"}, fill="0E1014")},
+    # money: green said word on huge black-edged capitals, a green sticker heading
+    {"id": "b-money", "name": "Money", "look": _look({"font": "Titan One", "size": 124, "hi": "22C55E", "key": "FFE600", "outline": 11,
+                                                      "per": 2, "pop": 116},
+                                                     hook={"bgc": "22C55E", "color": "0E1014", "font": "Poppins ExtraBold", "size": 104,
+                                                           "rot": -4, "r": 18, "in": "bounce", "y": 17}, layout="zoom")},
+    # neon: soft round letters, hot-pink said word, a dark heading with green letters
+    {"id": "b-neon", "name": "Neon", "look": _look({"font": "Righteous", "size": 118, "hi": "FF4FD8", "key": "39FF88", "outline": 5,
+                                                    "shadow": True, "per": 3, "pop": 112},
+                                                   hook={"bgc": "111827", "color": "39FF88", "font": "Poppins ExtraBold", "size": 104, "r": 20,
+                                                         "in": "fade", "y": 17}, layout="zoom")},
+    # the look of viral reposts: the video fills the screen, a plain white box at the top with a black sentence,
+    # and one big white comic word at a time, low on the screen, in a thick black outline
+    {"id": "b-viral", "name": "Viral", "look": _look({"font": "Bangers", "size": 168, "hi": "FFFFFF", "key": "FFFFFF", "outline": 12,
+                                                      "per": 1, "pop": 108, "y": 80},
+                                                     hook={"bgc": "FFFFFF", "color": "0E1014", "font": "Poppins ExtraBold", "size": 84,
+                                                           "r": 4, "in": "none", "y": 13}, layout="crop")},
 ]
+# a few words on each look, for the AI that picks one to suit a video (Auto)
+ABOUT = {"b-bounce": "classic bouncy captions, everyday clips", "b-hype": "loud hype, sports, gaming, motivation",
+         "b-clean": "calm clean subtitles, education, serious talk", "b-box": "pink word box, punchy opinions",
+         "b-fill": "playful green fill, music, fun", "b-word": "one huge word at a time, fast funny moments",
+         "b-minimal": "small, quiet, no heading, cinematic or storytelling", "b-full": "full screen face, one person talking to the camera",
+         "b-podcast": "two people talking, podcast or interview", "b-cam": "streamer cam on top",
+         "b-news": "news, facts, serious talk", "b-sticker": "funny moments, memes", "b-gamer": "gaming, streams, reactions",
+         "b-cinema": "cinematic, travel, storytelling", "b-talk": "podcast, interview, talking", "b-marker": "creative, vlogs, casual",
+         "b-redbox": "bold opinions, debates", "b-karaoke": "music, singing, fun", "b-docu": "documentary, education, history",
+         "b-money": "business, money, hustle", "b-neon": "tech, night, nightlife", "b-viral": "streamer moments, reposts, reactions"}
+AUTO_ID = "auto"             # not a look of its own: the AI picks one of the ready-made looks for each video
 DEFAULT_ID = "b-bounce"
 _BY_ID = {t["id"]: t for t in BUILTIN}
 
@@ -119,6 +192,13 @@ def clean_look(raw) -> dict:
     hook["outline"] = _num(h.get("outline"), 0, 14, 0 if hook["bg"] else 6)     # a black edge round the letters
     hook["size"] = _num(h.get("size"), 60, 160, 96)                                # 96: the classic heading's size
     hook["upper"] = bool(h.get("upper"))
+    hook["in"] = h.get("in") if h.get("in") in HOOK_IN else "fade"
+    hook["out"] = h.get("out") if h.get("out") in HOOK_OUT else "none"           # none: it stays the whole clip
+    hook["after"] = _num(h.get("after"), 2, 15, 4)                                  # seconds before it goes
+    hook["speed"] = h.get("speed") if h.get("speed") in HOOK_SPEEDS else "quick"
+    hook["align"] = h.get("align") if h.get("align") in ALIGNS else "center"         # its box at the middle or a side
+    hook["rot"] = _num(h.get("rot"), -10, 10, 0)                                     # tilted, like a sticker (degrees)
+    hook["r"] = None if h.get("r") in (None, "") else _num(h.get("r"), 0, 60, 26)    # corner roundness (None: the usual)
     from . import facecam
     # drawn by hand on the video (shares of its frame): where the cam is in the stream (None: found by AI), and the
     # part of the video to show (None: all of it)
@@ -129,12 +209,22 @@ def clean_look(raw) -> dict:
                  "hide": bool(cs.get("hide"))}
     layout = raw.get("layout") if raw.get("layout") in LAYOUTS else "blur"
     cam = None if layout == "podcast" else _cam(raw.get("cam"))     # the podcast split places the people itself
-    # what is behind the video when it doesn't fill the screen: the video blurred, or the channel's colour
-    f = raw.get("fill") if isinstance(raw.get("fill"), dict) else {}
-    fill = {"kind": "brand" if f.get("kind") == "brand" else "blur", "c": _hex(f.get("c"), BRAND)}
+    # what is behind the video when it doesn't fill the screen: None (the video blurred), a plain colour ("0E1014"), or
+    # {"kind": "brand", "c": colour}: the channel's colour with a glow
+    f, fill = raw.get("fill"), None
+    if isinstance(f, dict):
+        fill = {"kind": "brand", "c": _hex(f.get("c"), BRAND)} if f.get("kind") == "brand" and layout in ("blur", "fit") else None
+    elif f and layout in ("blur", "zoom"):
+        fill = _hex(f, "") or None
     return {"cap": cap, "hook": hook, "cam": cam, "cam_style": cam_style, "cam_src": facecam.clean(raw.get("cam_src")),
             "game_src": facecam.clean(raw.get("game_src")),
             "layout": layout, "fill": fill}
+
+
+def hook_moves(look) -> bool:
+    """The heading is animated past a plain fade in (so where the clip starts matters to how it is drawn)."""
+    h = (look or {}).get("hook") or {}
+    return h.get("in", "fade") not in ("fade", "none") or h.get("out", "none") != "none"
 
 
 def _cam(v):
