@@ -517,10 +517,13 @@ def apply(job, clip, fresh=False):
     if b0 - a0 < 0.3:
         a0, b0 = 0.0, total
     tmp = out.with_name(out.stem + ".studio.mp4")
-    r = subprocess.run(["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex", fc, "-map", "[vout]", "-map", "[aout]",
-                        "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
-                        "-c:a", "aac", "-b:a", "160k", "-ss", f"{a0:.3f}", "-t", f"{b0 - a0:.3f}", "-movflags", "+faststart", str(tmp)],
-                       capture_output=True, text=True, timeout=1200, creationflags=media.NO_WINDOW, cwd=str(d))
+    from . import render
+    for _card, _read, write in render.video_ways(20):
+        r = subprocess.run(["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex", fc, "-map", "[vout]", "-map", "[aout]", *write,
+                            "-c:a", "aac", "-b:a", "160k", "-ss", f"{a0:.3f}", "-t", f"{b0 - a0:.3f}", "-movflags", "+faststart", str(tmp)],
+                           capture_output=True, text=True, timeout=1200, creationflags=media.NO_WINDOW, cwd=str(d))
+        if r.returncode == 0:
+            break
     if ta:
         (d / ta[0]).unlink(missing_ok=True)
     for f in made:

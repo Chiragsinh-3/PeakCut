@@ -1,4 +1,5 @@
 """Turns a time range into a vertical clip: 9:16 layout, bouncy word captions, hook title, cover."""
+import json
 import os
 import re
 import shutil
@@ -964,8 +965,67 @@ def _logo(logo, n):
             LOGO_AT.get(logo.get("pos"), LOGO_AT["tl"]))
 
 
-_qsv_ok = None
 RENDER_SECONDS = 600      # one clip's video encode; far beyond normal, so a frozen encoder is stopped, not waited on
+
+
+# ---- Which graphics card reads and writes the video (Settings, Video card). The picture itself (webcam, blur,
+# captions) is drawn by the processor: ffmpeg has no graphics-card filter for captions.
+GPUS = ("nvidia", "intel")
+# card: its encoder, the encoder's settings (the quality number goes last), what to add to x264's quality number to
+# look the same (measured), and how it reads a video (NVIDIA: less processor work, same picture)
+_CARDS = {"nvidia": ("h264_nvenc", ["-preset", "p4", "-rc", "vbr", "-b:v", "0", "-cq"], 7, ["-hwaccel", "cuda"]),
+          "intel": ("h264_qsv", ["-preset", "fast", "-global_quality"], 2, [])}
+_works = {}
+
+
+def gpu() -> str:
+    """The card chosen in Settings; NVIDIA until another is chosen."""
+    try:
+        card = json.loads((config.DATA_DIR / "render.json").read_text(encoding="utf-8"))["gpu"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return GPUS[0]
+    return card if card in GPUS else GPUS[0]
+
+
+def set_gpu(card):
+    if card not in GPUS:
+        raise ValueError("Choose NVIDIA or Intel.")
+    config.DATA_DIR.mkdir(parents=True, exist_ok=True)
+    (config.DATA_DIR / "render.json").write_text(json.dumps({"gpu": card}), encoding="utf-8")
+
+
+def card_works(card) -> bool:
+    """Can this computer write video with that card? Tried once on a blink of black, then remembered."""
+    if card not in _works:
+        try:
+            _works[card] = subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=s=640x360:d=0.1", "-pix_fmt", "yuv420p",
+                                           "-c:v", _CARDS[card][0], "-f", "null", "-"], capture_output=True, timeout=30,
+                                          creationflags=NO_WINDOW).returncode == 0
+        except (OSError, subprocess.SubprocessError):
+            _works[card] = False
+    return _works[card]
+
+
+def video_ways(crf: int = 21) -> list:
+    """The ways to try writing a video, best first: (card or "x264", options for reading it, options for writing it).
+    NVIDIA falls back to Intel; choosing Intel leaves NVIDIA alone. The processor is always the last resort."""
+    ways = []
+    for card in (GPUS if gpu() == "nvidia" else ("intel",)):
+        if card_works(card):
+            codec, opts, add, read = _CARDS[card]
+            ways.append((card, read, ["-pix_fmt", "nv12" if card == "intel" else "yuv420p", "-c:v", codec, *opts, str(crf + add)]))
+    ways.append(("x264", [], ["-pix_fmt", "yuv420p", "-c:v", "libx264", "-crf", str(crf), "-preset", "veryfast"]))
+    return ways
+
+
+def reading(cmd: list, src, opts: list) -> list:
+    """cmd with `opts` in front of every "-i <src>"."""
+    out = []
+    for i, a in enumerate(cmd):
+        if opts and a == "-i" and i + 1 < len(cmd) and cmd[i + 1] == str(src):
+            out += opts
+        out.append(a)
+    return out
 
 
 TEASE = 3.0   # seconds of a clip's peak shown first, before the clip, as its hook
@@ -1021,7 +1081,7 @@ def _hook_first(src, out_dir, name, clip, words, src_w, src_h, extras, tease, st
             run(["ffmpeg", "-y", "-v", "error", "-ss", f"{a:.2f}", "-t", f"{t:.2f}", "-i", str(src),
                  "-ss", f"{start:.2f}", "-t", f"{end - start:.2f}", "-i", str(src),
                  "-filter_complex", join, "-map", "[v]", "-map", "[a]",
-                 "-c:v", "libx264", "-crf", "16", "-preset", "ultrafast", "-c:a", "aac", "-b:a", "192k", "j.mp4"], cwd=work)
+                 "-c:v", "libx264", "-crf", "16", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "j.mp4"], cwd=work)
         except RuntimeError:     # the teaser couldn't be joined on: the clip is still made, just without it
             traceback.print_exc()
             return render_clip(src, out_dir, name, dict(clip, peak=None), words, src_w, src_h, extras)
@@ -1116,13 +1176,15 @@ def cut_clip(full: Path, out_dir: Path, name: str, a: float, b: float, meta=None
     work = Path(tempfile.mkdtemp(prefix="pk"))
     try:
         cmd = ["ffmpeg", "-y", "-v", "error", "-ss", f"{max(0.0, a):.3f}", "-i", str(full), "-t", f"{b - a:.3f}",
-               "-map", "0:v:0", "-map", "0:a:0?", "-c:v", "libx264", "-crf", "21", "-preset", "veryfast", "-pix_fmt", "yuv420p",
-               "-c:a", "aac", "-b:a", "160k", "-ar", "48000"]
+               "-map", "0:v:0", "-map", "0:a:0?", "-c:a", "aac", "-b:a", "160k", "-ar", "48000"]
         for k, v in (meta or {}).items():
             if v:
                 cmd += ["-metadata", f"{k}={v}"]
-        p = subprocess.run(cmd + ["-movflags", "+faststart", f"{name}.mp4"], cwd=work, capture_output=True, text=True,
-                           encoding="utf-8", errors="replace", creationflags=NO_WINDOW, timeout=RENDER_SECONDS)
+        for _card, read, write in video_ways():
+            p = subprocess.run(reading(cmd, full, read) + write + ["-movflags", "+faststart", f"{name}.mp4"], cwd=work, capture_output=True,
+                               text=True, encoding="utf-8", errors="replace", creationflags=NO_WINDOW, timeout=RENDER_SECONDS)
+            if p.returncode == 0:
+                break
         if p.returncode != 0:
             raise RuntimeError(f"Cutting the clip failed: {p.stderr[-600:]}")
         run(["ffmpeg", "-y", "-v", "error", "-ss", f"{min(1.2, (b - a) / 2):.2f}", "-i", f"{name}.mp4", "-frames:v", "1",
@@ -1216,7 +1278,6 @@ def _pieces(work, src, name, start, dur, more, fc_of, k, meta):
 
 def _render_in(work: Path, src: Path, out_dir: Path, name: str, start, end, layout, fg_h, ass: str, look, cam, crop, face,
                info, extras, meta, picture="") -> dict:
-    global _qsv_ok
     (work / f"{name}.ass").write_text(ass, encoding="utf-8")
     (work / "f").mkdir()
     for f in config.FONTS_DIR.glob("*.ttf"):
@@ -1271,17 +1332,14 @@ def _render_in(work: Path, src: Path, out_dir: Path, name: str, start, end, layo
     for k, v in (meta or {}).items():
         if v:
             base += ["-metadata", f"{k}={v}"]
-    base += ["-movflags", "+faststart", "-pix_fmt"]
-    encoders = []
-    if _qsv_ok is not False:
-        encoders.append(("qsv", ["nv12", "-c:v", "h264_qsv", "-global_quality", "23", "-preset", "fast"]))
-    encoders.append(("x264", ["yuv420p", "-c:v", "libx264", "-crf", "21", "-preset", "veryfast"]))
+    base += ["-movflags", "+faststart"]
+    ways = video_ways()
     err, ok = None, False
     head = f"fps={config.OUT_FPS},"
     # In pieces only with the encoder every piece can share (the hardware one is tried once first), a graph of the
     # usual shape, no moving picture, and a clip long enough to be worth it.
     moving = bool(logo) and Path(str(logo.get("path", ""))).suffix.lower() in (".gif", ".webm", ".mov")
-    k = 1 if (picture or moving or _qsv_ok is not False or end - start < 8 or fc.count(head) != 1 or fc.count(caps) != 1) \
+    k = 1 if (picture or moving or ways[0][0] != "x264" or end - start < 8 or fc.count(head) != 1 or fc.count(caps) != 1) \
         else spare_pieces()
     if k > 1:
         def fc_of(off, n0, n1):      # this piece's graph: the clip's frames n0..n1 only, the captions and emoji on the clip's clock
@@ -1306,17 +1364,13 @@ def _render_in(work: Path, src: Path, out_dir: Path, name: str, start, end, layo
         finally:
             with _pieces_lock:
                 _pieces_out -= k
-    for label, enc in ([] if ok else encoders):
-        p = subprocess.run(base + enc + [f"{name}.mp4"], cwd=work, capture_output=True, text=True,
+    for _card, read, write in ([] if ok else ways):
+        p = subprocess.run(reading(base, src, read) + write + [f"{name}.mp4"], cwd=work, capture_output=True, text=True,
                            encoding="utf-8", errors="replace", creationflags=NO_WINDOW, timeout=RENDER_SECONDS)
         if p.returncode == 0:
-            if label == "qsv":
-                _qsv_ok = True
             ok = True
             break
         err = p.stderr[-1200:]
-        if label == "qsv":
-            _qsv_ok = False
     if not ok:
         raise RuntimeError(f"Render failed: {err}")
     cover_t = min(1.2, (end - start) / 2)

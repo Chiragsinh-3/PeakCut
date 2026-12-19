@@ -4286,7 +4286,7 @@ function fromPath(path) {
   const sty = path.match(/^\/app\/styles(?:\/([\w-]{1,40}))?\/?$/);       // the list, a new style, or one being edited
   if (sty) return ["styles", sty[1] || ""];
   if (/^\/app\/(settings\/ai|usage)\/?$/.test(path)) return ["usage"];      // where the key and AI usage used to be
-  const st = path.match(/^\/app\/settings(?:\/(profile|security|apps|appearance|speech|storage|updates|app))?\/?$/);
+  const st = path.match(/^\/app\/settings(?:\/(profile|security|apps|appearance|video|speech|storage|updates|app))?\/?$/);
   if (st) return ["settings", st[1] || null];
   if (/^\/app\/live\/mine\/?$/.test(path)) return ["discover", "mine"];
   const cpm = path.match(/^\/app\/campaigns\/([\w-]{1,40})\/?$/);
@@ -7179,7 +7179,8 @@ const setTabs = () => [
                                           ["security", "Security", "lock", "Password and signing out"]]),
   ["apps", "Connected apps", "plug", "Where your clips get posted"],
   ["appearance", "Appearance", "moon", "Light or dark, theme and accent colour"],
-  ...(S.status.user?.is_admin ? [["speech", "Speech models", "chat", "The languages PeakCut can hear"],
+  ...(S.status.user?.is_admin ? [["video", "Video card", "film", "Which graphics card makes your clips"],
+                                 ["speech", "Speech models", "chat", "The languages PeakCut can hear"],
                                  ["storage", "Storage", "folder", "Where videos and clips are kept"],
                                  ["updates", "Updates", "up", "Get new versions"]] : []),
   ...(S.status.user?.is_admin && S.status.accounts === false ? [["app", "App", "plug", "Open PeakCut from an icon"]] : [])];
@@ -7206,6 +7207,13 @@ async function drawSettings() {
         ${u.found && u.can ? `<div class="row" style="margin:14px 0"><button class="btn primary" data-act="updnow">Update now</button></div>` : ""}
         <label class="sw" style="margin-top:16px"><input type="checkbox" id="upd_auto" ${u.auto ? "checked" : ""} ${u.can || u.auto ? "" : "disabled"}>Update automatically</label>
         <p class="help" style="margin-top:8px">${u.can ? "When it's on, a new version is installed by itself while nothing is recording or being made, and PeakCut restarts. Off by default." : esc(u.why)}</p></section>`;
+    }
+    if (tab === "video") {
+      const r = await api("/api/render"), names = {nvidia: "NVIDIA", intel: "Intel"};
+      const used = (r.gpu === "nvidia" ? ["nvidia", "intel"] : ["intel"]).find(k => r.works[k]);
+      body.innerHTML = `<section class="set-sec"><h2>Video card</h2><p class="help">The graphics card that reads and writes your videos while clips are made. The processor still draws the picture: webcam, blur and captions.</p>
+        <div class="seg" role="group" aria-label="Graphics card" style="margin-top:12px">${Object.entries(names).map(([k, l]) => `<button type="button" data-act="gpuset" data-v="${k}" aria-pressed="${r.gpu === k}">${l}</button>`).join("")}</div>
+        <p class="help" style="margin-top:10px">${used === r.gpu ? `Clips are made with your ${names[used]} card.` : `This computer can't use an ${names[r.gpu]} card, so clips are made with ${used ? `the ${names[used]} card` : "the processor"}.`}</p></section>`;
     }
     if (tab === "speech") {
       const r = await api("/api/speech");
@@ -8088,7 +8096,7 @@ function stuGalPaint(list = stuClips()) {
   const html = !list.length ? `<div class="stu-nothing">${ic("film")}<b>No clips yet</b><span>Make clips from a video or a stream, then edit them here.</span></div>`
     : !rows.length ? `<p class="stu-none">No clips match.</p>`
     : rows.map(([j, c]) => `<button type="button" class="sg-it${sel[0] === j.id && sel[1] === c.id ? " on" : ""}" data-act="stugsel" data-j="${esc(j.id)}" data-c="${esc(c.id)}">
-        <span class="sg-th"><img src="/media/${j.id}/${esc(c.cover)}?v=${c.version}" alt="" loading="lazy" onerror="this.remove()"><em>${fmt(c.end - c.start)}</em></span>
+        <span class="sg-th"><img src="/media/${j.id}/${esc(c.cover)}?v=${c.version}&small=1" alt="" loading="lazy" onerror="this.remove()"><em>${fmt(c.end - c.start)}</em></span>
         <b>${esc(c.title || c.hook || "Untitled clip")}</b><small>${stuHasWork(c) ? "Edited · " : ""}${esc(j.uploader || j.title || "")}</small></button>`).join("");
   if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
   const pk = $("#sgpick"), it = sel[0] && list.find(([j, c]) => j.id === sel[0] && c.id === sel[1]);
@@ -8290,7 +8298,7 @@ function stuListPaint(list) {
   const q = S.stu.q.trim().toLowerCase();
   const rows = list.filter(([j, c]) => !q || (c.title + " " + c.hook + " " + j.title).toLowerCase().includes(q)).slice(0, 80);
   const html = rows.length ? rows.map(([j, c]) => `<button type="button" class="stu-it${c.id === S.stu.cid && j.id === S.stu.jid ? " on" : ""}" data-act="stupick" data-j="${esc(j.id)}" data-c="${esc(c.id)}">
-      <span class="stu-th"><img src="/media/${j.id}/${esc(c.cover)}?v=${c.version}" alt="" loading="lazy" onerror="this.remove()"><em>${fmt(c.end - c.start)}</em></span>
+      <span class="stu-th"><img src="/media/${j.id}/${esc(c.cover)}?v=${c.version}&small=1" alt="" loading="lazy" onerror="this.remove()"><em>${fmt(c.end - c.start)}</em></span>
       <span class="stu-in"><b>${esc(c.title || c.hook || "Untitled clip")}</b><small>${stuHasWork(c) ? `${STU_IC}Edited · ` : ""}${esc(j.uploader || j.title || "")}</small></span></button>`).join("")
     : `<p class="stu-none">No clips match.</p>`;
   if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
@@ -9622,6 +9630,7 @@ document.addEventListener("click", async e => {
       } finally { b.disabled = false; }
       return;
     }
+    if (a === "gpuset") { await send("/api/render", {gpu: d.v}, "PUT"); toast("Saved. The next clip uses it.", "ok"); return drawSettings(); }
     if (a === "speechget" || a === "speechdel") {
       if (a === "speechdel" && !await ask(`Remove the ${langName(d.v)} speech model?`, "Videos in that language can't be clipped until it's downloaded again. Clips already made stay.", "Remove", true)) return;
       b.disabled = true;

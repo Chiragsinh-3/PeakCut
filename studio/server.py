@@ -586,6 +586,23 @@ def update_install(request: Request):
     return updates.state()
 
 
+@app.get("/api/render")
+def render_get(request: Request):
+    """Which graphics card makes the clips, and which ones this computer can use."""
+    _admin(request)
+    return {"gpu": render.gpu(), "works": {c: render.card_works(c) for c in render.GPUS}}
+
+
+@app.put("/api/render")
+def render_put(request: Request, body: dict = Body(...)):
+    _admin(request)
+    try:
+        render.set_gpu(body.get("gpu"))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return render_get(request)
+
+
 @app.put("/api/update/auto")
 def update_auto(request: Request, body: dict = Body(...)):
     _admin(request)

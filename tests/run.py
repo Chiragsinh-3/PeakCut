@@ -124,6 +124,7 @@ def main() -> int:
                 ("PeakCut learns what you like from your ratings", ["tests/test_taste.py"]),
                 ("finding videos to clip, the best clip posting first, and crediting the source", ["tests/test_picks.py"]),
                 ("the webcam part by part, for edited videos where it moves", ["tests/test_cam_parts.py"]),
+                ("which graphics card writes the video, chosen in Settings", ["tests/test_gpu.py"]),
                 ("hook first: a clip opens on its peak", ["tests/test_hook_first.py"]),
                 ("posting to X, LinkedIn and Threads with your own apps", ["tests/test_networks.py"]),
                 ("a clip's stretch that came back as a scrap is never cut into a clip", ["tests/test_piece_check.py"]),

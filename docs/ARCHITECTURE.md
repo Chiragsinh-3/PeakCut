@@ -454,6 +454,7 @@ Storage (written to `storage.json` next to the code and applied at the next star
 data/
 ├── peakcut.db                  SQLite database (when DATABASE_URL is empty)
 ├── ai.json                     AI choice saved from the dashboard (key included)
+├── render.json                 graphics card chosen in Settings, Video card (NVIDIA until changed)
 ├── apps.json                   the server's own YouTube / Instagram / TikTok app ids and secrets
 ├── posts.json                  the post queue and posted history, every user
 ├── link.key                    signs the one-hour video links Instagram fetches

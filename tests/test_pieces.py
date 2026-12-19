@@ -20,7 +20,7 @@ words = [{"w": w, "s": 1.0 + i * 0.4, "e": 1.3 + i * 0.4} for i, w in enumerate(
 look = templates.pick(None)[1]
 clip = {"start": 2.0, "end": 14.0, "hook": "A heading for this test 😂", "look": look, "captions": True}
 out = Path(tempfile.mkdtemp(prefix="pc-pieces-out-"))
-render._qsv_ok = False                # the encoder every piece can share
+render._works.update(nvidia=False, intel=False)   # no graphics card: the encoder every piece can share
 
 used = []
 real = render._pieces
