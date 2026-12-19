@@ -4,8 +4,10 @@ Public pages:  /  /login  /signup          The app:  /app  (signed-in users only
 Everything under /api, /media and /oauth needs a session, except /api/auth/* and /api/public."""
 import contextlib
 import asyncio
+import functools
 import hashlib
 import hmac
+import io
 import ipaddress
 import json
 import math
@@ -1708,14 +1710,32 @@ def studio_layers(jid: str, cid: str):
     return {"state": state, **(jobs.layers_info(jid, cid) if state == "ready" else jobs.layer_prog(jid, cid) if state == "making" else {})}
 
 
+# shortcut: kept in memory, so they are made again after a restart; save them to disk if that ever shows
+@functools.lru_cache(maxsize=300)
+def _small_picture(path: str, changed: int) -> bytes:
+    """A picture at about the size lists show it. Full covers are 1080x1920, and unpacking twenty of those makes
+    scrolling stutter."""
+    from PIL import Image
+    with Image.open(path) as im:
+        im.draft("RGB", (480, 854))
+        im.thumbnail((480, 854))
+        out = io.BytesIO()
+        im.convert("RGB").save(out, "JPEG", quality=80)
+    return out.getvalue()
+
+
 @app.get("/media/{jid}/{name}")
-def media_file(jid: str, name: str, download: int = 0):
+def media_file(jid: str, name: str, download: int = 0, small: int = 0):
     if not re.fullmatch(r"[\w\-]+(\.base)?\.(mp4|jpg)|[\w\-]+\.music\.(mp3|m4a|aac|wav|ogg|opus|flac|webm)|[\w\-]+\.img-[a-z0-9]+\.(png|jpg|webp|gif)", name):
         raise HTTPException(404)
     job = _job_or_404(jid)
     f = Path(job["dir"]) / "clips" / name
     if not f.is_file():
         raise HTTPException(404)
+    if small and name.endswith(".jpg"):
+        with contextlib.suppress(OSError):       # a picture Pillow can't read is sent as it is
+            return Response(_small_picture(str(f), f.stat().st_mtime_ns), media_type="image/jpeg",
+                            headers={"Cache-Control": "private, max-age=86400"})
     save_as = name
     if download and name.endswith(".mp4"):
         # a clip is saved under its title, not "clip01.mp4", the same as when several are downloaded as a zip

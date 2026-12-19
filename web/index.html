@@ -5,9 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PeakCut</title>
 <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg?v=2">
+<link rel="preload" href="/api/status" as="fetch" crossorigin="anonymous">
+<link rel="preload" href="/api/sync?v=" as="fetch" crossorigin="anonymous">
+<link rel="preload" href="/api/overview" as="fetch" crossorigin="anonymous">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Archivo+Black&family=Anton&family=Poppins:wght@800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Archivo+Black&family=Anton&family=Poppins:wght@800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script>
 /* Appearance (light or dark, the theme for each, the accent colour) is kept in this browser and put on here,
    before anything is drawn, so the page never flashes the wrong colours. Settings, Appearance changes it. */
@@ -815,6 +818,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
 input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:#fff;border:4px solid var(--brand)}
 
 @keyframes pulse{50%{opacity:.3}}
+.wait{pointer-events:none;cursor:progress;animation:pulse .9s .15s infinite}
 @keyframes rise{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 @keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
 @keyframes shim{to{background-position:-220% 0}}
@@ -1010,7 +1014,7 @@ input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:50%;bac
 .cp-note{font-size:13.5px;color:var(--dim);margin:-10px 0 16px}
 .cp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
 .cp-grid .dz-sk{height:330px}
-.cp{display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-lg);min-width:0}
+.cp{display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-lg);min-width:0;content-visibility:auto;contain-intrinsic-size:auto 360px}
 .cp-top{position:relative;aspect-ratio:16/9;background:var(--frame);overflow:hidden;border-radius:13px 13px 0 0}
 .cp-top img{width:100%;height:100%;object-fit:cover;display:block}
 .cp-rate{position:absolute;left:10px;bottom:10px;height:26px;display:inline-flex;align-items:center;padding:0 10px;border-radius:var(--r-sm);background:var(--brand);color:var(--on-brand);font-size:12.5px;font-weight:800}
@@ -2523,7 +2527,7 @@ label.sw input:checked::after{transform:translateX(15px)}
 .lk-prev .r{background:var(--muted);border-right:1px solid var(--line)}.lk-prev .r i{background:var(--line-3)}
 
 /* bars that stay put are frosted glass */
-.topbar{background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+.topbar{background:var(--bg)}
 .set-nav{border-left:0;gap:2px}
 .set-link{border-left:0;margin:0;border-radius:var(--r)}
 .set-link:hover,.set-link.on{background:var(--muted)}
@@ -2538,7 +2542,7 @@ label.sw input:checked::after{transform:translateX(15px)}
 .shot{border-radius:var(--r-lg)}
 .shot:hover{transform:translateY(-3px);box-shadow:var(--shadow-2)}
 .shot:active{transform:scale(.985)}
-.shot img,.rv .jthumb img{transition:transform .45s var(--ease)}
+.shot img,.rv .jthumb img{transition:transform .25s var(--ease)}
 .shot:hover img,.rv:hover .jthumb img{transform:scale(1.04)}
 .jthumb{border-radius:var(--r)}
 .tile-o:enabled:hover{transform:translateY(-2px);box-shadow:var(--shadow-1)}
@@ -2546,19 +2550,18 @@ label.sw input:checked::after{transform:translateX(15px)}
 
 /* dialogs rise in and sink away; the page behind blurs */
 dialog{border-color:var(--line);border-radius:var(--r-xl);box-shadow:var(--shadow-3);opacity:0;transform:translateY(12px) scale(.96);
-  transition:opacity .2s var(--ease),transform .3s var(--spring),overlay .2s allow-discrete,display .2s allow-discrete}
+  transition:opacity .12s var(--ease),transform .14s var(--ease),overlay .12s allow-discrete,display .12s allow-discrete}
 dialog[open]{opacity:1;transform:none}
-dialog::backdrop{background:transparent;transition:background-color .2s var(--ease),backdrop-filter .2s var(--ease),overlay .2s allow-discrete,display .2s allow-discrete}
-dialog[open]::backdrop{background:rgba(0,0,0,.32);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-@starting-style{dialog[open]{opacity:0;transform:translateY(12px) scale(.96)}dialog[open]::backdrop{background:transparent;backdrop-filter:blur(0)}}
+dialog::backdrop{background:transparent;transition:background-color .12s var(--ease),overlay .12s allow-discrete,display .12s allow-discrete}
+dialog[open]::backdrop{background:rgba(0,0,0,.4)}
+@starting-style{dialog[open]{opacity:0;transform:translateY(12px) scale(.96)}dialog[open]::backdrop{background:transparent}}
 dialog:not([open]){pointer-events:none}
 dialog:not([open]):empty{box-shadow:none;border-color:transparent;background:transparent}
 #editdlg{border-radius:0;transform:none}
-.updcard{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .updbox{border-radius:var(--r-xl);box-shadow:var(--shadow-3)}
 
 /* menus and popovers */
-.pop{border-color:var(--line);box-shadow:var(--shadow-3);transform:translateY(8px) scale(.96);transform-origin:bottom left;transition:opacity .18s var(--ease),transform .28s var(--spring)}
+.pop{border-color:var(--line);box-shadow:var(--shadow-3);transform:translateY(8px) scale(.96);transform-origin:bottom left;transition:opacity .1s var(--ease),transform .14s var(--ease)}
 .pop.open{transform:none}
 .pick-menu{--frame:var(--raised);--frame-2:var(--hover);--frame-3:var(--line-2);--frame-text:var(--text);--frame-dim:var(--dim);border-color:var(--line-2);box-shadow:var(--shadow-2)}
 .pick-opt:hover,.pick-opt:focus-visible,.pick-opt[aria-selected=true]{color:var(--text)}
@@ -3050,8 +3053,14 @@ const clock = t => new Date(t * 1000).toLocaleString([], {weekday:"short", hour:
 const when = t => new Date(t * 1000).toLocaleString([], {month:"short", day:"numeric", hour:"2-digit", minute:"2-digit"});
 const opts = (map, val) => Object.entries(map).map(([k, v]) => `<option value="${esc(k)}"${String(k) === String(val) ? " selected" : ""}>${esc(v)}</option>`).join("");
 
+let clicked, clickedAt = 0;
+document.addEventListener("click", e => { clicked = e.target.closest("button"); clickedAt = Date.now(); }, true);
 async function api(path, opt) {
-  const r = await fetch(path, opt);
+  // a change asked for by a click: that button pulses and takes no second click until the answer is here
+  const b = opt?.method && opt.method !== "GET" && Date.now() - clickedAt < 600 ? clicked : null;
+  if (b) { clicked = null; b.classList.add("wait"); }
+  let r;
+  try { r = await fetch(path, opt); } finally { b?.classList.remove("wait"); }
   if (r.status === 401) { location.href = "/login"; throw new Error("Please sign in."); }
   if (!r.ok) { let d = r.statusText; try { d = (await r.json()).detail || d; } catch {} throw new Error(typeof d === "string" ? d : "Something went wrong"); }
   return r.json();
@@ -3373,7 +3382,7 @@ function openPop(p, anchor) {
 async function openBell() {
   const p = $("#bellpop");
   if (!p.hidden) return closePops();
-  p.innerHTML = `<div class="pop-head"><h3>Notifications</h3></div><div class="pop-empty">Loading…</div>`;
+  if (!p.innerHTML.trim()) p.innerHTML = `<div class="pop-head"><h3>Notifications</h3></div><div class="pop-empty">Loading…</div>`;   // else last time's list, until the new one is in
   openPop(p, $("[data-act=bell]"));
   try {
     const d = await api("/api/notifications");
@@ -4135,8 +4144,9 @@ function drawCampView() {
   box.innerHTML = campPage(e, u);
   loadCampDetail(e.id);
 }
-async function loadCampaigns() {
-  drawCampaigns();
+let campsAsked;      // one request at a time: whoever asks while it is on its way waits for that one
+function loadCampaigns() { drawCampaigns(); return campsAsked ||= fetchCampaigns().finally(() => campsAsked = null); }
+async function fetchCampaigns() {
   try { const r = await api("/api/campaigns"); S.cp.rows = r.campaigns; S.cp.source = r.source; S.cp.err = ""; }
   catch (e) { S.cp.err = e.message; }
   S.cp.at = Date.now();
@@ -4319,19 +4329,19 @@ function go(v, tab, fromHistory) {
   localStorage.setItem("view", v);
   $("#app").classList.remove("open");
   const view = $("#view");
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) view.animate([{opacity: 0, transform: "translateY(8px)"}, {opacity: 1, transform: "none"}], {duration: 320, easing: "cubic-bezier(.2,.8,.2,1)"});
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) view.animate([{opacity: .4, transform: "translateY(4px)"}, {opacity: 1, transform: "none"}], {duration: 120, easing: "cubic-bezier(.2,.8,.2,1)"});
   if (v === "overview") { view.innerHTML = `<section class="start" aria-labelledby="startT">${updCard()}<h2 id="startT">Make clips from a video</h2>
       <p>${ONLY_YT ? "Paste a YouTube video link." : "Paste a YouTube, Twitch or Kick link, or drop in video files."} PeakCut picks the moments worth posting and cuts each one into a captioned vertical clip.</p><div id="add"></div></section><div id="homeFind"></div>${ONLY_YT ? "" : `<div id="homeRise"></div><div id="homeLive"></div>`}<div class="home-wrap"><div id="ov"></div><aside id="homeCamps" class="home-side" aria-label="Campaigns paying now"></aside></div>`; drawFind(); if (!ONLY_YT) { loadRising(); drawHomeLive(); loadHomeLive(); } drawHomeCamps(); if (!S.cp.rows || Date.now() - (S.cp.at || 0) > 600000) loadCampaigns(); }
   else if (v === "library") view.innerHTML = `<div id="add"></div><div id="jobs"></div>`;
   else if (v === "settings") view.innerHTML = `<div id="sform"></div>`;
-  else if (v === "usage") { view.innerHTML = `<div id="aikey"></div><div id="usage"></div>`; drawAiKey(); loadUsage(); }
+  else if (v === "usage") { view.innerHTML = `<div id="aikey"></div><div id="usage"></div>`; drawAiKey(); drawUsage(); loadUsage(); }
   else if (v === "styles") view.innerHTML = `<div class="sty-page" id="setbody"><div class="set-load">Loading…</div></div>`;
   else if (v === "discover" && S.dzv === "mine") view.innerHTML = myStreamers();
   else if (v === "discover") { view.innerHTML = discoverPage(); discoverWire(); loadDiscover(); }
   else if (v === "campaigns") { view.innerHTML = campaignsPage(); campaignsWire(); loadCampaigns(); loadMyCamps().then(drawCampView); }
   else if (v === "updates") view.innerHTML = updatesPage();
   else if (v === "studio") { view.innerHTML = `<div id="stu"></div>`; drawStudio(true); }
-  else if (v === "schedule") { view.innerHTML = `<div id="sched"></div>`; schMarkSeen(); loadSchedule(); }
+  else if (v === "schedule") { view.innerHTML = `<div id="sched"></div>`; schMarkSeen(); drawSchedule(); loadSchedule(); }
   else view.innerHTML = `<div id="stream"></div><div id="cbody"></div>`;   // the live player stays put across tabs: no restart, no rebuffer
   if ($("#add")) drawAdd(v === "overview" ? "hero" : "compact");
   if (v === "settings") drawSettings();
@@ -4466,7 +4476,7 @@ function slide(el, open) {
   const h = el.scrollHeight;
   const frames = [{height: "0px", opacity: 0, transform: "translateY(-6px)"}, {height: h + "px", opacity: 1, transform: "none"}];
   el.style.overflow = "hidden";
-  const anim = el.animate(open ? frames : frames.reverse(), {duration: open ? 280 : 220, easing: "cubic-bezier(.2,.8,.2,1)"});
+  const anim = el.animate(open ? frames : frames.reverse(), {duration: open ? 140 : 110, easing: "cubic-bezier(.2,.8,.2,1)"});
   anim.onfinish = () => { el.style.overflow = ""; if (!open) { el.classList.remove("open"); if (el.classList.contains("cb-panel")) el.hidden = true; } };
 }
 // the add box says so when the style in use zooms in (its clips are fetched sharper, and take a little longer)
@@ -4947,7 +4957,7 @@ const clipDots = c => {
   return `<span class="cdots">${ps.map(p => `<span class="cpb ${p.status === "posted" ? "ok" : p.status === "failed" ? "bad" : "wait"}" title="${esc(`${APPS_BAR[p.platform]?.[0] || ""} · ${p.status}`)}">${schPlat(p.platform)}</span>`).join("")}</span>`; };
 function clipHtml(j, c) {
   const m = `/media/${j.id}/`, a = `data-j="${j.id}" data-c="${esc(c.id)}"`;
-  const body = c.status === "done" ? `<img src="${m}${esc(c.cover)}?v=${c.version}" alt="" loading="lazy"><span class="veil"><span>${ic("play")}</span></span>`
+  const body = c.status === "done" ? `<img src="${m}${esc(c.cover)}?v=${c.version}&small=1" alt="" loading="lazy"><span class="veil"><span>${ic("play")}</span></span>`
     : c.status === "error" ? `<span class="making bad">Could not make this clip. Open it to try again.</span>`
     : `<span class="making">${c.status === "rendering" ? "Making this clip…" : "Waiting its turn…"}</span>`;
   const key = `c:${j.id}:${c.id}`, busyClip = c.status === "queued" || c.status === "rendering";
@@ -5335,7 +5345,7 @@ function jobHtml(j) {
   const who = !creatorId() && j.creator ? S.creators.find(c => c.id === j.creator)?.name : "";
   const meta = [who, j.uploader, j.duration ? fmt(j.duration) + " long" : "", j.clips.length ? j.clips.length + (j.clips.length === 1 ? " clip" : " clips") : "",
                 j.took ? "made in " + fmt(j.took) : "", j.kind === "live" ? "recording, " + j.stage.toLowerCase() : ""].filter(Boolean).map(esc).join(" · ");
-  const pic = j.thumbUrl ? `<img src="${esc(j.thumbUrl)}" alt="" loading="lazy">` : j.thumb ? `<img src="/media/${esc(j.id)}/thumb.jpg" alt="" loading="lazy">` : ic(j.source?.type === "file" ? "film" : "link");
+  const pic = j.thumbUrl ? `<img src="${esc(j.thumbUrl)}" alt="" loading="lazy">` : j.thumb ? `<img src="/media/${esc(j.id)}/thumb.jpg?small=1" alt="" loading="lazy">` : ic(j.source?.type === "file" ? "film" : "link");
   return `<div class="job-head"><div class="jt"><span class="jthumb">${pic}${j.duration ? `<span class="du">${fmt(j.duration)}</span>` : ""}</span><div style="min-width:0"><h3>${esc(j.title || j.source.name)}</h3><p class="sub">${campChip(campOf(j))}${j.video_deleted ? `<span class="pill">Video deleted · clips kept</span> ` : ""}${meta}</p></div></div>
       <div class="row" style="flex-wrap:nowrap;gap:4px">${busy ? "" : `
         ${vtlShows(j) ? `<button class="btn sm ghost vtl-tg${vtlS(j.id).open ? " on" : ""}" data-act="vtltoggle" data-j="${j.id}" aria-expanded="${vtlS(j.id).open}" title="Mark a part of this video and make it a clip">${ic("scissors")}Clip it yourself<i class="chev"></i></button>` : ""}
@@ -5951,11 +5961,11 @@ function recentHtml() {
   const row = j => {
     const busy = j.status === "queued" || j.status === "running", done = j.clips.filter(c => c.status === "done"), pct = Math.round((j.progress || 0) * 100);
     const owner = j.creator && S.creators.find(c => c.id === j.creator);
-    const pic = j.thumb ? `<img src="/media/${esc(j.id)}/thumb.jpg" alt="" loading="lazy">` : ic(j.source?.type === "file" ? "film" : "link");
+    const pic = j.thumb ? `<img src="/media/${esc(j.id)}/thumb.jpg?small=1" alt="" loading="lazy">` : ic(j.source?.type === "file" ? "film" : "link");
     const state = busy ? `<span class="sub">${esc(j.stage)} · ${pct}%</span><span class="bar"><i style="width:${pct}%"></i></span>`
       : j.error ? `<span class="sub bad">${esc(j.error)}</span>`
       : `<span class="sub">${esc([owner?.name, j.clips.length ? j.clips.length + (j.clips.length === 1 ? " clip" : " clips") : j.stage, j.duration ? fmt(j.duration) + " long" : ""].filter(Boolean).join(" · "))}</span>`;
-    const covers = done.slice(0, 4).map(c => `<img src="/media/${esc(j.id)}/${esc(c.cover)}?v=${c.version}" alt="" loading="lazy">`).join("") + (done.length > 4 ? `<span>+${done.length - 4}</span>` : "");
+    const covers = done.slice(0, 4).map(c => `<img src="/media/${esc(j.id)}/${esc(c.cover)}?v=${c.version}&small=1" alt="" loading="lazy">`).join("") + (done.length > 4 ? `<span>+${done.length - 4}</span>` : "");
     return `<button class="rv" data-act="go" data-v="${owner ? "c:" + esc(owner.id) : "library"}" aria-label="Open ${esc(j.title || j.source?.name || "this video")}">
       <span class="jthumb">${pic}${j.duration ? `<span class="du">${fmt(j.duration)}</span>` : ""}</span>
       <span style="min-width:0"><b>${esc(j.title || j.source?.name || "Video")}</b>${state}</span><span class="rv-clips">${covers}</span></button>`;
@@ -6176,13 +6186,13 @@ function schPick() {      // the filters and the clip grid
   if (f.sort === "fresh") list.sort((x, y) => busy.has(x.j.id + "/" + x.c.id) - busy.has(y.j.id + "/" + y.c.id));
   put($("#schpick"), list.length ? list.map(({j, c, cp}) => { const on = a.j === j.id && a.c === c.id, used = busy.has(j.id + "/" + c.id);
     return `<button type="button" class="sch-pc${on ? " on" : ""}" data-act="schpick" data-j="${esc(j.id)}" data-c="${esc(c.id)}">
-      <span class="sch-pi"><img src="/media/${esc(j.id)}/${esc(c.cover)}?v=${c.version}" alt="" loading="lazy">${c.score ? `<em class="${scoreCls(c.score)}">${c.score}</em>` : ""}<i>${fmt(c.end - c.start)}</i>${used ? `<u>Scheduled</u>` : ""}${on ? `<b class="sch-ok">${ic("check")}</b>` : ""}</span>
+      <span class="sch-pi"><img src="/media/${esc(j.id)}/${esc(c.cover)}?v=${c.version}&small=1" alt="" loading="lazy">${c.score ? `<em class="${scoreCls(c.score)}">${c.score}</em>` : ""}<i>${fmt(c.end - c.start)}</i>${used ? `<u>Scheduled</u>` : ""}${on ? `<b class="sch-ok">${ic("check")}</b>` : ""}</span>
       <span class="sch-pt">${esc(c.title || c.hook || "Untitled clip")}</span><small>${esc(cp?.name || S.creators.find(x => x.id === j.creator)?.name || j.title || "")}</small></button>`; }).join("")
     : `<p class="help sch-nomatch">No clips match. Clear a filter or the search.</p>`);
 }
 function schSel() {       // the picked clip, at the top of the right side
   const a = S.schAdd, x = schClips().find(x => x.j.id === a.j && x.c.id === a.c);
-  put($("#schsel"), x ? `<div class="sch-selc"><img src="/media/${esc(x.j.id)}/${esc(x.c.cover)}?v=${x.c.version}" alt=""><div><b>${esc(x.c.title || x.c.hook || "Untitled clip")}</b><small>${esc(x.j.title || "")}</small><small>${fmt(x.c.end - x.c.start)}${x.c.score ? ` · Score ${x.c.score}` : ""}</small></div></div>`
+  put($("#schsel"), x ? `<div class="sch-selc"><img src="/media/${esc(x.j.id)}/${esc(x.c.cover)}?v=${x.c.version}&small=1" alt=""><div><b>${esc(x.c.title || x.c.hook || "Untitled clip")}</b><small>${esc(x.j.title || "")}</small><small>${fmt(x.c.end - x.c.start)}${x.c.score ? ` · Score ${x.c.score}` : ""}</small></div></div>`
     : `<div class="sch-selc none">${ic("film")}<span>Pick a clip on the left</span></div>`);
 }
 const schHl = h => `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`;

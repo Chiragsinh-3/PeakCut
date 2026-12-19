@@ -547,7 +547,7 @@ def _row(p, names) -> dict:
     r["at"] = p.get("posted_at") if p["status"] == "posted" and p.get("posted_at") else p["due_at"]
     job = jobs.get(p["job"])
     clip = next((c for c in job["clips"] if c["id"] == p["clip"]), None) if job else None
-    r["cover"] = f"/media/{job['id']}/{clip['cover']}?v={clip.get('version', 0)}" if clip and clip.get("cover") else ""
+    r["cover"] = f"/media/{job['id']}/{clip['cover']}?v={clip.get('version', 0)}&small=1" if clip and clip.get("cover") else ""
     r["clip_ok"] = bool(clip and clip.get("status") == "done")
     return r
 

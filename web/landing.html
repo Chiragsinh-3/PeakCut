@@ -23,7 +23,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is PeakCut free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. PeakCut is free and open source. You run it on your own computer or server, and there are no plans or fees."}}, {"@type": "Question", "name": "Which AI does it use?", "acceptedAnswer": {"@type": "Answer", "text": "Your own. Add an API key for Gemini, OpenAI, Grok, Claude or OpenRouter, or point it at a local model. Whatever the AI costs is between you and that provider."}}, {"@type": "Question", "name": "What happens without an AI key?", "acceptedAnswer": {"@type": "Answer", "text": "PeakCut still makes clips, picking the loudest moments that have speech in them. Add a key and the AI chooses the moments and writes the hooks and titles."}}, {"@type": "Question", "name": "Which videos work best?", "acceptedAnswer": {"@type": "Answer", "text": "Anything with people talking and reacting: live streams, gaming VODs, podcasts, interviews. Links can be from YouTube, Twitch or Kick, or you can upload a video file. Captions are written from English speech."}}, {"@type": "Question", "name": "How long are the clips, and what shape?", "acceptedAnswer": {"@type": "Answer", "text": "Vertical 9:16, the shape Shorts, Reels and TikTok use. They run 30 to 60 seconds by default and you can set your own range. Choose a blurred fill, a zoomed frame or a centre crop."}}, {"@type": "Question", "name": "Can I change a clip afterwards?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Open any clip to trim the start and end, rewrite the hook and title, or switch caption style and layout, then re-make it."}}, {"@type": "Question", "name": "Can I clip any streamer?", "acceptedAnswer": {"@type": "Answer", "text": "PeakCut is a tool. You are responsible for having the right to clip and post a creator's content; most clipping programs ask you to follow the creator's own rules."}}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script>document.documentElement.classList.add("js")</script>
 <style>
 :root{--brand:#0071E3;--brand-hi:#0077ED;--ink:#1D1D1F;--soft:#EEF6FE;--line-b:#CFE4FB;--deep:#0066CC;
@@ -66,7 +66,7 @@ h2 span{color:var(--faint)}
 section{padding:64px 0;position:relative}
 
 /* ---------- motion: things ease in as they scroll into view */
-.js .reveal{opacity:0;transform:translateY(26px);transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:var(--d,0s)}
+.js .reveal{opacity:0;transform:translateY(26px);transition:opacity .3s var(--ease),transform .3s var(--ease);transition-delay:var(--d,0s)}
 .js .reveal.in{opacity:1;transform:none}
 
 /* ---------- nav: a solid bar */
@@ -280,7 +280,7 @@ a,button,input,summary{transition:background-color .18s var(--ease),border-color
 .btn:active{transform:scale(.97)}
 .btn.primary,.btn.primary:hover{color:#fff}
 .btn.primary:hover{box-shadow:0 6px 18px rgba(0,113,227,.3)}
-header.nav{background:rgba(255,255,255,.78);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+header.nav{background:rgba(255,255,255,.97)}
 .hero,.hero-top{background:radial-gradient(ellipse 70% 55% at 50% 0%,#EEF4FD 0%,#fff 70%)}
 .hero-top{background:none}
 .hero-copy{padding-top:28px}
@@ -318,8 +318,8 @@ details p{animation:arrive .3s var(--ease)}
   <div class="hero-top">
   <div class="hero-copy">
     <a class="announce reveal" href="#live"><span class="livepill"><i></i>Live</span><span class="al">Clips YouTube, Twitch and Kick streams as they happen</span><span class="as">Clips streams as they happen</span> <b>See how <svg viewBox="0 0 256 256" aria-hidden="true"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></b></a>
-    <h1 class="reveal" style="--d:.05s">Clip live streams <span class="hl">while they are still live</span></h1>
-    <p class="lede reveal" style="--d:.12s">Add a streamer once. PeakCut records the stream, finds the best moments and hands you captioned vertical clips while it is still live. Replays work too.</p>
+    <h1>Clip live streams <span class="hl">while they are still live</span></h1>
+    <p class="lede">Add a streamer once. PeakCut records the stream, finds the best moments and hands you captioned vertical clips while it is still live. Replays work too.</p>
     <div class="ask reveal" style="--d:.2s"><div class="bar"><form class="linkform">
       <label class="in"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M165.66,90.34a8,8,0,0,1,0,11.32l-64,64a8,8,0,0,1-11.32-11.32l64-64A8,8,0,0,1,165.66,90.34ZM215.6,40.4a56,56,0,0,0-79.2,0L106.34,70.45a8,8,0,0,0,11.32,11.32l30.06-30a40,40,0,0,1,56.57,56.56l-30.07,30.06a8,8,0,0,0,11.31,11.32L215.6,119.6a56,56,0,0,0,0-79.2ZM138.34,174.22l-30.06,30.06a40,40,0,1,1-56.56-56.57l30.05-30.05a8,8,0,0,0-11.32-11.32L40.4,136.4a56,56,0,0,0,79.2,79.2l30.06-30.07a8,8,0,0,0-11.32-11.31Z"/></svg><input name="link" type="url" inputmode="url" placeholder="Paste a YouTube, Twitch or Kick link" autocomplete="off" aria-label="Video link"></label>
       <button class="btn primary">Get clips <svg viewBox="0 0 256 256" aria-hidden="true"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></button></form></div>
@@ -433,7 +433,7 @@ details p{animation:arrive .3s var(--ease)}
 const _y = document.getElementById("year"); if (_y) _y.textContent = new Date().getFullYear();
 const navEl = document.getElementById("nav");
 addEventListener("scroll", () => navEl.classList.toggle("stuck", scrollY > 4), {passive:true});
-const startAscii = () => { try { GradientASCII(document.getElementById("heroAscii"), {colors: ["#ffb27a", "#ffffff", "#ffd2ae", "#ffe0c2", "#fff1e6"], shape: "horizon", lightMode: true, cellSize: 16, density: 0.8, glyphOpacity: 0.26, gradientOpacity: 0.32, glow: 0.06, grain: 0.06, mouseInteraction: false, clickEffect: "none"}); } catch {} };
+const startAscii = () => { try { GradientASCII(document.getElementById("heroAscii"), {colors: ["#ffb27a", "#ffffff", "#ffd2ae", "#ffe0c2", "#fff1e6"], shape: "horizon", lightMode: true, cellSize: 16, density: 0.8, glyphOpacity: 0.26, gradientOpacity: 0.32, glow: 0.06, grain: 0.06, dpr: 1, mouseInteraction: false, clickEffect: "none"}); } catch {} };
 window.GradientASCII ? startAscii() : addEventListener("load", startAscii, {once:true});
 try {
   const lz = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting) { v.preload = "auto"; v.play().catch(() => {}); } else v.pause(); }), {threshold:.4});

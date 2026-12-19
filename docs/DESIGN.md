@@ -78,7 +78,7 @@ matching round strokes (drawn as SVG, no font).
 - Radius: `--r-sm` 6px (tags), `--r` 10px (buttons, fields), `--r-lg` 14px (cards, notices), `--r-xl` 20px
   (dialogs, the link box). Public pages: pill buttons (980px), 22px cards.
 - Shadows: `--shadow-1` resting raised pieces, `--shadow-2` hover lift and toasts, `--shadow-3` dialogs and menus.
-- Frosted glass (`backdrop-filter: saturate(180%) blur(20px)`) on bars that stay put while content scrolls.
+- Bars that stay put while content scrolls are solid in the app (live blur costs frames while scrolling).
 - Spacing steps: 4, 8, 12, 16, 24, 32, 48, 64.
 
 ## 5. Motion
@@ -92,11 +92,11 @@ matching round strokes (drawn as SVG, no font).
 |---|---|---|
 | Hover | fill changes; primary buttons gain a soft blue glow | 180ms |
 | Press | scales to .97 (icons .9, rows .985) | 180ms |
-| Hover on a clip or card | lifts 2–4px with a shadow; its picture zooms 1.04 inside the frame | 220–450ms |
+| Hover on a clip or card | lifts 2–4px with a shadow; its picture zooms 1.04 inside the frame | 220–250ms |
 | Focus in a field | a soft 4px accent ring (`--ring`) | 180ms |
-| Moving between pages | the new page fades in and rises 8px (`go()` in `index.html`) | 320ms |
-| Dialog opens / closes | rises and grows from 96% / sinks back; the page behind blurs | 200–300ms |
-| Menu or popover | grows from its corner | 180–280ms |
+| Moving between pages | the new page fades in and rises 4px (`go()` in `index.html`) | 120ms |
+| Dialog opens / closes | rises and grows from 96% / sinks back; the page behind dims (no blur) | 120–140ms |
+| Menu or popover | grows from its corner | 100–140ms |
 | Toast | springs in, fades out | 280ms / 200ms |
 
 - The one thing that moves by itself is the logo's colour (and live or working dots).
