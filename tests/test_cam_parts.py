@@ -176,8 +176,12 @@ if facecam._cv2():
     check("the video around the clip can be looked at too, for a longer clip; odd times are ignored", (wide[0]["s"], wide[-1]["e"]) == (100, 108)
           and web.post(url + "/cam/find", json={"start": "x", "end": -1}, headers=H).json()["parts"] == [P(101, 107)], str(wide))
     r = web.post(url + "/cam/find", json={}, headers=H)
-    check("looking for the webcam covers the clip, in the video's own time, and saves nothing",
+    check("looking for the webcam covers the clip, in the video's own time, and changes no webcam choice",
           r.status_code == 200 and r.json()["parts"] == [P(101, 107)] and "cam_parts" not in one, r.text[:200])
+    looked, facecam.parts = facecam.parts, lambda *a: []          # a second search would find nothing and fail
+    again = web.post(url + "/cam/find", json={}, headers=H)
+    facecam.parts = looked
+    check("opening the clip again uses the answer already found", again.status_code == 200 and again.json() == r.json(), again.text[:200])
 
 good = [P(101, 103, BOX), P(103, 104), P(104, 107, LOW)]
 check("good parts are saved and the clip is made again", sent(good) == 200 and one["cam_parts"] == good and queued == [("clip", j["id"], "clip01")], str(one.get("cam_parts")))

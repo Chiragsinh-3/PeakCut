@@ -139,6 +139,16 @@ check("a clip with no title keeps its id", "clip02.mp4" in r.headers.get("conten
 r = c.get(f"/media/{job['id']}/clip01.mp4")
 check("playing a clip in the page is not turned into a download", "content-disposition" not in r.headers, True)
 
+# ---- lists ask for a small picture, so scrolling never unpacks full-size covers
+import io  # noqa: E402
+from PIL import Image  # noqa: E402
+
+Image.new("RGB", (1080, 1920), "red").save(Path(job["dir"]) / "clips" / "clip01.jpg")
+r = c.get(f"/media/{job['id']}/clip01.jpg?v=1&small=1")
+check("a list picture is sent small", (r.status_code, Image.open(io.BytesIO(r.content)).size), (200, (480, 853)))
+r = c.get(f"/media/{job['id']}/clip01.jpg")
+check("the clip window still gets the full one", Image.open(io.BytesIO(r.content)).size, (1080, 1920))
+
 print("ALL PASSED" if not fails else f"{len(fails)} failed")
 import shutil  # noqa: E402
 db.engine.dispose()
