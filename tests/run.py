@@ -126,6 +126,7 @@ def main() -> int:
                 ("the webcam part by part, for edited videos where it moves", ["tests/test_cam_parts.py"]),
                 ("a new length moves things the same in the page and on the server", ["tests/test_retime.py"]),
                 ("which graphics card writes the video, chosen in Settings", ["tests/test_gpu.py"]),
+                ("a style's own mark: logo and small text on every clip", ["tests/test_mark.py"]),
                 ("hook first: a clip opens on its peak", ["tests/test_hook_first.py"]),
                 ("posting to X, LinkedIn and Threads with your own apps", ["tests/test_networks.py"]),
                 ("a clip's stretch that came back as a scrap is never cut into a clip", ["tests/test_piece_check.py"]),

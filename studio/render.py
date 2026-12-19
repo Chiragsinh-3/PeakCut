@@ -511,8 +511,30 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     return head + "\n".join(ev) + "\n"
 
 
+_BAR_HEART = (".##.##.", "#######", "#######", ".#####.", "..###..", "...#...")
+
+
+def _health_bar(dur):
+    """A style's health bar, under the video: ten blocks that run down to one as the clip plays, beside a pixel heart."""
+    def box(x, y, w, h):
+        return f"m {x} {y} l {x + w} {y} {x + w} {y + h} {x} {y + h}"
+
+    def draw(a, b, colour, x, y, shape):
+        return (f"Dialogue: 1,{_ts(a)},{_ts(b)},Cap,,0,0,0,,{{\\an7\\pos({x},{y})\\bord0\\shad0\\1c&H{colour}&\\p1}}"
+                f"{shape}{{\\p0}}")
+    red, dim = "552DFF", "50232B"                  # (blue, green, red)
+    heart = " ".join(box(c * 13, r * 13, 13, 13) for r, row in enumerate(_BAR_HEART) for c, on in enumerate(row) if on == "#")
+    ev = [draw(0, dur, red, 122, 1294, heart)]
+    for i in range(10):
+        gone = dur if i == 0 else dur * (10 - i) / 10
+        ev.append(draw(0, gone, red, 235 + i * 62, 1312, box(0, 0, 52, 42)))
+        if i:
+            ev.append(draw(gone, dur, dim, 235 + i * 62, 1312, box(0, 0, 52, 42)))
+    return ev
+
+
 def build_ass(words, start, end, hook, style_name, highlight, hook_y, cap_y, note="", info=None, show_hook=True, hook_look=None,
-              script="", places=None, hook_at=0.0) -> str:
+              script="", places=None, hook_at=0.0, bar=False) -> str:
     """style_name: a template's caption settings (dict), or one of the old style names. script: "ur" or "hi" when the
     captions are in Urdu or Hindi script. places: where the captions go over time, when the layout changes."""
     st = _cap_style(style_name)
@@ -544,6 +566,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     ev = _hook_events(_clean(hook), dur - hook_at, hook_y, info, hook_look) if show_hook else []
     if hook_at > 0:
         ev = [_shift(e, hook_at) for e in ev]
+    if bar:
+        ev += _health_bar(dur)
     note = _clean(note)[:60]
     if note:                            # the campaign's fixed line (a tag, a link), small, just under the heading
         nf, ns = _Font.get(HOOK["font"]), 46
@@ -948,6 +972,10 @@ def _logo(logo, n):
     path = Path(logo["path"])
     ext = path.suffix.lower()
     args = ["-ignore_loop", "0"] if ext == ".gif" else ["-stream_loop", "-1"] if ext in LOGO_MOVING else ["-loop", "1"]
+    if logo.get("box"):                 # placed by hand: its middle and width, as percent of the frame
+        b = logo["box"]
+        return (args + ["-i", str(path)], f"[{n}:v]scale=w={round(b['w'] * 10.8)}:h=-1:flags=neighbor,format=rgba[lg]",
+                f"{b['x'] * 10.8:.0f}-w/2:{b['y'] * 19.2:.0f}-h/2")
     if logo.get("pos") == "full":
         return args + ["-i", str(path)], f"[{n}:v]scale={W}:{H},format=rgba[lg]", "0:0"
     bw, bh = LOGO_BOX.get(logo.get("size"), LOGO_BOX["m"])
@@ -1098,7 +1126,7 @@ def _hook_first(src, out_dir, name, clip, words, src_w, src_h, extras, tease, st
 
 def render_clip(src: Path, out_dir: Path, name: str, clip: dict, words: list, src_w: int, src_h: int, extras: dict = None) -> dict:
     """Writes <name>.mp4, <name>.jpg and <name>.ass into out_dir. Returns file names.
-    extras: what the creator's campaign puts on every clip: {"logo": {"path", "pos", "size"}, "note": "a fixed line",
+    extras: what the campaign (or else the style's mark) puts on every clip: {"logo": {"path", "pos" and "size", or "box"}, "note": "a fixed line",
     "cam": where the streamer's cam was found in the source (shares of its frame)}.
     clip["peak"] (seconds in src): that moment is shown first, then the clip from its start ("lead" in the answer: how
     long it is, "lead_words": the words on the finished clip's clock)."""
@@ -1155,7 +1183,8 @@ def render_clip(src: Path, out_dir: Path, name: str, clip: dict, words: list, sr
     show_caps = look["cap"]["show"] and clip.get("captions", True) is not False     # the style, and the captions switch
     ass = build_ass(words if show_caps else [], start, end, clip.get("hook", ""), look["cap"], clip.get("highlight_words", []),
                     hook_y, cap_y, note=extras.get("note", ""), info=info, show_hook=look["hook"]["show"],
-                    hook_look=look["hook"], script=clip.get("script") or "", places=places)
+                    hook_look=look["hook"], script=clip.get("script") or "", places=places,
+                    bar=bool((look.get("mark") or {}).get("bar")))
     # The clip is made in a short work folder and moved into place afterwards. The caption step of ffmpeg cannot
     # open files whose full path is longer than 260 characters on Windows, which a data folder deep inside other
     # folders easily reaches. Inside the work folder every name is short and relative (a drive colon would also

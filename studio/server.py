@@ -1631,8 +1631,8 @@ async def studio_image(jid: str, cid: str, file: UploadFile = File(...)):
 @app.get("/api/jobs/{jid}/clips/{cid}/campaign-logo")
 def clip_campaign_logo(jid: str, cid: str):
     """The logo of the campaign this clip's video is in (the Studio shows it as a layer)."""
-    job, _clip = _clip_or_404(jid, cid)
-    lg = jobs.campaign_extras(job).get("logo") or {}
+    job, clip = _clip_or_404(jid, cid)
+    lg = jobs.campaign_extras(job, clip).get("logo") or {}
     f = Path(lg.get("path", "")) if lg else None
     if not f or not f.is_file():
         raise HTTPException(404, "This clip has no campaign logo.")
@@ -2020,6 +2020,15 @@ def _usage() -> dict:
             u["posted"] += "posted" in st
             u["planned"] += any(x in ("scheduled", "posting") for x in st)
     return out
+
+
+@app.get("/api/mark")
+def channel_mark():
+    """The account's own logo, for the style previews."""
+    f = templates.mark_file()
+    if not f.is_file():
+        raise HTTPException(404, "No channel logo yet.")
+    return FileResponse(f, headers={"Cache-Control": "private, max-age=600"})
 
 
 @app.get("/api/templates")

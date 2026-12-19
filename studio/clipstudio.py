@@ -559,7 +559,7 @@ def _over(job, clip, st, segs, size, d, inputs):
     imgs = []
     for im in st.get("images") or []:
         if im["file"] == "campaign":
-            lg = jobs.campaign_extras(job).get("logo") or {}
+            lg = jobs.campaign_extras(job, clip).get("logo") or {}
             f = Path(lg.get("path", "")) if lg else None
         else:
             f = d / im["file"]

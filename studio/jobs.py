@@ -1141,21 +1141,30 @@ def layer_prog(jid, cid) -> dict:
     return dict((clip or {}).get("layer_prog") or {"p": 0.02, "step": ""})
 
 
-def campaign_extras(job) -> dict:
+def campaign_extras(job, clip=None) -> dict:
+    """The logo and small text that go on a clip: its campaign's, and where the campaign has none, its style's mark."""
     if not job:
         return {}
     try:
         who = creators.get(job["creator"]) if job.get("creator") else None
-        return creators.clip_extras(who, job.get("campaign")) if (who or job.get("campaign")) else {}
+        out = creators.clip_extras(who, job.get("campaign")) if (who or job.get("campaign")) else {}
     except Exception:  # noqa: BLE001 - no campaign things
-        return {}
+        out = {}
+    mark = ((clip or {}).get("look") or {}).get("mark")
+    if mark:
+        f = templates.mark_file()
+        if "logo" not in out and f.is_file():
+            out["logo"] = {"path": str(f), "box": mark.get("box")}
+        if "note" not in out and mark.get("text"):
+            out["note"] = mark["text"]
+    return out
 
 
 def layers_info(jid, cid) -> dict:
     """What the Studio draws its caption and heading layers from: the words, and where they and the heading go."""
     job, clip = _clip_of(jid, cid)
     lay = (clip or {}).get("layers") or {}
-    ex = campaign_extras(job)
+    ex = campaign_extras(job, clip)
     lg = ex.get("logo") if ex.get("logo") and Path(ex["logo"].get("path", "")).is_file() else None
     camp = {**({"logo": {"pos": lg.get("pos"), "size": lg.get("size"), "box": lg.get("box"), "ext": Path(lg["path"]).suffix.lower()}} if lg else {}),
             **({"note": ex["note"], "note_box": ex.get("note_box")} if ex.get("note") else {})}
@@ -1348,7 +1357,7 @@ def _render_one(job, clip, words):
         who = creators.get(job["creator"]) if job.get("creator") else None
         if who or job.get("campaign"):   # its campaign's hashtags first, the campaign's logo and small text on the video
             clip["hashtags"] = creators.with_tags(who, clip.get("hashtags"), job.get("campaign"))
-        extras = creators.clip_extras(who, job.get("campaign")) if (who or job.get("campaign")) else None
+        extras = campaign_extras(job, clip)
         if isinstance(clip.get("look"), dict) and clip["look"].get("cam"):       # a style with the streamer's cam
             drawn = clip["look"].get("cam_src")                                   # drawn on the style, else found
             if not drawn and "cam_parts" not in clip:
@@ -1370,8 +1379,8 @@ def _render_one(job, clip, words):
         hi = clip.get("src_end") or job.get("duration") or clip["end"]
         fa, fb, wide = clip["start"], clip["end"], list(near)
         moving = templates.hook_moves(clip.get("look")) and ((clip.get("look") or {}).get("hook") or {}).get("show", True)
-        if moving or local["peak"] is not None or local["cam_parts"]:
-            pass    # a heading that moves in, a peak shown first, a webcam set part by part: drawn for the clip only
+        if moving or local["peak"] is not None or local["cam_parts"] or ((clip.get("look") or {}).get("mark") or {}).get("bar"):
+            pass    # a moving heading, a peak shown first, a webcam set part by part, a health bar: drawn for the clip only
         elif TRIM_ROOM > 0 and not caps:
             fa, fb = max(lo, clip["start"] - TRIM_ROOM), min(hi, clip["end"] + TRIM_ROOM)
         elif TRIM_ROOM > 0 and not script and raw and heard and not clip.get("trans_for") == span + [tl] and (

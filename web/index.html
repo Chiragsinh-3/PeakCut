@@ -6130,9 +6130,14 @@ function tplPrev(look, o = {}) {
     + (h.rot ? `transform:translate(-50%,-50%) rotate(${h.rot}deg);` : "") + (h.r != null ? `border-radius:${tplPx(Math.min(h.r, 60))};` : "")
     + ((h.outline ?? (h.bg === false ? 6 : 0)) ? `-webkit-text-stroke:${tplPx((h.outline ?? 6) * 2)} #000;paint-order:stroke fill;` : "-webkit-text-stroke:0;");
   const hook = h.show ? `<div class="tp9-hook${o.edit ? " drag" : ""}" data-drag="hook" data-name="Heading" style="${hst}">${o.mini ? "" : h.upper ? "HE ACTUALLY DID IT 😭" : "he actually did it 😭"}</div>` : "";
+  // the channel's mark: its logo where the style puts it and its line under the heading, placed as the clip places them
+  const mk = look.mark;
+  const mark = !mk ? "" : `<img src="/api/mark" alt="" style="position:absolute;z-index:3;left:${mk.box.x}%;top:${mk.box.y}%;width:${mk.box.w}%;transform:translate(-50%,-50%);image-rendering:pixelated">`
+    + (mk.bar ? `<div style="position:absolute;z-index:3;left:${(235 / 10.8).toFixed(2)}%;width:${(610 / 10.8).toFixed(2)}%;top:${pct(1312)};height:${pct(42)};background:repeating-linear-gradient(90deg,#FF2D55 0 8.5%,transparent 8.5% 10.2%)"></div>` : "")
+    + (mk.text ? `<div style="position:absolute;z-index:3;left:0;right:0;text-align:center;top:${pct(hookY + 120)};font:${tplPx(34)} 'pcf Poppins ExtraBold',sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000">${esc(mk.text)}</div>` : "");
   if (o.play) S.tplPlay[o.play] = look;
   const n = Math.max(1, Math.min(look.cap.per, 5)), group = o.play ? Math.floor(performance.now() / 1000 / TPL_STEP / n) : null;
-  return `<div class="tp9${o.mini ? " mini" : ""}${o.focus ? " f-" + o.focus : ""}"${o.play ? ` data-play="${esc(o.play)}"` : ""}>${band}${cam}${hook}${tplCap(look, {...o, group})}${o.edit ? `<div class="tp9-guide" hidden></div>` : ""}</div>`;
+  return `<div class="tp9${o.mini ? " mini" : ""}${o.focus ? " f-" + o.focus : ""}"${o.play ? ` data-play="${esc(o.play)}"` : ""}>${band}${cam}${hook}${mark}${tplCap(look, {...o, group})}${o.edit ? `<div class="tp9-guide" hidden></div>` : ""}</div>`;
 }
 // One clock for every preview on the page: the words move on every TPL_STEP seconds, and the sample videos are
 // kept at the same point, so a page of styles plays as one.

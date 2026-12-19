@@ -5,7 +5,8 @@ os.environ["PEAKCUT_ASR_TOKEN"] = "t"
 sys.path.insert(0, ".")
 import numpy as np                                   # noqa: E402
 from fastapi.testclient import TestClient           # noqa: E402
-from studio import asr_worker, transcribe            # noqa: E402
+from studio import asr_worker, fetch_model, transcribe   # noqa: E402
+fetch_model.ready = lambda *a: True                  # no speech model needed: the decoding is stood in for below
 
 fails = []
 

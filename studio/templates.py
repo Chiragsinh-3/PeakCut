@@ -218,7 +218,24 @@ def clean_look(raw) -> dict:
         fill = _hex(f, "") or None
     return {"cap": cap, "hook": hook, "cam": cam, "cam_style": cam_style, "cam_src": facecam.clean(raw.get("cam_src")),
             "game_src": facecam.clean(raw.get("game_src")),
-            "layout": layout, "fill": fill}
+            "layout": layout, "fill": fill, "mark": _mark(raw.get("mark"))}
+
+
+def _mark(v):
+    """The channel's own mark, on every clip in this style: a line of small text, a logo placed by its middle and
+    width (percent of the frame), and if asked a health bar that runs down as the clip plays. By default the logo sits
+    low on the video itself, so it can't be cropped off without cutting the video. The logo is the account's mark.gif or mark.png (shortcut: one per account, no upload button
+    yet; add both when a second logo is needed)."""
+    if not isinstance(v, dict):
+        return None
+    b = v.get("box") if isinstance(v.get("box"), dict) else {}
+    return {"text": _name(v.get("text")), "bar": bool(v.get("bar")),
+            "box": {"x": _num(b.get("x"), 0, 100, 50), "y": _num(b.get("y"), 0, 100, 62), "w": _num(b.get("w"), 5, 40, 10)}}
+
+
+def mark_file() -> Path:
+    gif = config.user_dir(ctx.uid()) / "mark.gif"
+    return gif if gif.is_file() else gif.with_suffix(".png")
 
 
 def hook_moves(look) -> bool:
