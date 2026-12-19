@@ -69,6 +69,6 @@ are there, and only then offer to delete the old folder. Never delete anything w
   step cannot open paths longer than 260 characters on Windows.
 - **Secrets** are read from the environment or from files named by `*_FILE` settings. Never write a key, a real
   address or a personal path into a tracked file.
-- **Pages** are plain HTML, CSS and JavaScript. Keep the existing palette, no shadows, and hover states that
-  change colour only.
+- **Pages** are plain HTML, CSS and JavaScript. **Before changing anything you can see, read
+  [docs/DESIGN.md](docs/DESIGN.md)**: colours, type, shapes, motion, how dialogs and flows behave.
 - Comments and messages are written in plain language for people who do not program. Keep that tone.

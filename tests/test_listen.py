@@ -54,6 +54,21 @@ answer["now"] = {"start": 7.0, "end": 39.5, "phrases": words}
 check("one longer than allowed keeps its end (the payoff) and starts later", (lambda g: (g["start"], g["end"]))(brain.listen((b"x", "audio/ogg"), None, 40, 8.0, 30.0, 15, 25)), (14.5, 39.5))
 answer["now"] = {"start": 7.0, "end": 31.6, "phrases": words, "hook": "speed tries 225 with no warm up"}
 check("the heading is written again for the final cut", brain.listen((b"x", "audio/ogg"), None, 40, 8.0, 30.0, 15, 60)["hook"], "Speed tries 225 with no warm up")
+seen_prompt = []
+brain.ask_ai = lambda prompt, schema=None, purpose="", audio=None, **k: (seen_prompt.append(prompt) or (answer["now"], "m", {}))
+answer["now"] = {"start": 7.0, "end": 31.6, "phrases": words, "title": "Building a coffee table goes horribly wrong http://x.com",
+                 "description": "He tries to build a coffee table @someone"}
+g = brain.listen((b"x", "audio/ogg"), None, 40, 8.0, 30.0, 15, 60, clip_title="Plane mission <goes> wrong", clip_desc="A plane mission fails")
+check("in the same call, a title and description that tell of another moment are written again for the cut",
+      (g["title"], g["description"]), ("Building a coffee table goes horribly wrong", "He tries to build a coffee table"))
+check("...the old ones go in as data, unable to close the prompt's tags",
+      ("Title check" in seen_prompt[-1], "Plane mission ‹goes> wrong" in seen_prompt[-1]), (True, True))
+answer["now"] = {"start": 7.0, "end": 31.6, "phrases": words}
+g = brain.listen((b"x", "audio/ogg"), None, 40, 8.0, 30.0, 15, 60, clip_title="Plane mission goes wrong")
+check("...and they stay when the AI says they fit (nothing back)", (g["title"], g["description"]), ("", ""))
+g = brain.listen((b"x", "audio/ogg"), None, 40, 8.0, 30.0, 15, 60)
+check("...with no title to check, nothing is asked about it", ("Title check" in seen_prompt[-1], g["title"]), (False, ""))
+brain.ask_ai = lambda prompt, schema=None, purpose="", audio=None, **k: (answer["now"], "m", {})
 answer["now"] = {"start": 1.0, "end": 38.0, "phrases": words}
 check("a stretch someone asked for moves 4 seconds at most", (lambda g: (g["start"], g["end"]))(brain.listen((b"x", "audio/ogg"), None, 40, 8.0, 30.0, 5, 60, near=True)), (4.0, 34.0))
 answer["now"] = {"start": 7.0, "end": 30.0, "phrases": []}
@@ -172,7 +187,8 @@ heard = {}
 
 def fake_listen(sound, pcm, dur, a, b, mn, mx, local=(), near=False, title="", why="", hook="", **k):
     heard.update(type=sound[1], size=len(sound[0]), dur=dur, a=a, b=b, samples=len(pcm), local=len(local), near=near)
-    return {"start": a - 1.2, "end": b + 0.8, "lang": "es", "words": [{"w": "¿Qué", "s": a - 1.0, "e": a - 0.6}, {"w": "pasó?", "s": a - 0.5, "e": a}]}
+    said = [{"w": "¿Qué", "s": a - 1.0, "e": a - 0.6}, {"w": "pasó?", "s": a - 0.5, "e": a}]
+    return {"start": a - 1.2, "end": b + 0.8, "lang": "es", "words": said, "all": said + [{"w": "Luego", "s": b + 5, "e": b + 5.4}]}
 
 
 jobs.brain.listen = fake_listen
@@ -183,10 +199,28 @@ jobs._listen(job, clip, src, 0.0, [{"w": "que", "s": 19.5, "e": 19.9}, {"w": "fa
 check("the AI hears the clip with 8 seconds before and 20 after, small and compressed", (heard["type"], round(heard["dur"], 1), heard["a"], heard["size"] < 48 * 16000 * 2 / 5), ("audio/ogg", 48.0, 8.0, True))
 check("...the samples to find quiet moments come with it, and the words of that very sound for timing", (heard["samples"], heard["local"]), (48 * 16000, 2))
 check("the clip takes the new cut", (clip["start"], clip["end"]), (18.8, 40.8))
-check("...and keeps what was heard, on the video's clock", (clip["heard"]["lang"], [x["w"] for x in clip["heard"]["words"]], clip["heard"]["words"][0]["s"]), ("es", ["¿Qué", "pasó?"], 19.0))
+check("...and keeps what was heard, on the video's clock", (clip["heard"]["lang"], [x["w"] for x in clip["heard"]["words"]], clip["heard"]["words"][0]["s"]), ("es", ["¿Qué", "pasó?", "Luego"], 19.0))
+check("...with the words around it too, so a clip made longer later has its captions and needs no AI", (clip["heard"]["a"], clip["heard"]["b"], jobs._was_heard(dict(clip, start=13.0, end=55.0)), jobs._was_heard(dict(clip, start=5.0))), (12.0, 60.0, True, False))
+was = dict(clip, title="Mine", hook="Mine", start=14.0, end=50.0, heard=dict(clip["heard"], a=18.8, b=40.8))
+jobs._listen(job, was, src, 0.0, [], longer=True)
+check("a clip heard again because it was made longer keeps the person's cut and texts, and only gets the words", (was["start"], was["end"], was["title"], was["hook"], jobs._was_heard(was), heard["near"]), (14.0, 50.0, "Mine", "Mine", True, True))
 near = {"start": 40.0, "end": 58.0, "asked": True}
 jobs._listen(job, near, src, 0.0, [])
 check("a clip someone asked for is heard as such, and never past the end of the video", (heard["near"], round(heard["dur"], 1)), (True, 28.0))
+told = {}
+jobs.brain.listen = lambda *a, **k: (told.update(k) or dict(fake_listen(*a, **k), title="A yacht party gets out of hand", description="The party on the yacht goes wild"))
+tj = {"id": "t", "dir": str(d), "duration": 60.0, "options": {}, "title": "x"}
+tc = {"id": "c9", "start": 20.0, "end": 40.0, "title": "Men vs Women build a coffee table", "description": "Who builds it best?\n\n#coffee #build",
+      "hashtags": ["coffee", "build"], "hashtags_in_description": True}
+jobs._listen(tj, tc, src, 0.0, [])
+check("the clip's title and description (without its hashtags) are sent to be checked", (told["clip_title"], told["clip_desc"]),
+      ("Men vs Women build a coffee table", "Who builds it best?"))
+check("...and replaced by what the cut really shows, its hashtags kept at the end",
+      (tc["title"], tc["description"]), ("A yacht party gets out of hand", "The party on the yacht goes wild\n\n#coffee #build"))
+mine = dict(tc, title="Old", description="My own words", fixed_description=True)
+jobs._listen(tj, mine, src, 0.0, [])
+check("a description the person wrote is never sent or changed; the title still is", (told["clip_desc"], mine["description"], mine["title"]),
+      ("", "My own words", "A yacht party gets out of hand"))
 
 # ---- a clip nobody talks in (a break screen, music) is left out; one someone asked for is still made
 def no_speech(*a, **k):
@@ -202,6 +236,27 @@ job2["clips"].append(quiet)
 jobs.save = lambda j: None
 jobs.render_one(job2, quiet, [])
 check("a clip nobody talks in is left out, and not shown", (quiet["status"], jobs.public(job2)["clips"]), ("dropped", []))
+
+# ---- clips made at the same moment look for the webcam once, and all get the same answer
+import threading   # noqa: E402
+from studio import facecam   # noqa: E402
+looks = []
+
+
+def slow_find(srcs, n):
+    looks.append(1)
+    time.sleep(0.3)
+    return {"x": 0.7, "y": 0.0, "w": 0.3, "h": 0.3} if len(looks) == 1 else None   # a second look would miss it
+
+
+real_find, facecam.find = facecam.find, slow_find
+cj, boxes = {"id": "cam", "dir": str(d)}, []
+ts = [threading.Thread(target=lambda: boxes.append(jobs._cam_box(cj, None, src))) for _ in range(3)]
+[t.start() for t in ts]
+[t.join() for t in ts]
+facecam.find = real_find
+check("three clips at once: the webcam is looked for once and every clip gets the same box",
+      (len(looks), [b and b["x"] for b in boxes], cj["cam_src"]["x"]), (1, [0.7, 0.7, 0.7], 0.7))
 
 # ---- chat: Kick's recent messages are counted (never kept), and a jump follows the creator's setting
 pages = iter([{"data": {"messages": [{"id": f"m{i}"} for i in range(25)]}},          # the backlog: not counted

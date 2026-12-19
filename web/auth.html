@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sign in to PeakCut</title>
 <meta name="description" content="Sign in or create your PeakCut account.">
-<link rel="icon" type="image/svg+xml" href="/brand/favicon.svg">
+<link rel="icon" type="image/svg+xml" href="/brand/favicon.svg?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..800&display=swap" rel="stylesheet">
 <style>
-/* the same look as the app: Archivo, flat surfaces, hairlines, orange only on what you press */
-:root{--brand:#FF8B33;--brand-hi:#FF9A4C;--brand-press:#F27A1F;--ink:#2A1A12;--soft:#FFF2E8;--deep:#A9480A;
-  --frame:#1E1612;--frame-2:#2A201B;--frame-line:rgba(255,255,255,.09);--frame-text:#F4EEEA;--frame-dim:#A99A91;
-  --muted:#F7F4F1;--line:#EEE8E4;--line-2:#E1D9D3;--line-3:#D4CAC3;--text:#211813;--dim:#6D6159;--faint:#A0948C;--bad:#D3343F;--bad-soft:#FDECEE;
+/* the same look as the app: the system in docs/DESIGN.md */
+:root{--brand:#0071E3;--brand-hi:#0077ED;--brand-press:#006ACC;--ink:#1D1D1F;--soft:#EEF6FE;--deep:#0066CC;
+  --frame:#1D1D1F;--frame-2:#2C2C2E;--frame-line:rgba(255,255,255,.09);--frame-text:#F5F5F7;--frame-dim:#A1A1A6;
+  --muted:#F5F5F7;--line:#EBEBEF;--line-2:#DEDEE3;--line-3:#C7C7CC;--text:#1D1D1F;--dim:#6E6E73;--faint:#86868B;--bad:#D3343F;--bad-soft:#FDECEE;
   --r:6px;--r-sm:4px;color-scheme:light}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth}
-body{margin:0;min-height:100vh;display:grid;grid-template-columns:minmax(340px,.9fr) minmax(0,1.1fr);background:#fff;color:var(--text);font:15px/1.55 "Archivo","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0;min-height:100vh;display:grid;grid-template-columns:minmax(340px,.9fr) minmax(0,1.1fr);background:#fff;color:var(--text);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 h1,h2,h3,p{margin:0}
 a{color:inherit}
 svg{width:18px;height:18px;flex:none;fill:currentColor}
@@ -26,7 +26,7 @@ svg{width:18px;height:18px;flex:none;fill:currentColor}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;padding:0 18px;border-radius:var(--r);border:1px solid var(--line-2);background:#fff;color:var(--text);
   font:inherit;font-weight:600;font-size:15px;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
 .btn:hover{background:var(--muted);border-color:var(--line-3)}
-.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--ink)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
 .btn.primary:hover{background:var(--brand-hi);border-color:var(--brand-hi)}
 .btn.primary:active{background:var(--brand-press);border-color:var(--brand-press)}
 .btn:disabled{opacity:.5;cursor:default}
@@ -34,14 +34,14 @@ svg{width:18px;height:18px;flex:none;fill:currentColor}
 
 .side{background:var(--frame);color:var(--frame-text);padding:34px 48px;display:flex;flex-direction:column;justify-content:space-between;min-height:100vh}
 .side img{height:30px;display:block}
-.side h1{font-size:clamp(32px,3.4vw,46px);line-height:1.06;font-weight:700;font-stretch:78%;color:#fff;max-width:440px;text-wrap:balance}
+.side h1{font-size:clamp(32px,3.4vw,46px);line-height:1.06;font-weight:700;color:#fff;max-width:440px;text-wrap:balance}
 .side h1 em{font-style:normal;color:var(--brand)}
 .side ul{list-style:none;padding:0;margin:28px 0 0;max-width:440px;border-top:1px solid var(--frame-line)}
 .side li{padding:12px 0;border-bottom:1px solid var(--frame-line);color:var(--frame-dim);font-size:15px}
 .side small{color:var(--frame-dim);font-size:12px}
 .main{display:grid;place-items:center;padding:32px 20px}
 .card{width:100%;max-width:380px}
-.card h2{font-size:32px;font-weight:700;font-stretch:78%;line-height:1.1;color:var(--ink)}
+.card h2{font-size:32px;font-weight:700;line-height:1.1;color:var(--ink)}
 #formside>#p{color:var(--dim);margin:6px 0 24px}
 form{display:flex;flex-direction:column;gap:16px}
 label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:var(--text)}
@@ -80,11 +80,26 @@ input::placeholder{color:var(--faint)}
 .g{width:20px;height:20px}
 .mobile-logo{display:none}
 @media (max-width:860px){body{grid-template-columns:1fr}.side{display:none}.main{min-height:100vh;align-content:center}.mobile-logo{display:block;height:30px;margin-bottom:28px}}
+
+/* ---------- finish layer (docs/DESIGN.md): how things look and move when touched */
+:root{--ease:cubic-bezier(.2,.8,.2,1)}
+h1,h2,h3{letter-spacing:-.025em;text-wrap:balance}
+a,button,input,summary{transition:background-color .18s var(--ease),border-color .18s var(--ease),color .18s var(--ease),box-shadow .2s var(--ease),transform .2s var(--ease)}
+.btn{border-radius:980px;border-color:transparent;background:#F5F5F7}
+.btn:hover{background:#E8E8ED;border-color:transparent}
+.btn:active{transform:scale(.97)}
+.btn.primary,.btn.primary:hover{color:#fff}
+.btn.primary:hover{box-shadow:0 6px 18px rgba(0,113,227,.3)}
+input:not([type=checkbox]){border-radius:12px}
+input:not([type=checkbox]):focus,input:not([type=checkbox]):focus-visible{outline:none;border-color:var(--brand);box-shadow:0 0 0 4px rgba(0,113,227,.22)}
+.card{animation:arrive .5s var(--ease) both}
+@keyframes arrive{from{opacity:0;transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <aside class="side">
-  <a href="/" aria-label="PeakCut home"><img src="/brand/logo-light.svg" alt="PeakCut"></a>
+  <a href="/" aria-label="Chirag home"><img src="/brand/logo-light.svg?v=2" alt="Chirag"></a>
   <div>
     <h1>Clips from every stream, <em>without watching all of it.</em></h1>
     <ul>
@@ -96,7 +111,7 @@ input::placeholder{color:var(--faint)}
   <small>© <span id="year"></span> PeakCut · <a href="/privacy" style="color:inherit">Privacy</a> · <a href="/terms" style="color:inherit">Terms</a></small>
 </aside>
 <main class="main"><div class="card">
-  <a href="/"><img class="mobile-logo" src="/brand/logo.svg" alt="PeakCut"></a>
+  <a href="/"><img class="mobile-logo" src="/brand/logo.svg?v=2" alt="Chirag"></a>
   <div class="check" id="check" role="status">
     <div class="ico"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48Zm-96,85.15L52.57,64H203.43ZM98.71,128,40,181.81V74.19Zm11.84,10.85,12,11.05a8,8,0,0,0,10.82,0l12-11.05,58,53.15H52.57ZM157.29,128,216,74.18V181.82Z"/></svg></div>
     <h2>Confirm your email</h2>

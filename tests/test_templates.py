@@ -143,6 +143,23 @@ with ctx.as_user(u.id):
     ass_cam = render.cam_plan(lk["cam"], lk["cam_src"], 1280, 720)
     check("the drawn cam box is what's cut out", (ass_cam["sx"], ass_cam["sw"]) == (128, 384))
 
+    # reaction on top: the face big and round, the game below on the channel's colour
+    rx = templates.get("b-react")
+    check("there's a ready-made style with the reaction on top", rx and rx["look"]["fill"]["kind"] == "brand"
+          and not rx["look"]["cam_style"].get("hide") and rx["look"]["layout"] == "blur")
+    check("other styles keep the blurred fill and show the cam inside the game",
+          templates.clean_look({})["fill"]["kind"] == "blur" and templates.clean_look({})["cam_style"]["hide"] is False)
+    check("a made-up fill colour is not kept", templates.clean_look({"fill": {"kind": "brand", "c": "nope"}})["fill"]["c"] == templates.BRAND)
+    rp = render.cam_plan(rx["look"]["cam"], {"x": 0.8, "y": 0.1, "w": 0.2, "h": 0.35}, 1920, 1080)
+    fc = render.cam_filter(rp, "blur", 608, bg=3, hide=True)
+    check("the small cam inside the game is smudged away, and the big one is cut from the untouched picture",
+          "[s0]delogo=" in fc and "[s1]setpts" in fc and "delogo" not in fc.split("[s1]setpts")[1])
+    check("the channel's colour is behind the game, not a blur", "[3:v]scale=1080:1920" in fc and "boxblur" not in fc)
+    check("without hiding, nothing is smudged", "delogo" not in render.cam_filter(rp, "blur", 608, bg=3))
+    rlook = templates.clean_look(dict(rx["look"], cam_src={"x": 0.75, "y": 0.05, "w": 0.2, "h": 0.35}))
+    made = render.render_clip(_P(vid), _P(out), "r1", {"start": 0, "end": 2, "hook": "hi", "look": rlook}, words, 1280, 720)
+    check("a clip in the reaction style is made", (_P(out) / "r1.mp4").stat().st_size > 10000, str(made))
+
     # the video previews play: picked from the account's own
     j = video()
     j["source_path"] = vid
@@ -155,8 +172,8 @@ with ctx.as_user(u.id):
 
     # the cam's rounded corners and border
     lk = templates.clean_look({"cam": {"x": 0, "y": 0, "w": 100, "h": 40}, "cam_style": {"r": 999, "bw": 6, "bc": "#ff8b33"}})
-    check("a cam's corners and border are kept, tidied (corners at most fully round)", lk["cam_style"] == {"r": 50, "bw": 6, "bc": "FF8B33"}, str(lk["cam_style"]))
-    check("no corners or border by default", templates.clean_look({})["cam_style"] == {"r": 0, "bw": 0, "bc": "FFFFFF"})
+    check("a cam's corners and border are kept, tidied (corners at most fully round)", lk["cam_style"] == {"r": 50, "bw": 6, "bc": "FF8B33", "hide": False}, str(lk["cam_style"]))
+    check("no corners or border by default", templates.clean_look({})["cam_style"] == {"r": 0, "bw": 0, "bc": "FFFFFF", "hide": False})
     plan = render.cam_plan(lk["cam"], {"x": 0, "y": 0.4, "w": 0.2, "h": 0.25}, 1280, 720)
     pics = render.cam_frame(plan, lk["cam_style"], _P(out), "cf")
     check("the shape and the border are made for the cam's box", set(pics) == {"mask", "border"} and all(p.is_file() for p in pics.values()))

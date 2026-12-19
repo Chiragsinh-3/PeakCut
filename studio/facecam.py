@@ -28,11 +28,13 @@ Two ways in:
     layout and live clips. The still-border search above.
   - find(paths): the box as shares of the frame, for styles that show the streamer's cam: the AI, then
     the streamer's face (OpenCV's YuNet model, when OpenCV is installed), then detect(). See below.
+And parts(path, start, end): the same boxes part by part, for edited videos where the cam moves about.
 """
 
 from __future__ import annotations
 
 import subprocess
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -711,6 +713,13 @@ def find_local(paths, n=10):
     # faces seen in most of the frames (a passing face doesn't count), at most four
     most = max(g["n"] for g in groups)
     groups = sorted([g for g in groups if g["n"] >= most * 0.6], key=lambda g: (-g["n"], -g["w"]))[:4]
+    return _box_around(grays, groups)
+
+
+def _box_around(grays, groups, tight=False):
+    """The cam's box (shares of the frame) around one of these faces ({"cx", "cy", "w"}, pixels of FW x FH).
+    `tight`: with no clear border (a round cam), a square close around the face, so no game shows beside it."""
+    cv2 = _cv2()
     # Lines that stay put (in most frames): the camera box's border, but in a still scene the game's lines too. So
     # whole boxes around the face are scored: all four sides on still lines (the frame's own edge counts), a webcam's
     # shape (16:9 or 4:3), the face well inside, and a size that fits the face.
@@ -747,14 +756,141 @@ def find_local(paths, n=10):
     # a box is trusted only when its sides really sit on lines (or the frame's edge); a cam with no clear border
     # (its background like the game's) gets a 16:9 box from the face's size instead, flush with a near edge
     if box is None or best < 0.4 or edges < 0.62:
-        bw = fw * 5.2
-        bh = bw * 9 / 16
-        left = 0 if cx - bw / 2 < FW * 0.04 else max(0, int(cx - bw / 2))
-        top = 0 if cy - bh * 0.45 < FH * 0.05 else max(0, int(cy - bh * 0.45))
+        bw = fw * (1.7 if tight else 5.2)
+        bh = bw if tight else bw * 9 / 16
+        near = 0 if tight else 1                    # a tight box stays on the face, also near the frame's edge
+        left = 0 if cx - bw / 2 < FW * 0.04 * near else max(0, int(cx - bw / 2))
+        top = 0 if cy - bh * 0.45 < FH * 0.05 * near else max(0, int(cy - bh * 0.45))
         box = (left, top, min(FW - left, int(bw)), min(FH - top, int(bh)))
     left, top, w, h = box
     r = lambda v: round(max(0.0, min(1.0, v)), 4)                       # noqa: E731
     return {"x": r(left / FW), "y": r(top / FH), "w": r(w / FW), "h": r(h / FH)}
+
+
+FULL = {"x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0}      # the streamer fills the whole picture
+
+
+def _near(a, b) -> bool:
+    """The same thing on two samples: both no cam, both the whole picture, or a face in about the same place."""
+    if isinstance(a, tuple) and isinstance(b, tuple):
+        return abs(a[0] - b[0]) < FW * 0.04 and abs(a[1] - b[1]) < FH * 0.06 and max(a[2], b[2]) < 1.5 * min(a[2], b[2])
+    return a == b
+
+
+def _labels(faces) -> list:
+    """What each sample shows: None (no cam), "full" (the streamer fills the picture) or the streamer's face as
+    (cx, cy, width). The streamer's small cam stays in or comes back to the same places; a face in the game doesn't,
+    so a place seen only once or twice, or far less often than the usual one, is not a cam. One right next to the cam
+    of the sample before or after is the cam on the move."""
+    small = [[(x + w / 2, y + h / 2, w) for x, y, w, h in fs if w <= FW * 0.22] for fs in faces]
+    seen = lambda f: sum(any(_near(f, o) for o in fs) for fs in small)                # noqa: E731
+    most = max((seen(f) for fs in small for f in fs), default=0)
+    out = []
+    for all_, fs in zip(faces, small):
+        best = max(fs, key=seen, default=None)
+        if any(f[2] > FW * 0.22 for f in all_):
+            out.append("full")
+        else:
+            out.append(best if best and seen(best) >= max(3, most * 0.25) else None)
+    for i in range(len(out)):
+        for o in (out[i - 1] if i else None, out[i + 1] if i + 1 < len(out) else None):
+            if out[i] is None and isinstance(o, tuple):
+                out[i] = next((f for f in small[i] if abs(f[0] - o[0]) < FW * 0.1 and abs(f[1] - o[1]) < FH * 0.15
+                               and max(f[2], o[2]) < 2 * min(f[2], o[2])), None)
+    return out
+
+
+def group(times, labels, start, end) -> list:
+    """Neighbouring samples that show the same thing, as parts: [{"s", "e", "idx": samples in it}], covering
+    start..end. One sample with no face between two with the same one is a turned head, not a part."""
+    labels = list(labels)
+    for i in range(1, len(labels) - 1):
+        if labels[i] is None and labels[i - 1] is not None and _near(labels[i - 1], labels[i + 1]):
+            labels[i] = labels[i - 1]
+    out = []
+    for i, lab in enumerate(labels):
+        if out and _near(labels[out[-1]["idx"][0]], lab):      # the part's first one: a slow drift is a new part too
+            out[-1]["idx"].append(i)
+        else:
+            if out:
+                out[-1]["e"] = (times[i - 1] + times[i]) / 2
+            out.append({"s": out[-1]["e"] if out else start, "e": end, "label": lab, "idx": [i]})
+    for p in out:
+        p["label"] = labels[p["idx"][len(p["idx"]) // 2]]
+    return out
+
+
+def _cut_between(small, rate, a, b):
+    """The moment between a and b (seconds into the stretch) where the picture changes most: the edit itself."""
+    i, j = int(a * rate), min(int(b * rate) + 1, len(small) - 1)
+    if j <= i:
+        return (a + b) / 2
+    jump = np.abs(np.diff(small[i:j + 1].astype(np.int16), axis=0)).mean(axis=(1, 2))
+    return (i + int(jump.argmax())) / rate        # just after the last picture before the edit
+
+
+def _still_there(have, miss, box) -> bool:
+    """Is the cam of these pictures (`have`) still in the same place in these (`miss`), where no face was seen: the
+    streamer turned or looked down? Told by what doesn't move in and around the cam (the room, its border)."""
+    x0, y0 = int(max(0, box["x"] - box["w"] * 0.2) * FW), int(max(0, box["y"] - box["h"] * 0.2) * FH)
+    x1, y1 = int(min(1, box["x"] + box["w"] * 1.2) * FW), int(min(1, box["y"] + box["h"] * 1.2) * FH)
+    a, b = (np.stack(v)[:, y0:y1, x0:x1].astype(np.float32) for v in (have, miss))
+    still = a.std(axis=0) < 10
+    if len(a) < 3 or still.mean() < 0.15:
+        return False
+    return float(np.median(np.abs(b - np.median(a, axis=0))[:, still].mean(axis=1))) < 14
+
+
+def parts(path, start, end, limit=30):
+    """Where the streamer's cam is, part by part, from start to end (seconds in this file), for edited videos that
+    move it, fill the screen with it or take it away: [{"s", "e", "box"}] (box: shares of the frame, None for no cam).
+    Looked at about once a second, and each change put on the edit's own cut. On this machine only, no AI.
+    None when it can't be looked at (no OpenCV, or an unreadable file)."""
+    if _cv2() is None or end <= start:
+        return None
+    span = end - start
+    step, rate = max(1.0, span / 90), 60       # 60: the edit to the very picture, or the old place shows for a moment
+
+    # the video is read once for both: large pictures to find faces in, and tiny ones to find the edits
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
+        big, tiny = Path(d) / "big.raw", Path(d) / "tiny.raw"
+        raw = ["-f", "rawvideo", "-pix_fmt", "gray"]
+        try:
+            subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{start:.2f}", "-t", f"{span:.2f}", "-i", str(path), "-an", "-filter_complex",
+                            f"[0:v]split[a][b];[a]fps=1/{step:.4f}:start_time=0:round=up,scale={FW}:{FH}[big];"
+                            f"[b]fps={rate}:start_time=0:round=up,scale=64:36:flags=fast_bilinear[tiny]",
+                            "-map", "[big]", *raw, str(big), "-map", "[tiny]", *raw, str(tiny)],
+                           capture_output=True, timeout=180, creationflags=_no_window())
+            frames, small = (np.frombuffer(p.read_bytes(), np.uint8) for p in (big, tiny))
+        except (subprocess.SubprocessError, OSError):
+            return None
+    frames, small = (v[:len(v) // (w * h) * w * h].reshape(-1, h, w) for v, w, h in ((frames, FW, FH), (small, 64, 36)))
+    if not len(frames):
+        return None
+    times = [min(i * step, span) for i in range(len(frames))]
+    runs = group(times, _labels(_faces(list(frames))), 0.0, span)
+    for a, b in zip(runs, runs[1:]):
+        a["e"] = b["s"] = _cut_between(small, rate, times[a["idx"][-1]], times[b["idx"][0]])
+    out = []
+    for r in runs:
+        r["box"] = FULL if r["label"] == "full" else r["label"] and _box_around(
+            [frames[i] for i in r["idx"]], [dict(zip(("cx", "cy", "w"), r["label"]))], tight=True)
+    for i, r in enumerate(runs):             # no face for a while, but the cam next to it in time is still there
+        for o in runs[max(0, i - 1):i + 2:2] if i else runs[1:2]:
+            if r["box"] is None and o["label"] not in (None, "full") and _still_there([frames[k] for k in o["idx"]], [frames[k] for k in r["idx"]], o["box"]):
+                r["box"] = o["box"]
+    for r in runs:
+        box = r["box"]
+        if out and (out[-1]["box"] == box or r["e"] - r["s"] < 0.2):
+            out[-1]["e"] = r["e"]
+        elif out and out[-1]["e"] - out[-1]["s"] < 0.2:          # a first part of a few frames: the next one's
+            out[-1].update(e=r["e"], box=box)
+        else:
+            out.append({"s": r["s"], "e": r["e"], "box": box})
+    while len(out) > limit:                  # too many to edit by hand: the shortest joins the one before it
+        i = min(range(1, len(out)), key=lambda k: out[k]["e"] - out[k]["s"])
+        out[i - 1]["e"] = out.pop(i)["e"]
+    return [{"s": round(start + p["s"], 2), "e": round(start + p["e"], 2), "box": p["box"]} for p in out]
 
 
 def _best_box(cx, cy, fw, col, row, picks):

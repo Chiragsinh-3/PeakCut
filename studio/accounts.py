@@ -7,11 +7,13 @@ never to users."""
 import base64
 import hashlib
 import hmac
+import html
 import json
 import re
 import secrets
 import threading
 import time
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -27,7 +29,9 @@ SETTING_DEFAULTS = {"discord_webhook": "", "telegram_token": "", "telegram_chat"
                     "digest_hour": 8, "last_digest": "", "tour_done": False, "os_seen": False, "rated": False, "day_limit": 3,
                     "look": ""}  # the Appearance choices, as the page's JSON
 
-YT_SCOPES = "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly"
+# youtube.force-ssl: making a clip public once YouTube's copyright check found nothing (uploaded private first)
+YT_SCOPES = ("https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly "
+             "https://www.googleapis.com/auth/youtube.force-ssl")
 IG = "https://graph.instagram.com"
 FB = "https://graph.facebook.com/v21.0"      # Instagram through Facebook login lives here
 IG_UPLOAD = "https://rupload.facebook.com/ig-api-upload/v21.0"
@@ -311,7 +315,8 @@ def get(aid):
 
 def list_accounts() -> list:
     return [{"id": a["id"], "platform": a["platform"], "label": PLATFORM_NAMES[a["platform"]], "name": a["name"],
-             "added": a["added"], "detail": a.get("detail", "")} for a in _all()]
+             "added": a["added"], "detail": a.get("detail", "") or (RECONNECT if a["platform"] == "youtube" and not can_check(a) else "")}
+            for a in _all()]
 
 
 def _put(acc):
@@ -350,7 +355,7 @@ def _youtube_finish(code: str) -> dict:
     item = ch["items"][0]
     acc = {"id": f"yt_{item['id']}", "platform": "youtube", "name": item["snippet"]["title"], "added": time.time(),
            "refresh_token": tok["refresh_token"], "access_token": tok["access_token"],
-           "expires": time.time() + tok.get("expires_in", 3600) - 60}
+           "expires": time.time() + tok.get("expires_in", 3600) - 60, "scopes": str(tok.get("scope", ""))}
     _put(acc)
     return acc
 
@@ -368,12 +373,22 @@ def _yt_token(acc) -> str:
     return acc["access_token"]
 
 
+def _yt_status(privacy: str) -> dict:
+    return {"privacyStatus": privacy, "selfDeclaredMadeForKids": False, "embeddable": True,
+            "publicStatsViewable": True, "license": "youtube", "containsSyntheticMedia": False}
+
+
+def can_check(acc) -> bool:
+    """Whether this channel lets PeakCut make a clip public itself: then clips go up private, YouTube's copyright
+    check runs on them, and only clean ones go public. Channels connected before that are posted as they were."""
+    return "youtube.force-ssl" in str(acc.get("scopes", ""))
+
+
 def youtube_upload(acc, path: Path, title: str, description: str, tags: list, privacy: str):
     token = _yt_token(acc)
     meta = {"snippet": {"title": re.sub(r"[<>]", "", title)[:100] or "Clip", "description": re.sub(r"[<>]", "", description)[:4900],
                         "tags": tags[:15], "categoryId": "20"},
-            "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": False, "embeddable": True,
-                       "publicStatsViewable": True, "license": "youtube", "containsSyntheticMedia": False}}
+            "status": _yt_status(privacy)}
     size = path.stat().st_size
     start = _check(httpx.post("https://www.googleapis.com/upload/youtube/v3/videos",
                               params={"uploadType": "resumable", "part": "snippet,status"}, json=meta,
@@ -417,6 +432,71 @@ def youtube_views(acc, ids: list) -> dict:
         for it in r.get("items", []):
             out[it["id"]] = int(it["statistics"].get("viewCount", 0))
     return out
+
+
+def youtube_check(acc, ids: list) -> dict:
+    """{video id: (state, why)} after YouTube's copyright check: "clean", "blocked" (someone's content in it stops it
+    being shown, in some countries or all), or "rejected" / "failed" / "deleted" with YouTube's reason."""
+    out = {}
+    for i in range(0, len(ids), 50):
+        r = _check(httpx.get("https://www.googleapis.com/youtube/v3/videos",
+                             params={"part": "status,contentDetails", "id": ",".join(ids[i:i + 50])},
+                             headers={"Authorization": f"Bearer {_yt_token(acc)}"}, timeout=30), "Checking the clip for copyright").json()
+        for it in r.get("items", []):
+            st, rr = it.get("status") or {}, (it.get("contentDetails") or {}).get("regionRestriction") or {}
+            if st.get("uploadStatus") in ("rejected", "failed"):
+                out[it["id"]] = (st["uploadStatus"], st.get("rejectionReason") or st.get("failureReason") or "")
+            elif rr.get("blocked") or "allowed" in rr:
+                out[it["id"]] = ("blocked", f"blocked in {len(rr['blocked'])} countries" if rr.get("blocked") else "blocked in most countries")
+            else:
+                out[it["id"]] = ("clean", "")
+        for v in ids[i:i + 50]:
+            out.setdefault(v, ("deleted", ""))
+    return out
+
+
+def youtube_publish(acc, vid: str):
+    """Make an uploaded clip public. Google keeps an unaudited app's uploads private whatever it asks: said plainly."""
+    r = _check(httpx.put("https://www.googleapis.com/youtube/v3/videos", params={"part": "status"},
+                         json={"id": vid, "status": _yt_status("public")},
+                         headers={"Authorization": f"Bearer {_yt_token(acc)}"}, timeout=30), "Making the clip public").json()
+    if (r.get("status") or {}).get("privacyStatus") != "public":
+        raise RuntimeError("Google keeps this app's uploads private until its API audit is done. Make the clip public "
+                           "in YouTube Studio, or get the app audited.")
+
+
+def youtube_search(acc, q: str, since: float, cc: bool = False) -> list:
+    """Long videos (over 20 minutes: streams and full plays) matching `q` that went up after `since`, most watched
+    first, each with its views and whether its creator lets anyone reuse it (Creative Commons). With `cc`, only
+    those. One search costs 100 of the Google app's daily YouTube units, the views and licences 1 more."""
+    h = {"Authorization": f"Bearer {_yt_token(acc)}"}
+    r = _check(httpx.get("https://www.googleapis.com/youtube/v3/search", params={
+        "part": "snippet", "type": "video", "q": q, "videoDuration": "long", "order": "viewCount", "maxResults": 25,
+        **({"videoLicense": "creativeCommon"} if cc else {}),
+        "publishedAfter": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(since))}, headers=h, timeout=30), "Searching YouTube").json()
+    found = [it for it in r.get("items", []) if (it.get("snippet") or {}).get("liveBroadcastContent", "none") == "none"
+             and re.fullmatch(r"[\w-]{11}", str((it.get("id") or {}).get("videoId", "")))]
+    if not found:
+        return []
+    st = _check(httpx.get("https://www.googleapis.com/youtube/v3/videos", params={
+        "part": "statistics,status", "id": ",".join(it["id"]["videoId"] for it in found)}, headers=h, timeout=30),
+        "Reading YouTube views").json()
+    info = {it["id"]: it for it in st.get("items", [])}
+    out = []
+    for it in found:
+        sn, vid = it["snippet"], it["id"]["videoId"]
+        try:
+            went_up = datetime.fromisoformat(sn["publishedAt"].replace("Z", "+00:00")).timestamp()
+        except (KeyError, ValueError):
+            continue
+        out.append({"id": vid, "url": "https://www.youtube.com/watch?v=" + vid, "title": html.unescape(sn.get("title", ""))[:200],
+                    "name": html.unescape(sn.get("channelTitle", ""))[:80], "published": went_up,
+                    "views": int(((info.get(vid) or {}).get("statistics") or {}).get("viewCount", 0)),
+                    "cc": ((info.get(vid) or {}).get("status") or {}).get("license") == "creativeCommon"})
+    return out
+
+
+RECONNECT = "Reconnect so PeakCut can check clips for copyright before they go public"
 
 
 # ------------------------------------------------------------------ Instagram (Instagram Login, professional accounts)

@@ -3,13 +3,16 @@
 Public pages:  /  /login  /signup          The app:  /app  (signed-in users only)
 Everything under /api, /media and /oauth needs a session, except /api/auth/* and /api/public."""
 import contextlib
+import asyncio
 import hashlib
 import hmac
 import ipaddress
 import json
+import math
 import os
 import re
 import shutil
+import subprocess
 import threading
 import time
 import traceback
@@ -84,8 +87,16 @@ def whats_new_page():
     return RedirectResponse("/app/updates", 303)
 
 
+def _hung_up(loop, context):
+    """On Windows, Python prints a long error each time a browser drops a connection early, as it does whenever
+    someone jumps about in a video. Nothing is wrong, so only that one is left out; every other error is printed."""
+    if not (isinstance(context.get("exception"), ConnectionResetError) and "_call_connection_lost" in str(context.get("message"))):
+        loop.default_exception_handler(context)
+
+
 @app.on_event("startup")
 def _startup():
+    asyncio.get_running_loop().set_exception_handler(_hung_up)
     db.init()
     if config.RELEASE_NOTICE:
         threading.Thread(target=_tell_release, daemon=True).start()
@@ -1299,6 +1310,49 @@ def _clip_or_404(jid: str, cid: str):
     return job, clip
 
 
+@app.get("/api/jobs/{jid}/clips/{cid}/frame.jpg")
+def clip_frame(jid: str, cid: str, t: float = 0):
+    """One picture of the original video during a clip (t: seconds of the video), to set its webcam box on."""
+    job, clip = _clip_or_404(jid, cid)
+    if not math.isfinite(t):
+        raise HTTPException(400, "That time isn't valid.")
+    _throttle("clipframe:" + ctx.uid(), 300, 600)
+    try:
+        jpg = jobs.clip_frame(job, clip, t)
+    except (ValueError, OSError, subprocess.SubprocessError):
+        raise HTTPException(404, "Couldn't read a picture from this video.")
+    return Response(jpg, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=600"})
+
+
+@app.get("/api/jobs/{jid}/clips/{cid}/source.mp4")
+def clip_source(jid: str, cid: str):
+    """The original video a clip is cut from, to play in the edit screen. It starts at the clip's src_offset."""
+    job, clip = _clip_or_404(jid, cid)
+    try:
+        src, _off = jobs.kept_source(job, clip)
+    except ValueError as e:
+        raise HTTPException(404, str(e))
+    return FileResponse(src, headers={"Cache-Control": "private, max-age=300"})
+
+
+@app.get("/api/jobs/{jid}/clips/{cid}/words")
+def clip_words(jid: str, cid: str):
+    """The words said in and around a clip, for the captions in the edit screen's preview."""
+    return {"words": jobs.clip_words(*_clip_or_404(jid, cid))}
+
+
+@app.post("/api/jobs/{jid}/clips/{cid}/cam/find")
+def clip_cam_find(jid: str, cid: str, body: dict = Body(default={})):
+    """Look for the webcam in each part of a clip. Returned to the page, not saved: "Apply" sends the parts to the
+    render route above (cam_parts), which checks them and makes the clip again."""
+    job, clip = _clip_or_404(jid, cid)
+    _throttle("camfind:" + ctx.uid(), 20, 600)
+    try:
+        return {"parts": jobs.find_cam_parts(job, clip, body.get("start"), body.get("end"))}
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
 @app.put("/api/jobs/{jid}/clips/{cid}/text")
 def clip_text(jid: str, cid: str, body: dict = Body(...)):
     """Save a clip's title, description and hashtags. The video is not made again."""
@@ -1654,6 +1708,20 @@ def rising_now():
         return rising.mine(done)
     except Exception:  # noqa: BLE001
         raise HTTPException(503, "Couldn't reach YouTube just now. Try again in a minute.")
+
+
+@app.get("/api/rising/find")
+def rising_find(game: str = "", cc: bool = False):
+    """Videos to clip from anyone on YouTube: a game's newest long videos, fastest-growing first (studio/rising.py)."""
+    _throttle("find:" + ctx.uid(), 20, 300)
+    done = {m.group(1) for j in jobs.list_jobs()
+            for m in [re.search(r"[?&]v=([\w-]{11})", str((j.get("source") or {}).get("url") or ""))] if m}
+    try:
+        return rising.find(game, done, cc)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    except Exception:  # noqa: BLE001
+        raise HTTPException(503, "Couldn't search YouTube just now. Try again in a minute.")
 
 
 @app.get("/api/campaigns")
@@ -2526,7 +2594,7 @@ def move_post(pid: str, body: dict = Body(...)):
 @app.post("/api/posts/{pid}/{action}")
 def post_action(pid: str, action: str):
     try:
-        {"cancel": posting.cancel, "retry": posting.retry, "now": posting.post_now}[action](pid)
+        {"cancel": posting.cancel, "retry": posting.retry, "now": posting.post_now, "first": posting.first}[action](pid)
     except KeyError:
         raise HTTPException(404)
     except ValueError as e:

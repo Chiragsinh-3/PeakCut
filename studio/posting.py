@@ -48,7 +48,7 @@ def _mirror(p):
     job = jobs.get(p["job"])
     clip = next((c for c in job["clips"] if c["id"] == p["clip"]), None) if job else None
     if clip is not None:
-        clip.setdefault("posts", {})[p["id"]] = {k: p.get(k) for k in ("account", "account_name", "platform", "status", "url", "due_at", "error", "processing")}
+        clip.setdefault("posts", {})[p["id"]] = {k: p.get(k) for k in ("account", "account_name", "platform", "status", "url", "due_at", "error", "processing", "checking")}
         jobs.save(job)
 
 
@@ -114,7 +114,8 @@ def enqueue(job, clip, account_ids, now=False, at=None, day=None, gap_min=None, 
                  "account": aid, "account_name": acc["name"], "platform": acc["platform"], "status": "scheduled",
                  "due_at": due, "created": time.time(), "title": clip.get("title") or clip.get("hook") or "Clip",
                  "score": clip.get("score", 0), "tries": 0, "url": "", "remote_id": "", "error": None, "views": None,
-                 "now": bool(now)}     # "Post now" was pressed: it goes out even while posting is paused
+                 "now": bool(now),     # "Post now" was pressed: it goes out even while posting is paused
+                 "auto": not now and at is None}   # PeakCut picked the time: that slot goes to the best clip waiting
             _posts.append(p)
             made.append(p)
         _save()
@@ -146,11 +147,21 @@ def on_clip_ready(job, clip):
         creators.log(c["id"], f"Queued for {len(made)} account(s): {clip.get('title') or clip.get('hook')}")
 
 
-def _caption(clip, creator):
+def _caption(clip, creator, src=""):
     # A description the person wrote themselves is posted as it is, without the AI's hashtags added to it, and
     # one that already ends with its hashtags does not get them twice.
     tags = "" if clip.get("fixed_description") or clip.get("hashtags_in_description") else " ".join("#" + h for h in clip.get("hashtags", []))
-    return "\n\n".join(x for x in (clip.get("description", ""), tags, creator.get("post_footer", "")) if x)
+    return "\n\n".join(x for x in (clip.get("description", ""), tags, creator.get("post_footer", "") or _credit(creator, src)) if x)
+
+
+def _credit(creator, src="") -> str:
+    """With no line of your own set, each post credits where the clip came from: the streamer by name and channel,
+    or else the original video's link. Clipping programs ask for it, and it shows the clip is shared, not taken."""
+    ch = creator.get("channels") or {}
+    link = ch.get("youtube") or creator.get("channel") or next(iter(ch.values()), "")
+    if creator.get("name") and link:
+        return f"🎮 Clip from {creator['name']}: {link}"
+    return f"🎮 Original video: {src}" if src.startswith("https://") else ""
 
 
 _yt_pause = [0.0]          # YouTube posts wait until this time (the app's daily allowance from Google is used up)
@@ -184,9 +195,11 @@ def _post(p):
             raise RuntimeError("That account was disconnected.")
         path = Path(job["dir"]) / "clips" / clip["file"]
         creator = creators.get(job["creator"]) or dict(creators.DEFAULTS, name="clips")
-        title, cap = clip.get("title") or clip.get("hook") or "Clip", _caption(clip, creator)
+        title, cap = clip.get("title") or clip.get("hook") or "Clip", _caption(clip, creator, str((job.get("source") or {}).get("url") or ""))
+        # a public clip goes up private first, so YouTube's copyright check runs before anyone can see it
+        check = acc["platform"] == "youtube" and creator["privacy"] == "public" and accounts.can_check(acc)
         if acc["platform"] == "youtube":
-            rid, url = accounts.youtube_upload(acc, path, title, cap + "\n\n#Shorts", clip.get("hashtags", []), creator["privacy"])
+            rid, url = accounts.youtube_upload(acc, path, title, cap + "\n\n#Shorts", clip.get("hashtags", []), "private" if check else creator["privacy"])
         elif acc["platform"] == "instagram":
             rid, url = accounts.instagram_upload(acc, path, f"{title}\n\n{cap}", job["id"])
         elif acc["platform"] == "tiktok":
@@ -196,7 +209,7 @@ def _post(p):
         if acc["platform"] == "youtube":
             # the file is there, but YouTube still processes it (its link shows "processing" until then): the post
             # stays "posting" and becomes "posted" once YouTube says it's ready to watch (_processing below)
-            p.update(status="posting", processing=True, uploaded_at=time.time(), remote_id=rid, url=url, error=None)
+            p.update(status="posting", processing=True, uploaded_at=time.time(), remote_id=rid, url=url, error=None, checking=check)
         else:
             p.update(status="posted", posted_at=time.time(), remote_id=rid, url=url, error=None)
             creators.log(p["creator"], f"Posted to {acc['name']}: {title}")
@@ -240,6 +253,41 @@ def _go(p):
         pass
 
 
+def _rank(p):
+    """Which waiting clip deserves a slot most: one you marked to go next, then one without copyrighted music heard in
+    it, then one you liked, then the highest score."""
+    job = jobs.get(p["job"])
+    clip = next((c for c in job["clips"] if c["id"] == p["clip"]), None) if job else None
+    return bool(p.get("first")), not (clip or {}).get("music"), (clip or {}).get("rating") or 0, p.get("score") or 0
+
+
+def _best_for(p):
+    """A time PeakCut picked posts the best clip waiting for that account, not simply the one queued first: the two
+    swap times. Times someone chose by hand are kept."""
+    if not p.get("auto") or p.get("now"):
+        return p
+    pool = [q for q in _posts if q["status"] == "scheduled" and q.get("auto") and not q.get("now")
+            and q["account"] == p["account"] and q.get("user") == p["user"]]
+    best = max(pool, key=_rank, default=p)
+    if best is not p and _rank(best) > _rank(p):
+        best["due_at"], p["due_at"] = p["due_at"], best["due_at"]
+        _save()
+        _mirror(p)      # its clip card shows its new time
+        return best
+    return p
+
+
+def first(pid):
+    """Post this one next: it takes the next time PeakCut picked for that account, ahead of everything else waiting."""
+    with _lock:
+        p = next((p for p in _mine() if p["id"] == pid), None)
+        if not p or p["status"] != "scheduled":
+            raise ValueError("Only posts that are still waiting can be moved to the front.")
+        p.update(first=True, auto=True)
+        _save()
+    _mirror(p)
+
+
 def _run():
     # Posts go out on time: the queue is looked at every 3 seconds, and each due post uploads on its own thread,
     # so nine posts planned for 6 pm all start at 6 pm instead of waiting behind each other's uploads.
@@ -254,6 +302,7 @@ def _run():
                     with _lock:
                         if p["status"] != "scheduled":
                             continue
+                        p = _best_for(p)
                         p["status"] = "posting"
                 threading.Thread(target=_go, args=(p,), daemon=True).start()
             except Exception:  # noqa: BLE001
@@ -313,7 +362,8 @@ def check_processing():
         except Exception:  # noqa: BLE001
             pass
     """YouTube uploads still being processed: posted once YouTube is done, failed if it turned them down."""
-    waiting = [p for p in list(_posts) if p["status"] == "posting" and p.get("processing") and p.get("user")]
+    waiting = [p for p in list(_posts) if p["status"] == "posting" and p.get("processing") and p.get("user")
+               and time.time() >= p.get("check_at", 0)]     # a clip in YouTube's copyright check isn't asked about until its time
     for uid in {p["user"] for p in waiting}:
         try:
             with ctx.as_user(uid):
@@ -326,11 +376,15 @@ def check_processing():
                             p.update(status="failed", processing=False, error="That account was disconnected.")
                             _mirror(p)
                         continue
-                    states = accounts.youtube_states(acc, [p["remote_id"] for p in ps])
+                    _publish_checked(acc, [p for p in ps if p.get("check_at")])
+                    ps = [p for p in ps if not p.get("check_at")]
+                    states = accounts.youtube_states(acc, [p["remote_id"] for p in ps]) if ps else {}
                     for p in ps:
                         state, why = states.get(p["remote_id"], ("uploaded", ""))
                         late = time.time() - p.get("uploaded_at", time.time()) > PROCESSING_MAX
-                        if state == "processed" or (state == "uploaded" and late):
+                        if (state == "processed" or (state == "uploaded" and late)) and p.get("checking"):
+                            p["check_at"] = time.time() + CHECK_WAIT    # processed: now YouTube's copyright check gets its time
+                        elif state == "processed" or (state == "uploaded" and late):
                             p.update(status="posted", processing=False, posted_at=time.time(), error=None)
                             creators.log(p["creator"], f"Posted to {p['account_name']}: {p.get('title', '')}")
                         elif state in ("failed", "rejected", "deleted"):
@@ -345,6 +399,37 @@ def check_processing():
             pass
     if waiting:
         _save()
+
+
+CHECK_WAIT = 30 * 60   # YouTube's copyright check on a Short usually takes minutes: this leaves it plenty of time
+
+
+def _publish_checked(acc, ps):
+    """Clips uploaded private whose copyright check has had its time: clean ones go public, and ones YouTube found
+    someone else's content in stay private (so they can't earn a strike), with an alert saying why."""
+    if not ps:
+        return
+    found = accounts.youtube_check(acc, [p["remote_id"] for p in ps])
+    for p in ps:
+        state, why = found.get(p["remote_id"], ("clean", ""))
+        msg = None
+        if state == "clean":
+            try:
+                accounts.youtube_publish(acc, p["remote_id"])
+                p.update(status="posted", processing=False, checking=False, posted_at=time.time(), error=None)
+                creators.log(p["creator"], f"Posted to {p['account_name']} after YouTube's copyright check: {p.get('title', '')}")
+            except Exception as e:  # noqa: BLE001
+                msg = f"YouTube's copyright check found nothing, but PeakCut couldn't make it public: {str(e)[:200]}"
+        elif state == "blocked":
+            msg = (f"YouTube's copyright check found someone else's content in it ({why}). It stays private on the channel, "
+                   "so it can't earn a strike. Check it in YouTube Studio, then delete it or make it public yourself.")
+        else:
+            msg = REASONS.get(why) or ("The video was deleted on YouTube." if state == "deleted" else f"YouTube turned it down ({why or state}).")
+        if msg:
+            p.update(status="failed", processing=False, checking=False, error=msg, kept_private=state == "blocked")
+            creators.log(p["creator"], f"Not posted on {p['account_name']}: {msg}")
+            alerts.notify(f"not posted on {p['account_name']} ({p.get('title', '')}): {msg}", kind="post")
+        _mirror(p)
 
 
 def _stats_for(recent):
@@ -402,7 +487,7 @@ def move(pid, at):
         p = next((p for p in _mine() if p["id"] == pid), None)
         if not p or p["status"] != "scheduled":
             raise ValueError("Only posts that are still waiting can be moved.")
-        p.update(due_at=t, waited=0)
+        p.update(due_at=t, waited=0, auto=False, first=False)
         _save()
     _mirror(p)
     return _row(p, {})

@@ -36,7 +36,7 @@ def fake_listen(*a, **k):
     calls.append(("heading asked", k.get("heading")))
     if k.get("retime"):
         calls.append("timing")
-    return {"start": 0.5, "end": 20.0, "lang": "en", "words": list(heard_words), "hook": "" if k.get("heading") is False else "New heading here"}
+    return {"start": 0.5, "end": 20.0, "lang": "en", "words": list(heard_words), "all": list(heard_words), "hook": "" if k.get("heading") is False else "New heading here"}
 
 
 brain.listen = fake_listen

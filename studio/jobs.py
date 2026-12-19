@@ -7,6 +7,7 @@ import math
 import queue
 import re
 import shutil
+import subprocess
 import threading
 import time
 import traceback
@@ -108,9 +109,10 @@ _live_q: "queue.Queue" = queue.Queue()   # live clips never wait behind a long v
 _jobs: dict = {}
 _by_user: dict = {}                       # user -> {job id: job}: listing one person's videos never scans everyone's
 _lock = threading.RLock()
+_cam_locks: dict = {}      # job id -> lock: a video's webcam is looked for once, even by clips made at the same time
 on_clip_ready: list = []   # callbacks (job, clip), run once when a clip first finishes
 
-DEFAULTS = {"max_clips": 6, "min_len": 15, "max_len": 60, "style": "bounce", "layout": "blur", "quality": 720,
+DEFAULTS = {"max_clips": 6, "min_len": 30, "max_len": 60, "style": "bounce", "layout": "blur", "quality": 720,
             "range_start": None, "range_end": None, "captions": True, "hook_first": True, "hook_text": "", "description_text": "",
             "lang": "en",        # lang: the language spoken
             "template": "", "cap_lang": ""}   # cap_lang: the captions' language ("" is the language spoken)
@@ -179,7 +181,9 @@ def public(job) -> dict:
     """What the browser may see: no server paths, no owner id."""
     out = {k: v for k, v in job.items() if k not in HIDDEN}
     out["source"] = {k: v for k, v in job["source"].items() if k != "path"}
-    out["clips"] = [{k: v for k, v in c.items() if k not in ("src", "fixed_words", "fixed_for", "heard", "trans_words", "trans_for")}
+    # src_offset: the second of the video its kept piece starts at, so only sent with a piece
+    out["clips"] = [{k: v for k, v in c.items() if k not in ("src", "fixed_words", "fixed_for", "heard", "trans_words", "trans_for")
+                     and (k != "src_offset" or c.get("src"))}
                     for c in job["clips"] if c.get("status") != "dropped"]
     ai = job.get("ai") or {}
     out["ai"] = {"tokens": ai.get("tokens", 0), "note": ai.get("note", ""), "used": bool(ai.get("model"))}   # never the model, never raw errors
@@ -578,6 +582,10 @@ def request_render(jid, cid, changes: dict):
         new["template"] = ""
     if "hashtags" in changes:
         new["hashtags"] = _tags(changes["hashtags"])
+    if "cam_parts" in changes:                        # the webcam part by part, for edited videos where it moves
+        new["cam_parts"] = clean_cam_parts(changes["cam_parts"], new["start"], new["end"])
+    if "cam_hide" in changes:                         # the small webcam inside the game: blurred, or left as it is
+        new["cam_hide"] = changes["cam_hide"] is True
     if new.get("style") not in render.STYLES:
         new["style"] = DEFAULTS["style"]
     if new.get("layout") not in render.LAYOUTS:
@@ -589,6 +597,82 @@ def request_render(jid, cid, changes: dict):
     clip.pop("draft", None)
     save(job)
     _q.put(("clip", jid, cid))
+
+
+MAX_CAM_PARTS = 30
+
+
+def clean_cam_parts(parts, start, end) -> list:
+    """The webcam part by part, as the page sends it: [{"s", "e", "box"}], in seconds of the video, in order, inside
+    the clip. box: {"x", "y", "w", "h"} as shares of the picture, or None for no webcam. An empty list goes back to
+    one webcam box for the whole clip. Anything else is refused."""
+    def num(v):
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not -1e9 < v < 1e9:      # NaN fails this too
+            raise ValueError("The webcam parts need numbers.")
+        return float(v)
+    if not isinstance(parts, list) or len(parts) > MAX_CAM_PARTS:
+        raise ValueError(f"A clip can have at most {MAX_CAM_PARTS} webcam parts.")
+    out, at = [], start - 0.05
+    for p in parts:
+        if not isinstance(p, dict):
+            raise ValueError("A webcam part needs a start, an end and a box.")
+        s, e, box = num(p.get("s")), num(p.get("e")), p.get("box")
+        if s < at - 0.001 or e > end + 0.05 or e - s < 0.05:
+            raise ValueError("The webcam parts must be in order, inside the clip, and not overlap.")
+        if box is not None:
+            if not isinstance(box, dict):
+                raise ValueError("A webcam box needs a place and a size.")
+            box = {k: round(num(box.get(k)), 4) for k in ("x", "y", "w", "h")}
+            if min(box["x"], box["y"]) < 0 or min(box["w"], box["h"]) < 0.01 or box["x"] + box["w"] > 1.001 or box["y"] + box["h"] > 1.001:
+                raise ValueError("A webcam box must be inside the picture.")
+        out.append({"s": round(max(s, start), 2), "e": round(min(e, end), 2), "box": box})
+        at = e
+    return out
+
+
+def kept_source(job, clip):
+    """(file, the second of the video it starts at) of the original picture a clip is cut from."""
+    src = clip.get("src") or job.get("source_path")
+    if not src or not Path(src).is_file():
+        raise ValueError("The original video is no longer kept, so its webcam can't be changed.")
+    return Path(src), clip.get("src_offset", 0.0) if clip.get("src") else 0.0
+
+
+def clip_frame(job, clip, t) -> bytes:
+    """One picture (JPEG) of the original video at second t of it, kept inside the piece there is."""
+    src, off = kept_source(job, clip)
+    t = min(max(t, off), (clip.get("src_end") if clip.get("src") else job.get("duration") or clip["end"]) - 0.1) - off
+    jpg = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{max(0.0, t):.2f}", "-i", str(src), "-frames:v", "1", "-vf", "scale=1280:720",
+                          "-q:v", "4", "-f", "image2pipe", "-vcodec", "mjpeg", "pipe:1"],
+                         capture_output=True, timeout=30, creationflags=media.NO_WINDOW).stdout
+    if jpg[:2] != b"\xff\xd8":
+        raise ValueError("Couldn't read a picture from this video.")
+    return jpg
+
+
+def clip_words(job, clip) -> list:
+    """The words said around a clip, for its captions in the edit screen: [{"w", "s", "e"}] on the video's clock."""
+    raw = clip.get("trans_words") or (clip.get("heard") or {}).get("words") or clip.get("fixed_words")
+    if not raw:
+        try:
+            raw = json.loads((Path(job["dir"]) / "words.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            raw = []
+        raw = [w for w in raw if clip["start"] - 60 <= w["s"] <= clip["end"] + 60]
+    raw = raw if clip.get("trans_words") or not raw else roman.words(raw)
+    return [{"w": str(w["w"]), "s": w["s"], "e": w["e"]} for w in raw]
+
+
+def find_cam_parts(job, clip, start=None, end=None) -> list:
+    """Where the webcam is in each part of a clip, found on this machine (facecam.parts). Not saved. start, end
+    (seconds of the video): a wider stretch to look at, as the edit screen can make the clip longer."""
+    src, off = kept_source(job, clip)
+    ok = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)     # noqa: E731
+    start, end = (max(off, start), end) if ok(start) and ok(end) and 0 < end - start <= 300 else (clip["start"], clip["end"])
+    got = facecam.parts(src, max(0.0, start - off), end - off, MAX_CAM_PARTS)
+    if not got:
+        raise ValueError("Couldn't look for the webcam in this clip. Set it by hand instead.")
+    return [dict(p, s=round(p["s"] + off, 2), e=round(p["e"] + off, 2)) for p in got]
 
 
 def clean_hashtags(v) -> list:
@@ -673,9 +757,10 @@ def shows(job, clip) -> tuple:
     return (look.get("cap") or {}).get("show", True) is not False, (look.get("hook") or {}).get("show", True) is not False
 
 
-def _listen(job, clip, src: Path, off: float, words: list):
+def _listen(job, clip, src: Path, off: float, words: list, longer=False):
     """A decided clip, heard by the AI once: it moves the start and end onto sentence boundaries and writes the
-    captions from the sound. Sets clip["heard"] (its words on the video's clock) and the new start and end."""
+    captions from the sound. Sets clip["heard"] (its words on the video's clock) and the new start and end.
+    `longer`: someone made the clip longer than what was heard: only the words are taken, the cut and texts stay."""
     lo = clip.get("src_offset", 0.0) if clip.get("src") else 0.0
     hi = clip.get("src_end") or job.get("duration") or clip["end"]
     a, b = max(lo, clip["start"] - HEAR_BEFORE), min(hi, clip["end"] + HEAR_AFTER)
@@ -684,6 +769,7 @@ def _listen(job, clip, src: Path, off: float, words: list):
     sound, pcm = _clip_sound(src, a - off, b - off)
     o = job.get("options") or {}
     caps, head = shows(job, clip)
+    head = head and not longer
     caps = caps and clip.get("captions", True)      # captions turned off for this clip: no words asked for
     # The words' timing comes from the local model run on this very sound, so it matches the video exactly: the
     # recording's transcript can sit seconds away from the video when its clocks have slipped.
@@ -691,24 +777,38 @@ def _listen(job, clip, src: Path, off: float, words: list):
         local = transcribe.transcribe(pcm, lang=_speech(job))
     except Exception:  # noqa: BLE001 - the transcript the clip was found with
         local = [dict(w, s=w["s"] - a, e=w["e"] - a) for w in words if a <= w["s"] <= b]
-    got = brain.listen(sound, pcm, b - a, clip["start"] - a, clip["end"] - a, int(o.get("min_len", 15)), int(o.get("max_len", 60)),
-                       local, near=bool(clip.get("asked")), title=job.get("title") or "", why=clip.get("reason") or "",
+    got = brain.listen(sound, pcm, b - a, clip["start"] - a, clip["end"] - a, int(o.get("min_len", 30)), int(o.get("max_len", 60)),
+                       local, near=longer or bool(clip.get("asked")), title=job.get("title") or "", why=clip.get("reason") or "",
                        hook=clip.get("hook") or "", retime=(lambda lang: brain.word_times(sound, lang)) if caps else None,
                        spoken=job.get("lang") or "", heading=head, others=clip.get("hook_options") or (),
-                       taste=taste.note(job.get("user")) if head else "")
+                       taste=taste.note(job.get("user")) if head else "",
+                       clip_title="" if longer else clip.get("title") or "",
+                       clip_desc="" if longer or clip.get("fixed_description") else hashtags._TAG_IN_TEXT.sub("", clip.get("description") or "").strip())
+    # the title and description were written from a rough look at the whole video: fixed when they tell of another moment
+    fix = {k: got[k] for k in ("title", "description") if got.get(k) and not (k == "description" and clip.get("fixed_description"))}
+    if fix and not longer:
+        save_post_text(job, clip, fix)
     if caps:
         try:                             # the last pass: misheard words fixed from what is being talked about
             talk = " ".join(w["w"] for w in words if clip["start"] - 150 <= w["s"] < clip["start"])
-            got["words"] = brain.fix_heard(got["words"], talk, job.get("title") or "")
+            got["all"] = brain.fix_heard(got["all"], talk, job.get("title") or "")
         except Exception:  # noqa: BLE001 - the words as heard
             pass
     if got.get("hook") and head and not o.get("hook_text"):   # a heading written for the final cut (never over the person's own)
         clip.update(hook=got["hook"], first_hook=clip.get("hook") or "",
                     hook_options=list(dict.fromkeys([got["hook"], *(clip.get("hook_options") or [])]))[:4])
-    clip.update(start=round(a + got["start"], 2), end=round(a + got["end"], 2),
-                heard={"a": round(a + got["start"], 2), "b": round(a + got["end"], 2), "lang": got["lang"],
-                       "words": [dict(w, s=round(w["s"] + a, 2), e=round(w["e"] + a, 2)) for w in got["words"]],
+    if not longer:
+        clip.update(start=round(a + got["start"], 2), end=round(a + got["end"], 2))
+    # every word of the sound is kept, not only the cut's: a clip made longer later still has its captions
+    clip.update(heard={"a": round(a, 2), "b": round(b, 2), "lang": got["lang"],
+                       "words": [dict(w, s=round(w["s"] + a, 2), e=round(w["e"] + a, 2)) for w in got["all"]],
                 **({} if caps else {"raw": True})})     # not proofread: done if the captions are turned on later
+
+
+def _was_heard(clip) -> bool:
+    """Did the AI hear all of this clip, as it is cut now?"""
+    heard = clip.get("heard")
+    return bool(heard) and heard["a"] - 0.5 <= clip["start"] and clip["end"] <= heard["b"] + 0.5
 
 
 def can_listen() -> bool:
@@ -718,6 +818,28 @@ def can_listen() -> bool:
         return config.LISTEN and ai.ready() and ai.provider() == "gemini"
     except Exception:  # noqa: BLE001
         return False
+
+
+def _auto_cam(job, who, clip) -> list:
+    """Where the webcam is in a clip that is made for the first time, part by part, kept on the clip (cam_parts): an
+    edited video moves it about, and the edit screen opens with it in place. A webcam that stays put keeps the box
+    found for the whole video, which shows more than the face. Empty: the usual box is used, as before."""
+    if job.get("kind") == "live" or (who and who.get("cam") and not who.get("cam_auto")):      # a live cam stays put; or set by hand
+        return []
+    try:
+        got = find_cam_parts(job, clip)
+    except Exception:  # noqa: BLE001 - the clip is still made, with the usual box
+        return []
+    if not any(p["box"] for p in got):
+        return []
+    one = got[0]["box"]
+    if len(got) == 1 and one != facecam.FULL:
+        usual = _cam_box(job, who, kept_source(job, clip)[0])
+        x, y = one["x"] + one["w"] / 2, one["y"] + one["h"] / 2
+        if usual and usual["x"] <= x <= usual["x"] + usual["w"] and usual["y"] <= y <= usual["y"] + usual["h"]:
+            got[0]["box"] = usual
+    got[0]["s"], got[-1]["e"] = clip["start"], clip["end"]
+    return got
 
 
 def _speech(job) -> str:
@@ -736,13 +858,17 @@ def _cam_box(job, who, src):
     from . import facecam
     if who and who.get("cam"):
         return who["cam"]
-    if "cam_src" in job:
-        return job["cam_src"]
-    try:
-        box = facecam.find([src], 12)
-    except Exception:  # noqa: BLE001 - no cam: the clip is made with the style's other parts
-        box = None
-    job["cam_src"] = box
+    with _lock:
+        one = _cam_locks.setdefault(job.get("id"), threading.Lock())
+    # Clips are made side by side: the first one looks, the others wait and take its answer, so they all match
+    with one:
+        if "cam_src" in job:
+            return job["cam_src"]
+        try:
+            box = facecam.find([src], 12)
+        except Exception:  # noqa: BLE001 - no cam: the clip is made with the style's other parts
+            box = None
+        job["cam_src"] = box
     if who and box:
         creators.update(who["id"], {"cam": box, "cam_auto": True})
         creators.log(who["id"], "Found the streamer's camera in the stream")
@@ -809,18 +935,28 @@ def render_one(job, clip, words):
                 was, clip["hook"] = clip["hook"], render.split_hook(clip["hook"])[0]
                 if clip.get("hook_options"):   # the choices show it as it now is, so it still reads as picked
                     clip["hook_options"] = list(dict.fromkeys(clip["hook"] if h == was else h for h in clip["hook_options"]))
-        heard = clip.get("heard")
         caps = shows(job, clip)[0] and clip.get("captions", True)     # the style shows captions, and they are not turned off
+        heard = clip.get("heard")
+        if caps and heard and not _was_heard(clip) and can_listen():     # made longer than what was heard: heard again, once
+            try:
+                usage.set_context(job.get("creator"), job.get("title") or "")
+                _listen(job, clip, src, off, words, longer=True)
+                heard = clip["heard"]
+            except Exception:  # noqa: BLE001 - the words there are
+                pass
         local_start, local_end = max(0.0, clip["start"] - off), clip["end"] - off
         if local_end <= local_start:
             raise RuntimeError(f"Invalid clip timestamps: start ({clip['start']:.2f}s) must be before end ({clip['end']:.2f}s).")
         first = (job.get("options") or {}).get("hook_first", True) and clip.get("peak") is not None
         local = dict(clip, start=local_start, end=local_end, hook=roman.to_roman(clip.get("hook") or ""),
-                     peak=clip["peak"] - off if first else None)     # its peak shown first, unless turned off
+                     peak=clip["peak"] - off if first else None,     # its peak shown first, unless turned off
+                     cam_parts=[dict(p, s=p["s"] - off, e=p["e"] - off) for p in clip.get("cam_parts") or []])
+        if "cam_hide" in clip and isinstance(clip.get("look"), dict):      # chosen for this clip: over the style's own setting
+            local["look"] = {**clip["look"], "cam_style": {**(clip["look"].get("cam_style") or {}), "hide": clip["cam_hide"]}}
         span = [round(clip["start"], 2), round(clip["end"], 2), "en2"]      # "en2": captions made always-English
         if not caps:                           # a style without captions: no words, and no AI call for them
             raw = []
-        elif heard and heard["a"] - 0.5 <= clip["start"] and clip["end"] <= heard["b"] + 0.5:
+        elif _was_heard(clip):
             raw = [w for w in heard["words"] if clip["start"] - 0.3 <= w["s"] < clip["end"]]   # what the AI heard
             if heard.get("raw") and raw:       # heard while the captions were off: proofread now, once
                 try:
@@ -838,6 +974,8 @@ def render_one(job, clip, words):
             raw = clip["fixed_words"]          # already tidied for this exact span: no second AI call
         else:                                  # the AI couldn't listen, or the clip was moved past what it heard
             raw = [w for w in words if clip["start"] - 1 <= w["s"] <= clip["end"] + 1]
+            if not raw and heard:              # no transcript of the video: at least the part that was heard
+                raw = [w for w in heard["words"] if clip["start"] - 0.3 <= w["s"] < clip["end"]]
             try:
                 usage.set_context(job.get("creator"), job.get("title") or "")
                 raw = brain.english_captions(raw, job.get("lang") or "", job.get("title") or "",
@@ -878,10 +1016,19 @@ def render_one(job, clip, words):
             clip["hashtags"] = creators.with_tags(who, clip.get("hashtags"), job.get("campaign"))
         extras = creators.clip_extras(who, job.get("campaign")) if (who or job.get("campaign")) else None
         if isinstance(clip.get("look"), dict) and clip["look"].get("cam"):       # a style with the streamer's cam
-            box = clip["look"].get("cam_src") or _cam_box(job, who, src)          # drawn on the style, else found
+            drawn = clip["look"].get("cam_src")                                   # drawn on the style, else found
+            if not drawn and "cam_parts" not in clip:
+                found = _auto_cam(job, who, clip)
+                if found:
+                    clip["cam_parts"] = found
+                    local["cam_parts"] = [dict(p, s=p["s"] - off, e=p["e"] - off) for p in found]
+            known = clip.get("cam_parts") or []      # the parts cover the whole clip: no need for the usual box
+            box = drawn or (None if known and known[0]["s"] <= clip["start"] + 0.05 and known[-1]["e"] >= clip["end"] - 0.05 else _cam_box(job, who, src))
             if box:
                 extras = {**(extras or {}), "cam": box}
         need, got_h = int((job.get("options") or {}).get("quality") or 1080), int(job.get("height") or 0)
+        if clip.get("cam_parts") and isinstance(clip.get("look"), dict):
+            need = max(need, render.needed_height(clip["look"], (extras or {}).get("cam"), parts=clip["cam_parts"]))
         clip["soft"] = bool(got_h and need > 1080 and got_h < need / 2)     # e.g. a 720p video with a zoomed-in cam
         out = render.render_clip(src, d / "clips", clip["id"], local, near, job["width"], job["height"], extras=extras)
         clip.update(out, status="done", version=clip.get("version", 0) + 1, error=None)

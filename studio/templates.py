@@ -29,9 +29,17 @@ _CAP = {"show": True, "anim": "pop", "font": "Poppins ExtraBold", "color": "FFFF
 _HOOK = {"show": True, "y": None, "font": "Poppins ExtraBold", "color": "0E1014", "bg": True, "bgc": "FFFFFF"}
 
 
-def _look(cap=None, layout="blur", hook=None, cam=None):
-    return {"cap": {**_CAP, **(cap or {})}, "hook": {**_HOOK, **(hook or {})}, "layout": layout, "cam": cam,
+BRAND = "FF7A1A"    # the channel's colour until it has its own (shortcut: one for everyone; per channel when there are more)
+
+
+def _look(cap=None, layout="blur", hook=None, cam=None, cam_style=None, fill=None):
+    look = {"cap": {**_CAP, **(cap or {})}, "hook": {**_HOOK, **(hook or {})}, "layout": layout, "cam": cam,
             "cam_src": None, "game_src": None}
+    if cam_style:
+        look["cam_style"] = cam_style
+    if fill:
+        look["fill"] = fill
+    return look
 
 
 # the three caption styles from before templates, exactly as they were drawn (render.STYLES had them)
@@ -57,6 +65,10 @@ BUILTIN = [
     {"id": "b-full", "name": "Full screen", "look": _look(LEGACY["hype"], layout="crop")},
     {"id": "b-podcast", "name": "Podcast split", "look": _look(LEGACY["bounce"], layout="podcast")},
     {"id": "b-cam", "name": "Cam on top", "look": _look(LEGACY["bounce"], layout="crop", cam={"x": 0, "y": 0, "w": 100, "h": 40})},
+    # the streamer's face big and round on top, the whole game below it, on the channel's colour
+    {"id": "b-react", "name": "Reaction on top", "look": _look(
+        LEGACY["bounce"], layout="blur", hook={"y": 29.5}, cam={"x": 30, "y": 2.5, "w": 40, "h": 22.5},
+        cam_style={"r": 50, "bw": 8, "bc": BRAND}, fill={"kind": "brand", "c": BRAND})},
 ]
 DEFAULT_ID = "b-bounce"
 _BY_ID = {t["id"]: t for t in BUILTIN}
@@ -112,12 +124,17 @@ def clean_look(raw) -> dict:
     # part of the video to show (None: all of it)
     cs = raw.get("cam_style") if isinstance(raw.get("cam_style"), dict) else {}
     # the cam's look: rounded corners (radius as % of the box's shorter side: 50 is fully round), and a border
-    cam_style = {"r": _num(cs.get("r"), 0, 50, 0), "bw": _num(cs.get("bw"), 0, 24, 0), "bc": _hex(cs.get("bc"), "FFFFFF")}
+    # hide: the small cam inside the game is smudged away, when the cam is shown in its own box
+    cam_style = {"r": _num(cs.get("r"), 0, 50, 0), "bw": _num(cs.get("bw"), 0, 24, 0), "bc": _hex(cs.get("bc"), "FFFFFF"),
+                 "hide": bool(cs.get("hide"))}
     layout = raw.get("layout") if raw.get("layout") in LAYOUTS else "blur"
     cam = None if layout == "podcast" else _cam(raw.get("cam"))     # the podcast split places the people itself
+    # what is behind the video when it doesn't fill the screen: the video blurred, or the channel's colour
+    f = raw.get("fill") if isinstance(raw.get("fill"), dict) else {}
+    fill = {"kind": "brand" if f.get("kind") == "brand" else "blur", "c": _hex(f.get("c"), BRAND)}
     return {"cap": cap, "hook": hook, "cam": cam, "cam_style": cam_style, "cam_src": facecam.clean(raw.get("cam_src")),
             "game_src": facecam.clean(raw.get("game_src")),
-            "layout": layout}
+            "layout": layout, "fill": fill}
 
 
 def _cam(v):

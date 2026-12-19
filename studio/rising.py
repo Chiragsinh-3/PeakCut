@@ -12,7 +12,7 @@ import time
 import xml.etree.ElementTree as ET
 from datetime import datetime
 
-from . import creators, discover, profiles
+from . import accounts, creators, discover, profiles
 
 FEED = "https://www.youtube.com/feeds/videos.xml?channel_id="
 EVERY = 15 * 60         # seconds a channel's feed is reused
@@ -95,3 +95,38 @@ def mine(clipped=()) -> dict:
     videos.sort(key=lambda v: -v["per_hour"])
     return {"videos": videos, "channels": len(cs), "failed": failed,
             "without": [c["name"] for c in creators.all_creators() if not (c.get("channels") or {}).get("youtube")]}
+
+
+FIND_EVERY = 6 * 3600   # a YouTube search costs 100 of the app's 10,000 daily units: each game is searched this often at most
+FIND_DAYS = 2           # only videos this new: an older moment has usually been clipped by others already
+FIND_PER_DAY = 10       # new searches a day for the whole app (about 1,000 units): the rest stays for uploads
+_used = ["", 0]         # [day, new searches made that day]
+
+
+def find(game: str, clipped=(), cc: bool = False) -> dict:
+    """Videos to clip from anyone, not only your streamers: a game's newest long videos (streams and full plays from
+    the last two days), fastest-growing first. YouTube is searched through your connected YouTube channel, and one
+    search per game is shared by everyone for a few hours."""
+    q = " ".join(str(game or "").split())[:60]
+    if not q:
+        raise ValueError("Type a game to look for.")
+    acc = next((accounts.get(a["id"]) for a in accounts.list_accounts() if a["platform"] == "youtube"), None)
+    if not acc:
+        raise ValueError("Connect a YouTube channel in Settings first: PeakCut searches YouTube through it.")
+    now = time.time()
+
+    def search():           # only runs when this game wasn't searched in the last few hours
+        day = time.strftime("%Y-%m-%d", time.gmtime(now))
+        if _used[0] != day:
+            _used[:] = [day, 0]
+        if _used[1] >= FIND_PER_DAY:
+            raise ValueError(f"Today's {FIND_PER_DAY} new YouTube searches are used up, to keep YouTube's daily allowance for "
+                             "your uploads. Games already searched today still show; new ones work again tomorrow.")
+        _used[1] += 1
+        return accounts.youtube_search(acc, q, now - FIND_DAYS * 86400, cc)
+    found = discover._shared(("findcc:" if cc else "find:") + q.lower(), FIND_EVERY, search)
+    videos = [{**v, "creator": "", "per_hour": round(v["views"] / max(1.0, (time.time() - v["published"]) / 3600), 1),
+               "clipped": v["id"] in clipped, "thumb": discover.pic(f"https://i.ytimg.com/vi/{v['id']}/mqdefault.jpg", 640)}
+              for v in found]
+    videos.sort(key=lambda v: -v["per_hour"])
+    return {"game": q, "cc": cc, "videos": videos}

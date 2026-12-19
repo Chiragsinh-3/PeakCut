@@ -511,7 +511,36 @@ PIP_MARGIN = 26
 AUDIO = "asetpts=PTS-STARTPTS,loudnorm=I=-14:TP=-1.5:LRA=11"
 
 
-def _filter(layout, fg_h, facecam=None):
+# a picture used as a video: at the clip's own speed, as ffmpeg's 25 a second would slow the whole clip down to it
+STILL = ("-loop", "1", "-framerate", str(config.OUT_FPS))
+
+
+def brand_fill(color: str, out: Path) -> Path:
+    """The picture behind the video in the channel's colour: dark at the bottom, a soft glow of the colour behind
+    the video, and faint diagonal stripes. Made once per clip, as a 1080x1920 picture."""
+    from PIL import Image, ImageChops, ImageDraw, ImageFilter
+    c = tuple(int(str(color)[i:i + 2], 16) for i in (0, 2, 4))
+    top, bot = tuple(round(v * 0.18) for v in c), (8, 8, 12)
+    g = Image.new("RGB", (W, H))
+    d = ImageDraw.Draw(g)
+    for y in range(H):
+        t = y / H
+        d.line([(0, y), (W, y)], fill=tuple(round(a + (b - a) * t) for a, b in zip(top, bot)))
+    small = Image.new("L", (W // 4, H // 4), 0)   # the glow, drawn small and blurred: the same look, far quicker
+    ImageDraw.Draw(small).ellipse((-50, 140, W // 4 + 50, 340), fill=60)
+    glow = small.filter(ImageFilter.GaussianBlur(30)).resize((W, H), Image.BILINEAR)
+    stripes = Image.new("L", (W, H), 0)
+    sd = ImageDraw.Draw(stripes)
+    for x in range(-H, W, 46):
+        sd.line([(x, 0), (x + H, H)], fill=10, width=10)
+    g = Image.composite(Image.new("RGB", (W, H), c), g, ImageChops.add(glow, stripes))
+    g.save(out)
+    return out
+
+
+def _filter(layout, fg_h, facecam=None, bg=None):
+    """The video in the 9:16 frame as the layout has it. `bg`: the input number of a picture to put behind the
+    video instead of the blurred copy of it (the channel's colour)."""
     # Every layout starts from the same two steps. setpts puts the first frame at the beginning: after a seek,
     # ffmpeg hands over its first frame still carrying the timestamp it had in the file (a keyframe can be a
     # second or two before the moment asked for), and fps would then fill the gap from zero by repeating that
@@ -534,6 +563,9 @@ def _filter(layout, fg_h, facecam=None):
         return fill + ":0:0,setsar=1[v0];"
     if layout == "right":
         return fill + ":in_w-out_w:0,setsar=1[v0];"
+    if bg is not None and layout in ("blur", "fit"):
+        return (f"{head},scale={W}:{fg_h}:force_original_aspect_ratio=increase,crop={W}:{fg_h}[fg];"
+                f"[{bg}:v]scale={W}:{H},setsar=1[bg];[bg][fg]overlay=0:(H-h)/2:shortest=1,setsar=1[v0];")
     if layout == "fit":
         return f"{head},scale={W}:{fg_h},pad={W}:{H}:0:(oh-ih)/2:black,setsar=1[v0];"
     if layout == "split":
@@ -573,18 +605,53 @@ def cam_plan(dst, src_box, src_w, src_h):
         by = 0 if by <= 4 else H - bh
     sx, sy = _even(src_w * src_box["x"]) if src_box["x"] else 0, _even(src_h * src_box["y"]) if src_box["y"] else 0
     sw, sh = min(_even(src_w * src_box["w"]), src_w - sx), min(_even(src_h * src_box["h"]), src_h - sy)
+    # the cam's place in the game picture, smudged away by `delogo` when the style hides it (the box must sit
+    # inside the frame, clear of its edges)
+    hx, hy = max(2, sx), max(2, sy)
+    hw, hh = min(sw, src_w - hx - 3), min(sh, src_h - hy - 3)
+    hide = f"delogo=x={hx}:y={hy}:w={hw}:h={hh}," if hw > 8 and hh > 8 else ""
     return {"bx": bx, "by": by, "bw": bw, "bh": bh, "sx": sx, "sy": sy, "sw": sw, "sh": sh, "stack": stack,
-            "seam": by + bh if by == 0 else by}
+            "seam": by + bh if by == 0 else by, "hide": hide}
+
+
+def cam_windows(parts, start, end, default=None):
+    """The streamer's cam part by part, for edited videos where it moves, grows or goes away (clip["cam_parts"]:
+    {"s", "e", "box"} in seconds of the source, box None for "no cam in this part"): [(from, to, box)] in seconds
+    from the clip's start, only the parts that show a cam. Time no part covers keeps the usual box (`default`).
+    None without parts: one box for the whole clip, as always."""
+    if not parts:
+        return None
+    out, at = [], start
+    for p in sorted(parts, key=lambda p: p["s"]):
+        s, e = max(float(p["s"]), at), min(float(p["e"]), end)
+        if e - s < 0.05:
+            continue
+        if s > at:
+            out.append((at, s, default))
+        out.append((s, e, p.get("box")))
+        at = e
+    if end - at >= 0.05:
+        out.append((at, end, default))
+    return [(round(a - start, 2), round(b - start, 2), box) for a, b, box in out if box]
+
+
+def _parts_moved(parts, a, b, start, end, t):
+    """cam_parts for the hook-first file: the stretch a..b plays first (from 0), then start..end (from t)."""
+    out = []
+    for lo, hi, shift in ((a, b, -a), (start, end, t - start)):
+        out += [dict(p, s=max(p["s"], lo) + shift, e=min(p["e"], hi) + shift)
+                for p in parts or [] if min(p["e"], hi) > max(p["s"], lo)]
+    return out
 
 
 QUALITIES = (1080, 1440, 2160)
 SLACK = 1.4          # how much a part may be enlarged and still look sharp
 
 
-def needed_height(look, cam_src=None, aspect=16 / 9) -> int:
+def needed_height(look, cam_src=None, aspect=16 / 9, parts=None) -> int:
     """The video quality (its height) a style needs so nothing in its clips is blown up more than SLACK: 1080 for a
     full frame, more when the style zooms in (Fill the screen, Zoomed in, a part of the video, the streamer's cam).
-    The highest the video has is fetched, up to this."""
+    The highest the video has is fetched, up to this. `parts`: a clip's cam_parts; the smallest cam counts."""
     look = templates.clean_look(look) if isinstance(look, dict) else templates.legacy()
     gs = look.get("game_src") or {"x": 0, "y": 0, "w": 1.0, "h": 1.0}
     cam = cam_plan(look.get("cam"), cam_src or {"x": 0, "y": 0, "w": 0.22, "h": 0.22}, 1920, 1080) if look.get("cam") else None
@@ -603,8 +670,8 @@ def needed_height(look, cam_src=None, aspect=16 / 9) -> int:
         dw, dh = W, W * gs["h"] / (gs["w"] * aspect)
     need = want(gs["w"], gs["h"], dw, dh)
     if cam:
-        box = cam_src or {"w": 0.22, "h": 0.22}
-        need = max(need, want(box["w"], box["h"], cam["bw"], cam["bh"]))
+        for box in [cam_src or {"w": 0.22, "h": 0.22}] + [p["box"] for p in parts or [] if p.get("box")]:
+            need = max(need, want(box["w"], box["h"], cam["bw"], cam["bh"]))
     return next((q for q in QUALITIES if q >= need), QUALITIES[-1])
 
 
@@ -635,18 +702,67 @@ def cam_frame(cam, look_style, out_dir: Path, name: str) -> dict:
     return out
 
 
-def cam_filter(cam, layout, fg_h, crop="", frame=None):
+def _part_hide(dst, box, src_w, src_h):
+    """The smudge over one part's small cam in the game: a fifth past its box on each side, as a round cam is bigger
+    than the box around its face. Empty when the cam fills most of the picture: that would smudge the whole game."""
+    if box["w"] * box["h"] > 0.36:
+        return ""
+    x, y = max(0.0, box["x"] - box["w"] / 5), max(0.0, box["y"] - box["h"] / 5)
+    return cam_plan(dst, {"x": x, "y": y, "w": min(1.0, box["x"] + box["w"] * 1.2) - x,
+                          "h": min(1.0, box["y"] + box["h"] * 1.2) - y}, src_w, src_h)["hide"]
+
+
+def _win(a, b):
+    return f"between(t,{a:.2f},{b:.2f})"
+
+
+def _part_edge(a, b):
+    """How far inside a cam part its first and last pictures are taken (seconds); they are held still up to the part's
+    edges. An edit found, or split by hand, a few pictures off then never flashes the wrong place in the cam."""
+    return min(0.08, (b - a) / 4)
+
+
+def _parts_graph(cam, parts, ins, frame, fps):
+    """The cam part by part over the game ([vg]): each part read from its own piece of the source (so nothing waits
+    for a part that starts late), cut to its own box and laid over the game only while it lasts."""
+    out, last = "", "vg"
+    for i, ((a, b, p), (src, mask)) in enumerate(zip(parts, ins)):
+        edge = _part_edge(a, b)
+        out += (f"[{src}:v]setpts=PTS-STARTPTS,fps={fps},tpad=start_duration={edge:.3f}:start_mode=clone:stop_duration={edge + 0.2:.3f}:stop_mode=clone,"
+                f"setpts=PTS-STARTPTS+{a:.2f}/TB,format=yuv420p,crop={p['sw']}:{p['sh']}:{p['sx']}:{p['sy']},"
+                f"scale={cam['bw']}:{cam['bh']}:force_original_aspect_ratio=increase,crop={cam['bw']}:{cam['bh']},setsar=1"
+                + (f",format=rgba[r{i}];[{mask}:v]format=gray,scale={cam['bw']}:{cam['bh']},setpts=PTS-STARTPTS+{a:.2f}/TB[k{i}];"
+                   f"[r{i}][k{i}]alphamerge[c{i}];" if mask is not None else f"[c{i}];")
+                + f"[{last}][c{i}]overlay={cam['bx']}:{cam['by']}:eof_action=pass:enable='{_win(a, b)}'[g{i}];")
+        last = f"g{i}"
+    if "border" in frame and parts:
+        on = "+".join(_win(a, b) for a, b, _ in parts)
+        return out + f"[{last}][{frame['border']}:v]overlay={cam['bx']}:{cam['by']}:shortest=1:enable='{on}'[v0];"
+    return out + f"[{last}]null[v0];"
+
+
+def cam_filter(cam, layout, fg_h, crop="", frame=None, bg=None, hide=False, ins=None):
     """The video with the streamer's cam: the game as the layout has it (or filling the rest of the frame when the
     cam is stacked), and the cam cut from the source, filling its box. `frame`: {"mask": input index, "border":
-    input index} of the pictures that round its corners and draw its border."""
+    input index} of the pictures that round its corners and draw its border. `bg`: the channel-colour picture behind
+    the game (see _filter). `hide`: the small cam inside the game is smudged away, so the face isn't shown twice.
+    cam["parts"] (see cam_windows): each part its own box, shown only during that part; `ins` then holds, per part,
+    the input numbers of its own piece of the source and of its own copy of the rounded-corner shape (or None)."""
     frame = frame or {}
     fps = config.OUT_FPS
+    parts = cam.get("parts")
+    if parts is not None and hide:     # each part's cam smudged only while it shows (the clock is reset first, so t is the clip's)
+        crop = "setpts=PTS-STARTPTS," + "".join(p["hide"][:-1] + f":enable='{_win(a, b)}'," for a, b, p in parts if p["hide"]) + crop
+    else:
+        crop = (cam.get("hide", "") if hide else "") + crop      # smudged in the source, before any part of it is cut
     if cam["stack"]:
         gy, gh = (cam["bh"], H - cam["bh"]) if cam["by"] == 0 else (0, cam["by"])
         game = (f"[s0]{crop}setpts=PTS-STARTPTS,fps={fps},format=yuv420p,scale={W}:{gh}:force_original_aspect_ratio=increase,crop={W}:{gh},"
                 f"pad={W}:{H}:0:{gy}:black,setsar=1[vg];")
     else:
-        game = _filter(layout, fg_h).replace("[0:v]", "[s0]" + crop, 1).replace("[v0];", "[vg];")
+        game = _filter(layout, fg_h, bg=bg).replace("[0:v]", "[s0]" + crop, 1).replace("[v0];", "[vg];")
+    if parts is not None:
+        return "[0:v]null[s0];" + game + _parts_graph(cam, parts, ins or [], frame, fps)
     return ("[0:v]split=2[s0][s1];" + game +
             f"[s1]setpts=PTS-STARTPTS,fps={fps},format=yuv420p,crop={cam['sw']}:{cam['sh']}:{cam['sx']}:{cam['sy']},"
             f"scale={cam['bw']}:{cam['bh']}:force_original_aspect_ratio=increase,crop={cam['bw']}:{cam['bh']},setsar=1"
@@ -737,7 +853,8 @@ def _hook_first(src, out_dir, name, clip, words, src_w, src_h, extras, tease, st
             return render_clip(src, out_dir, name, dict(clip, peak=None), words, src_w, src_h, extras)
         moved = ([dict(w, s=w["s"] - a, e=min(w["e"], b) - a) for w in words if a <= w["s"] < b]
                  + [dict(w, s=w["s"] - start + t, e=w["e"] - start + t) for w in words if start <= w["s"] < end])
-        return render_clip(work / "j.mp4", out_dir, name, dict(clip, start=0.0, end=t + end - start, peak=None),
+        return render_clip(work / "j.mp4", out_dir, name, dict(clip, start=0.0, end=t + end - start, peak=None,
+                                                               cam_parts=_parts_moved(clip.get("cam_parts"), a, b, start, end, t)),
                            moved, src_w, src_h, extras)
     finally:
         shutil.rmtree(work, ignore_errors=True)
@@ -777,6 +894,12 @@ def render_clip(src: Path, out_dir: Path, name: str, clip: dict, words: list, sr
     if podcast:
         layout, hook_y, cap_y = "podcast", 200, H // 2
     cam = None if podcast else cam_plan(look.get("cam"), look.get("cam_src") or extras.get("cam"), src_w, src_h)   # drawn on the style, else found
+    wins = None if podcast or not look.get("cam") else cam_windows(clip.get("cam_parts"), start, end, look.get("cam_src") or extras.get("cam"))
+    if wins is not None:                  # the cam part by part (it moves in an edited video): each part its own box
+        plans = [(a, b, cam_plan(look["cam"], box, src_w, src_h)) for a, b, box in wins]
+        for (_a, _b, pl), (_, _, box) in zip(plans, wins):
+            pl["hide"] = _part_hide(look["cam"], box, src_w, src_h)
+        cam = dict(cam_plan(look["cam"], {"x": 0, "y": 0, "w": 1, "h": 1}, src_w, src_h), parts=plans)   # where it goes: the style's box
     # The gameplay layout: the webcam (found in pixels of the source, clip["facecam"]) in the top corner of the game,
     # and the heading just below it. With a style's own cam box, that box is used instead.
     face = clip.get("facecam") if layout == "gameplay" and not cam and not gs else None
@@ -821,15 +944,27 @@ def _render_in(work: Path, src: Path, out_dir: Path, name: str, start, end, layo
     more, last, n, frame = [], "v1", 1, {}
     if cam:                                              # the cam's rounded corners and border: pictures, as inputs
         for k, f in cam_frame(cam, look.get("cam_style"), work, name).items():
-            more += ["-loop", "1", "-i", f.name]
+            more += [*STILL, "-i", f.name]
             frame[k] = n
             n += 1
+    ins = []
+    for a, b, _p in (cam or {}).get("parts") or []:     # each cam part: its own piece of the source, and its own shape
+        edge = _part_edge(a, b)
+        more += ["-ss", f"{start + a + edge:.3f}", "-t", f"{b - a - 2 * edge:.3f}", "-i", str(src)]
+        if "mask" in frame:
+            more += [*STILL, "-i", f"{name}.cammask.png"]
+        ins.append((n, n + 1 if "mask" in frame else None))
+        n += 2 if "mask" in frame else 1
+    bg, fill = None, look.get("fill") or {}
+    if fill.get("kind") == "brand" and layout in ("blur", "fit") and not picture:   # the channel's colour behind the video
+        more += [*STILL, "-i", brand_fill(fill.get("c") or "FF7A1A", work / f"{name}.bg.png").name]
+        bg, n = n, n + 1
     if picture:                                           # the podcast split's own graph
         fc = picture
     elif cam:
-        fc = cam_filter(cam, layout, fg_h, crop, frame)
+        fc = cam_filter(cam, layout, fg_h, crop, frame, bg=bg, hide=bool((look.get("cam_style") or {}).get("hide")), ins=ins)
     else:
-        fc = _filter(layout, fg_h, face).replace("[0:v]", "[0:v]" + crop, 1)
+        fc = _filter(layout, fg_h, face, bg=bg).replace("[0:v]", "[0:v]" + crop, 1)
     fc += f"[v0]ass=filename={name}.ass:fontsdir=f[v1]"
     logo = extras.get("logo")
     if logo and Path(logo.get("path", "")).is_file():
@@ -840,7 +975,7 @@ def _render_in(work: Path, src: Path, out_dir: Path, name: str, start, end, layo
     for i, e in enumerate(info["emoji"]):
         png = work / f"{name}.e{i}.png"
         if emoji_png(e["ch"], png, e["size"]):
-            more += ["-loop", "1", "-i", png.name]
+            more += [*STILL, "-i", png.name]
             fc += (f";[{n}:v]format=rgba,fade=t=in:st=0:d=0.16:alpha=1[e{i}];"
                    f"[{last}][e{i}]overlay={e['x']}:{e['y']}:shortest=1[ve{i}]")
             last, n = f"ve{i}", n + 1
