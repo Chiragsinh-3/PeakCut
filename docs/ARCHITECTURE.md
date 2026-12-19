@@ -295,7 +295,7 @@ Live jobs (`kind: "live"`) also use `live` while recording.
 - **The streamer's cam** (`facecam.py`): found by a face that stays in one place (OpenCV's YuNet model, when OpenCV
   is installed), by the borders of the cam box, or by asking a vision model (`find_ai`).
   In an edited video the cam moves: a clip can then have its own box per part (`clip["cam_parts"]`, found on this
-  machine by `facecam.parts` when the clip is first made, changed in the edit screen, saved through the re-make route).
+  machine by `facecam.parts` when the clip is first made, changed on the Studio's Webcam row, saved through the re-make route).
 - **Caption styles** (`render.STYLES`): `bounce` (default), `hype`, `clean`, with the bundled fonts in
   `studio/fonts` and emoji pictures in `studio/emoji`. Captions are an `.ass` subtitle file built word by word in
   `build_ass`; Pillow measures text so placement is exact.
@@ -577,7 +577,7 @@ All in `studio/server.py`. Everything under `/api`, `/media` and `/oauth` needs 
 | Page state | `GET /api/public`, `/api/status` (every 15 s), `/api/sync` (every couple of seconds), `/api/overview` |
 | Videos | `GET /api/preview`, `/api/jobs`, `/api/jobs/{jid}`; `POST /api/jobs` (link); `POST /api/jobs/{jid}/cancel`, `/clip-anyway`; `DELETE /api/jobs/{jid}` |
 | Uploads | `POST /api/upload` (one go); `POST /api/upload/start` → `PUT /api/upload/{upid}/{n}` → `POST /api/upload/{upid}/finish`; `DELETE /api/upload/{upid}` |
-| Clips | `POST .../clips/{cid}/render` (re-make), `.../copy` (a second version), `PUT .../clips/{cid}/text` (save post text), `POST .../clips/{cid}/write` (AI writes new text), `GET .../clips/{cid}/source.mp4` (the original video) and `.../words` (what is said), both for the edit screen, `GET .../clips/{cid}/frame.jpg` and `POST .../clips/{cid}/cam/find` (the webcam part by part); `DELETE .../clips/{cid}`; `POST /api/bulk/delete`; `GET /api/clips.zip`; `GET /media/{jid}/{name}` |
+| Clips | `POST .../clips/{cid}/render` (re-make), `.../copy` (a second version), `PUT .../clips/{cid}/text` (save post text), `POST .../clips/{cid}/write` (AI writes new text), `GET .../clips/{cid}/source.mp4` (the original video) and `.../words` (what is said), both for the Studio's webcam editing, `GET .../clips/{cid}/frame.jpg` and `POST .../clips/{cid}/cam/find` (the webcam part by part); `DELETE .../clips/{cid}`; `POST /api/bulk/delete`; `GET /api/clips.zip`; `GET /media/{jid}/{name}` |
 | Streamers and live | `GET/POST /api/creators`, `PUT/DELETE /api/creators/{cid}`, `GET /api/creators/{cid}/avatar`, `POST .../cam/find`, `GET .../cam-frame.jpg`, `GET /api/channel-preview`; `POST /api/creators/{cid}/live`, `/api/live/{jid}/stop`, `/api/live/{jid}/clip` |
 | Streamers page and Home | `GET /api/discover/live`, `/famous`, `/search`, `/gta`, `/img`; `POST /api/discover/follow`; `GET /api/rising` |
 | Campaigns | `GET /api/campaigns`, `/api/campaigns/{camp}`; `GET/POST /api/my-campaigns`, `PUT/DELETE /api/my-campaigns/{key}` and its `/logo` (`GET/POST/DELETE`, `POST .../logo/brand`); the same under `/api/creators/{cid}/campaigns/{key}` for one streamer |

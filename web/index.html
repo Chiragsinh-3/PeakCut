@@ -2313,49 +2313,22 @@ textarea.cpg-in{height:auto;padding:8px 12px;resize:vertical}.cpg-in:focus{borde
 .camf-box{position:absolute;border:2px solid var(--brand);background:color-mix(in srgb,var(--brand) 18%,transparent);cursor:move;touch-action:none}
 .camf-box b{position:absolute;left:16px;top:0;background:var(--brand);color:var(--on-brand);font-size:11px;padding:2px 6px;border-radius:0 0 6px 6px}
 @media (max-width:700px){.camf{grid-template-columns:1fr}}
-/* the edit screen: the original video and the clip as it will look side by side, the tools, and the timeline */
+/* the Edit clip button in the clip window */
 #cdedit:empty{display:none}#cdedit .btn{width:100%;justify-content:center}
-#editdlg{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0}
-.ed{height:100%;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) auto}
-.ed-top{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
-.ed-top b{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ed-pane{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;padding:10px 14px 14px}.ed-pane+.ed-pane{border-left:1px solid var(--line)}
-.ed-pane h3{margin:0;display:flex;justify-content:space-between;gap:10px;font-size:12px;font-weight:600;color:var(--dim)}.ed-pane h3 span{font-weight:400;color:var(--faint)}
-.ed-view{flex:1;display:grid;place-items:center;min-height:0;container-type:size}
-.ed-pic{position:relative;aspect-ratio:var(--ar);width:min(100cqw,calc(100cqh * var(--ar)));overflow:hidden;background:#000;user-select:none}
-.ed-pic video,.ed-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
-.ed-pic [hidden]{display:none}.ed-pic .camf-box{background:none}
-body:has(#editdlg[open]) #toasts{inset:64px auto auto 14px}
-.ed-msg{position:absolute;inset:0;display:grid;place-items:center;padding:16px;text-align:center;font-size:13px;color:#fff;background:#17110E}
-.ed-clip{--w:min(34vw,calc((100dvh - 262px) * 9 / 16));position:relative;width:var(--w);height:calc(var(--w) * 16 / 9);margin:auto;border-radius:var(--r);overflow:hidden;background:#17110E}
+/* the Studio's webcam: the original video on the stage, its tools and the clip beside it */
+.stu-src{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;background:var(--muted);container-type:size}.stu-src[hidden]{display:none}
+.stu-srcpic{position:relative;flex:none;aspect-ratio:var(--ar);width:min(100cqw - 24px,(100cqh - 76px) * var(--ar));overflow:hidden;background:#000;user-select:none}
+.stu-srcpic video,.stu-srcpic img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}.stu-srcpic [hidden]{display:none}.stu-srcpic .camf-box{background:none}
+.stu-srcnote{margin:0;font-size:12px;color:var(--dim);text-align:center}
+.stu-busy.stu-pend{z-index:7}.stu-busy.stu-pend[hidden]{display:none}
+.ed-msg{position:absolute;inset:0;display:grid;place-items:center;padding:12px;text-align:center;font-size:12px;color:#fff;background:#17110E}
+.ed-tools{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:none}
+.ed-tools .btn{justify-content:flex-start;gap:6px;height:34px;padding:0 9px}.ed-tools .btn svg{width:18px;height:18px}.ed-tools .btn.on{background:var(--brand-soft);border-color:var(--brand)}
+.ed-tools .btn:disabled{opacity:.4}.ed-lb{font-size:12px}.ed-ic svg[fill=none]{fill:none}
+.ed-clip{--w:150px;flex:none;position:relative;width:var(--w);height:calc(var(--w) * 16 / 9);margin:auto;border-radius:var(--r);overflow:hidden;background:#17110E}
 .ed-clip .tp9{width:100%;height:100%;aspect-ratio:auto}.ed-clip canvas{width:100%;height:100%;display:block}.ed-clip .tp9-cam canvas{position:absolute;inset:0}.ed-clip .tp9-fill canvas{filter:blur(2cqw) brightness(.6);transform:scale(1.1)}
 .ed-clip .tp9-hook{white-space:normal;width:max-content;max-width:84%;text-align:center;text-wrap:balance;min-width:0;min-height:0}.ed-clip .tp9-cam[hidden]{display:none}
-.ed-off{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:12px;text-align:center;font-size:13px;font-weight:600;color:#fff;background:rgba(23,17,14,.72)}.ed-off[hidden]{display:none}
-.ed-bot{grid-column:1/-1;border-top:1px solid var(--line);padding:10px 14px 16px;display:flex;flex-direction:column;gap:10px}
-.ed-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.ed-tools>i{width:1px;height:20px;background:var(--line-2);margin:0 4px}
-.ed-tools .btn{position:relative;width:38px;height:36px;padding:0}.ed-tools .btn svg{width:21px;height:21px}.ed-tools .btn.on{background:var(--brand-soft);border-color:var(--brand)}
-.ed-tools .btn:disabled{pointer-events:auto;opacity:1}.ed-tools .btn:disabled>:not(.ed-tip){opacity:.35}.ed-lb{display:none}.ed-ic svg[fill=none]{fill:none}
-#edpart{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ed-pane h3{white-space:nowrap}
-.ed-tip{position:absolute;left:0;bottom:calc(100% + 8px);z-index:6;width:max-content;max-width:250px;padding:9px 11px;border-radius:var(--r);background:var(--frame);border:1px solid var(--frame-3);color:var(--frame-dim);font-size:12px;font-weight:400;line-height:1.4;text-align:left;white-space:normal;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .12s ease .2s,visibility 0s .2s}
-.ed-tools .btn:hover .ed-tip,.ed-tools .btn:focus-visible .ed-tip{opacity:1;visibility:visible}.ed-tools .btn:active .ed-tip{opacity:0}
-.ed-tip b{display:flex;justify-content:space-between;align-items:center;gap:14px;color:var(--frame-text);font-size:13px;font-weight:600}.ed-tip kbd{flex:none;font:600 11px/1 system-ui,sans-serif;color:var(--frame-text);background:var(--frame-3);border-radius:4px;padding:4px 6px}
-.ed-pic .camf-box.look{animation:edlook .45s ease 2}@keyframes edlook{50%{background:color-mix(in srgb,var(--brand) 45%,transparent)}}
-.ed-time{font-size:13px;font-variant-numeric:tabular-nums;color:var(--dim);min-width:50px;white-space:nowrap}#edplay{display:flex}#edplay svg{width:16px;height:16px}
-.ed-tl{position:relative;padding-top:20px;cursor:pointer;touch-action:none;user-select:none;border-radius:var(--r-sm)}
-.ed-tl:focus{outline:none}.ed-tl:focus-visible .ed-at::before{outline:3px solid var(--brand)}
-.ed-tl>small{position:absolute;top:0;font-size:10.5px;color:var(--faint);transform:translateX(-50%);pointer-events:none}.ed-tl>small:first-child{transform:none}
-.ed-range{position:relative;height:24px;margin-bottom:4px;border-radius:var(--r-sm);background:var(--muted)}
-.ed-range div{position:absolute;top:0;bottom:0;border-radius:var(--r-sm);background:var(--brand);color:var(--on-brand);font-size:11.5px;font-weight:700;line-height:24px;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 14px}
-.ed-trim{position:absolute;top:0;bottom:0;width:18px;margin-left:-9px;cursor:ew-resize;z-index:1}.ed-trim::after{content:"";position:absolute;top:5px;bottom:5px;left:12px;width:3px;border-radius:2px;background:var(--on-brand)}.ed-trim.e::after{left:3px}
-.ed-track{position:relative;height:40px}.ed-track[hidden]{display:none}
-.ed-track div{position:absolute;top:0;bottom:0;padding:0 3px;text-align:center;line-height:36px;text-overflow:ellipsis;border:2px solid var(--bg);border-radius:var(--r-sm);background:var(--muted);color:var(--dim);font-size:11.5px;font-weight:600;overflow:hidden;white-space:nowrap}
-.ed-track div.has{background:var(--brand-soft);color:var(--text)}.ed-track div.on{border-color:var(--brand)}
-.ed-track .ed-out{border:0;border-radius:0;background:var(--bg);opacity:.7;pointer-events:none}
-.ed-edge{position:absolute;top:0;bottom:0;width:14px;margin-left:-7px;cursor:ew-resize;z-index:1}.ed-edge::after{content:"";position:absolute;left:5px;top:10px;bottom:10px;width:4px;border-radius:var(--r-sm);background:var(--line-3);transition:background-color .15s ease}.ed-edge:hover::after{background:var(--brand)}
-.ed-at{position:absolute;z-index:2;top:14px;bottom:-5px;width:2px;margin-left:-1px;background:var(--text);pointer-events:none}
-.ed-at::before{content:"";position:absolute;left:-5px;top:-2px;width:12px;height:12px;border-radius:50%;background:var(--text)}
-@media (hover:none),(max-width:760px){.ed-tip{display:none}.ed-tools .btn:not([data-act=ed_play]){width:auto;padding:0 9px}.ed-tools .btn svg{width:18px;height:18px}.ed-lb{display:inline;font-size:12px}}
-@media (max-width:760px){.ed{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr)}.ed-pane{padding:8px}.ed-pane+.ed-pane{border:0;border-top:1px solid var(--line)}.ed-view{flex:none;height:min(52vw,30vh)}.ed-clip{--w:min(46vw,calc((100dvh - 30vh - 340px) * 9 / 16))}.ed-tools>i{display:none}.ed-bot{padding:8px 10px 14px}}
+.stu-srcpic .camf-box.look{animation:edlook .45s ease 2}@keyframes edlook{50%{background:color-mix(in srgb,var(--brand) 45%,transparent)}}
 /* captions and the heading always sit over the cam, as they do in the clip */
 .tp9-cap,.tp9-hook{z-index:2}.tp9 .tp9-guide{z-index:3}
 .tp9-cam.real{background:transparent;border:0}
@@ -2557,7 +2530,6 @@ dialog[open]::backdrop{background:rgba(0,0,0,.4)}
 @starting-style{dialog[open]{opacity:0;transform:translateY(12px) scale(.96)}dialog[open]::backdrop{background:transparent}}
 dialog:not([open]){pointer-events:none}
 dialog:not([open]):empty{box-shadow:none;border-color:transparent;background:transparent}
-#editdlg{border-radius:0;transform:none}
 .updbox{border-radius:var(--r-xl);box-shadow:var(--shadow-3)}
 
 /* menus and popovers */
@@ -2624,6 +2596,13 @@ dialog:not([open]):empty{box-shadow:none;border-color:transparent;background:tra
    middle with its controls; the picked layer's settings on the right; the timeline across the bottom */
 .app.studio main{margin:8px;overflow:hidden;scrollbar-gutter:auto}
 .app.studio .content{padding:0;max-width:none;margin:0}
+.stu-len{position:absolute;top:0;bottom:0;width:10px;margin-left:-2px;border-radius:4px;background:var(--brand);cursor:ew-resize;z-index:3;touch-action:none}.stu-len.r{margin-left:-8px}
+.stu-len::after{content:"";position:absolute;left:4px;top:6px;bottom:6px;width:2px;border-radius:1px;background:var(--on-brand)}
+.stu-camb{--fx:var(--brand)}.stu-camb.off{--fx:var(--faint)}.stu-camb.lead{opacity:.55;cursor:default}
+.stu-newlen{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--brand-deep);white-space:nowrap}.stu-newlen svg{width:14px;height:14px}
+/* the clip list keeps the sidebar, as any other page; only an opened clip fills the screen */
+.app:not(.studio) .stu{height:auto;animation:none}.app:not(.studio) .stu-top{display:none}
+.app:not(.studio) .sg{padding:0;overflow:visible}.app:not(.studio) .sg-grid{overflow:visible}
 .stu{--line2:var(--line);display:flex;flex-direction:column;height:calc(100vh - 16px);color:var(--text);animation:stuIn .5s .38s cubic-bezier(.22,.8,.24,1) both}
 @keyframes stuIn{from{opacity:0;transform:translateY(10px) scale(.99)}}
 .stu.out{animation:stuLeave .26s cubic-bezier(.4,0,1,1) both}
@@ -2969,7 +2948,6 @@ dialog:not([open]):empty{box-shadow:none;border-color:transparent;background:tra
   </main>
 </div>
 <dialog id="clipdlg"></dialog>
-<dialog id="editdlg" aria-label="Edit clip"></dialog>
 <dialog id="formdlg"></dialog>
 <dialog id="schdlg" aria-label="Scheduled post"></dialog>
 <input type="file" id="file" accept="video/*" multiple hidden>
@@ -4304,7 +4282,7 @@ addEventListener("popstate", e => {
 function go(v, tab, fromHistory) {
   if (v.startsWith("c:") && !S.creators.some(c => "c:" + c.id === v)) v = "overview";
   if (ONLY_YT && (v === "discover" || v.startsWith("c:"))) v = "overview";
-  if (S.view === "studio" && v !== "studio" && !S.stuLeaving && $("#stu .stu")) {   // leaving the Studio: it goes out first
+  if (S.view === "studio" && v !== "studio" && !S.stuLeaving && $("#app").classList.contains("studio") && $("#stu .stu")) {   // leaving the editor: it goes out first
     S.stuLeaving = true; stuStop(); $("#stu .stu").classList.add("out");
     setTimeout(() => { go(v, tab, fromHistory); S.stuLeaving = false; }, 260);
     return;
@@ -4316,7 +4294,7 @@ function go(v, tab, fromHistory) {
     const [jid, cid] = String(tab).split("/");
     if (jid !== S.stu.jid || cid !== S.stu.cid) { S.stu.jid = jid; S.stu.cid = cid; S.stu.d = null; S.stu.sel = "video"; }
   }
-  $("#app").classList.toggle("studio", v === "studio");           // the sidebar slides away, the page fills the screen
+  if (v !== "studio") $("#app").classList.remove("studio");
   if (v !== "studio") stuStop();
   S.view = v; if (tab) S.ctab = tab; else if (!v.startsWith("c:")) S.ctab = "clips";
   if (v === "settings" && tab === "templates") v = "styles";                  // old links
@@ -7452,12 +7430,12 @@ function drawClipDlg(full) {
           <div id="cdlater" hidden><div id="cdcal"></div><div id="schtp"></div></div>
           <button class="btn primary ce-go" data-act="cdgo">${ic("send")}Post now</button>`)
         : `<div class="ce-empty">${ic("plug")}<span>Connect an account to post.</span><button class="btn sm" data-act="go" data-v="settings" data-t="apps">Connect</button></div>`}
-        <div class="ce-foot">${c.status === "done" ? `<a class="btn sm ghost" href="${m}${esc(c.file)}?download=1">${ic("down")}Download</a>` : ""}${c.status === "done" ? `<button class="btn sm ghost cd-stu" data-act="stufromclip" data-j="${j.id}" data-c="${esc(c.id)}" title="Add music, text, pictures and effects">${STU_IC}Open in Studio</button>` : ""}<span class="grow"></span>
+        <div class="ce-foot">${c.status === "done" ? `<a class="btn sm ghost" href="${m}${esc(c.file)}?download=1">${ic("down")}Download</a>` : ""}<span class="grow"></span>
           <button class="btn sm ghost" data-act="delclip" data-j="${j.id}" data-c="${esc(c.id)}">${ic("trash")}Delete</button></div>
       </div></div>`;
     cdCal(); schTp(); cdLabel(); vpWire();
   } else if (D.sig !== sig) { $("#stage").innerHTML = stage; vpWire(); }
-  $("#cdedit").innerHTML = ["done", "error"].includes(c.status) ? `<button type="button" class="btn" data-act="edopen">${ic("sliders")}Edit clip</button>` : "";
+  $("#cdedit").innerHTML = ["done", "error"].includes(c.status) ? `<button type="button" class="btn" data-act="stufromclip" data-j="${esc(j.id)}" data-c="${esc(c.id)}" title="Length, webcam, music, text, pictures and effects">${ic("sliders")}Edit clip</button>` : "";
   D.sig = sig;
   put($("#dposts"), c.status === "done" ? clipWhere(c, true) : "");
 }
@@ -7536,19 +7514,15 @@ function vpWire() {
   $(".vp-fs", box).addEventListener("click", () => document.fullscreenElement ? document.exitFullscreen() : box.requestFullscreen?.());
   paint(); time();
 }
-// The edit screen: the original video, the clip as it will look beside it, the tools, and a timeline of the piece of video
-// that was kept. Trims the clip, and sets the webcam part by part, as an edited video moves it about, fills the screen
-// with it or takes it away. The part under the playhead is the one being changed. Times are the original video's, and
-// nothing is made until Apply.
-const ED_STILL = "The video can't play here, so you see still pictures. If PeakCut was just updated, close it, start it again and reload this page.";
-const ED_KEYS = {" ": "play", i: "start", o: "end", a: "all", p: "part", m: "manual", n: "none", w: "whole", b: "blur", s: "split", j: "join"};
+// The clip's length and webcam, inside the Studio. Both live in the draft (D.start, D.end, D.cam, D.hide) beside the
+// text and effects, so one Undo, one Redo and one Save cover everything. Times of D.start, D.end and D.cam are the
+// original video's; D.cam covers all of the video there is around the clip, so a longer clip has its parts too.
+const ED_KEYS = {a: "all", p: "part", m: "manual", n: "none", w: "whole", b: "blur", s: "split", j: "join"};
 const edSvg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const ED_AUTO = '<circle cx="9.5" cy="5.2" r="2.9"/><path d="M3.8 14c.5-2.9 2.7-4.2 5.7-4.2s5.2 1.3 5.7 4.2"/><path d="M18.6 1.6l1 2.7 2.7 1-2.7 1-1 2.7-1-2.7-2.7-1 2.7-1z" fill="currentColor" stroke="none"/>', ED_FACE = '<circle cx="12" cy="8" r="3.6"/><path d="M5.2 18.5c.6-3.4 3.3-5 6.8-5s6.2 1.6 6.8 5"/>';
 const edBars = on => [2.5, 9.25, 16].map((x, i) => `<rect x="${x}" y="17.5" width="5.5" height="4" rx="1.2" fill="currentColor" stroke="none"${on || i === 1 ? "" : ' opacity=".3"'}/>`).join("");
 // act: [its key, its short name, what it does, its picture]. The pictures with three bars show the parts on the timeline
 const ED_TOOLS = {
-  start: ["I", "Start here", "Your clip starts at the playhead.", edSvg('<path d="M7.5 4.5H4.5v15h3M9.5 12h10M16 8.5l3.5 3.5-3.5 3.5"/>')],
-  end: ["O", "End here", "Your clip ends at the playhead.", edSvg('<path d="M16.5 4.5h3v15h-3M14.5 12h-10M8 8.5L4.5 12 8 15.5"/>')],
   all: ["A", "Auto webcam: all parts", "Finds the face in the whole clip and makes a part each time the webcam moves. Replaces the parts you have now.", edSvg(ED_AUTO + edBars(true)), "Auto all"],
   part: ["P", "Auto webcam: this part", "Finds the face in the selected part only. Your other parts stay as they are.", edSvg(ED_AUTO + edBars(false)), "Auto part"],
   manual: ["M", "Manual webcam", "Place it yourself: drag the box onto the face and pull a corner to resize it.", edSvg('<path d="M3.5 8V5a1.5 1.5 0 0 1 1.5-1.5h3M16 3.5h3A1.5 1.5 0 0 1 20.5 5v3M3.5 16v3A1.5 1.5 0 0 0 5 20.5h3"/><path d="M10 10l10.5 4-4.6 1.9L14 20.5z" fill="currentColor"/>'), "Manual"],
@@ -7557,57 +7531,80 @@ const ED_TOOLS = {
   blur: ["B", "Blur small webcam", "Blurs the streamer's own small webcam inside the game, so the face isn't shown twice. Off: the video stays as it is.", edSvg('<rect x="2.5" y="4.5" width="19" height="15" rx="2"/><g fill="currentColor" stroke="none"><circle cx="12.5" cy="8.2" r="1"/><circle cx="15.3" cy="8.2" r="1.2"/><circle cx="18.1" cy="8.2" r="1"/><circle cx="12.5" cy="11" r="1.2"/><circle cx="15.3" cy="11" r="1.5"/><circle cx="18.1" cy="11" r="1.2"/><circle cx="12.5" cy="13.8" r="1"/><circle cx="15.3" cy="13.8" r="1.2"/><circle cx="18.1" cy="13.8" r="1"/></g>'), "Blur"],
   split: ["S", "Split", "Cuts the selected part in two at the playhead, so each side can have its own webcam.", ic("scissors")],
   join: ["J", "Join", "Joins the selected part with the one before it.", edSvg('<path d="M3.5 5v14M20.5 5v14M6 12h4.5M8.5 9.5L11 12l-2.5 2.5M18 12h-4.5M15.5 9.5L13 12l2.5 2.5"/>')],
-  undo: ["Ctrl+Z", "Undo", "Takes back your last change.", edSvg('<path d="M8.5 5L4 9.5 8.5 14M4.5 9.5H14a5 5 0 0 1 0 10h-3"/>')],
 };
-let ED = null;             // {jid, cid, lo, hi: the video there is, start, end: the clip, off: lo in the file, t: the playhead, parts, past: for Undo, still}
-const edTime = t => { const s = Math.max(0, Math.round(t * 10)), h = Math.floor(s / 36000), m = Math.floor(s % 36000 / 600); return `${h ? h + ":" + String(m).padStart(2, "0") : m}:${(s % 600 / 10).toFixed(1).padStart(4, "0")}`; };
-const edIdx = () => { const i = ED.parts.findIndex(p => ED.t < p.e); return i < 0 ? ED.parts.length - 1 : i; };
-const edPct = t => (t - ED.lo) / (ED.hi - ED.lo) * 100;
-const edState = () => JSON.stringify([ED.start, ED.end, ED.parts, ED.hide]);
-const edTip = (key, name, what) => `<span class="ed-tip" role="tooltip"><b>${name}<kbd>${key}</kbd></b>${what}</span>`;
-const edTool = a => { const [key, name, what, pic, short] = ED_TOOLS[a]; return `<button type="button" class="btn sm" data-act="ed_${a}" aria-label="${name}" aria-keyshortcuts="${key.replace("Ctrl", "Control")}"><i class="ed-ic" style="display:flex">${pic}</i><span class="ed-lb">${short || name}</span>${edTip(key, name, what)}</button>`; };
-function edOpen() {
-  const j = jobOf(D.jid), c = j?.clips.find(x => x.id === D.cid); if (!c) return;
-  const usual = c.look?.cam_src || S.creators.find(x => x.id === j.creator)?.cam || j.cam_src || null, parts = [], url = `/api/jobs/${encodeURIComponent(j.id)}/clips/${encodeURIComponent(c.id)}/`;
+const edTool = a => { const [key, name, what, pic, short] = ED_TOOLS[a]; return `<button type="button" class="btn sm" data-act="ed_${a}" title="${what} (${key})" aria-label="${name}" aria-keyshortcuts="${key}"><i class="ed-ic" style="display:flex">${pic}</i><span class="ed-lb">${short || name}</span></button>`; };
+let ED = null;             // the open clip's original video: {cid, version, url, lo, hi, off, words...}; its start, end, parts, hide and t read the draft and the playhead
+function edBase(j, c) {    // the video around the clip, and the webcam part by part over all of it, as the clip has it
+  const usual = c.look?.cam_src || S.creators.find(x => x.id === j?.creator)?.cam || j?.cam_src || null, parts = [];
   let at = c.start;
   for (const p of c.cam_parts || []) {        // the parts cover the whole clip: time without one has the usual box
     const s = Math.max(p.s, at), e = Math.min(p.e, c.end); if (e - s < .05) continue;
     if (s - at > .05) parts.push({s: at, e: s, box: usual});
     parts.push({s, e, box: p.box}); at = e;
   }
-  if (c.end - at > .05) parts.push({s: at, e: c.end, box: usual});
-  const piece = c.src_offset != null, lo = piece ? Math.min(c.src_offset, c.start) : Math.max(0, c.start - 30), hi = piece ? Math.max(c.src_end || 0, c.end) : Math.min(j.duration || c.end, c.end + 30);
-  parts[0].s = lo; parts.at(-1).e = hi;       // ...and the video around it, so a longer clip has its parts too
-  $("#stage video")?.pause();
-  ED = {jid: j.id, cid: c.id, lo, hi, start: c.start, end: c.end, off: piece ? c.src_offset : 0, t: c.start, parts, past: [], still: false, usual, cam: !!c.look?.cam, look: c.look, url,
-    facecam: c.facecam, words: [], caps: c.captions !== false, hook: c.hook || "", hide: c.cam_hide === true};
-  ED.was = JSON.stringify([c.start, c.end, parts, ED.cam && (c.cam_hide ?? !!c.look.cam_style?.hide)]);      // as it was made: a clip made with the blur can be made again without it
-  ED.wasParts = JSON.stringify(parts);
-  const step = [1, 2, 5, 10, 15, 30, 60].find(x => (hi - lo) / x <= 12) || 120, ticks = []; for (let t = Math.ceil(lo / step) * step; t < hi; t += step) ticks.push(t);
-  const first = c.peak != null && j.options?.hook_first !== false;
-  $("#editdlg").innerHTML = `<div class="ed">
-    <div class="ed-top"><button type="button" class="btn icon ghost sm" data-act="ed_close" aria-label="Close the edit screen">${ic("x")}</button><b>${esc(c.title || c.hook || "Untitled clip")}</b>
-      <button type="button" class="btn sm primary" data-act="ed_apply" title="Make the clip again with your edits (Ctrl+Enter)">${ic("check")}Apply</button></div>
-    <div class="ed-pane"><h3>Original video <span id="edpart"></span></h3><div class="ed-view"><div class="ed-pic" style="--ar:${(j.width || 16) / (j.height || 9)}"><video src="${url}source.mp4?o=${ED.off}" preload="auto" playsinline></video><img alt="The original video at the playhead" hidden>
-      <div id="edbox"></div><div class="ed-msg" hidden>The original video is no longer kept, so this clip can't be edited here.</div></div></div></div>
-    <div class="ed-pane"><h3>Your clip ${first ? `<span title="The finished clip plays its best moment first, then starts from the beginning">Opens with its best moment</span>` : ""}</h3><div class="ed-clip"><div id="edclip" style="height:100%"></div><div class="ed-off" hidden>Not in your clip</div></div></div>
-    <div class="ed-bot"><div class="ed-tools" role="toolbar" aria-label="Tools">
-        <button type="button" class="btn sm" data-act="ed_play" aria-label="Play or pause" aria-keyshortcuts="Space"><span id="edplay">${VP.play}</span>${edTip("Space", "Play or pause", "Arrow keys move one frame, with Shift one second.")}</button><span class="ed-time" id="edtime"></span><i></i>
-        ${["start", "end"].map(edTool).join("")}${ED.cam ? `<i></i>${["all", "part", "manual", "none", "whole", "blur"].map(edTool).join("")}<i></i>${["split", "join"].map(edTool).join("")}` : ""}<i></i>${edTool("undo")}</div>
-      <div class="ed-tl" tabindex="0" role="slider" aria-label="Playhead" aria-valuemin="${lo.toFixed(1)}" aria-valuemax="${hi.toFixed(1)}" title="Drag to move through the video. Arrow keys move one frame, with Shift one second">${ticks.map(t => `<small style="left:${edPct(t)}%">${fmt(t)}</small>`).join("")}
-        <div class="ed-range" id="edrange"></div><div class="ed-track" id="edtrack"${ED.cam ? "" : " hidden"}></div><i class="ed-at"></i></div></div></div>`;
-  const v = $("#editdlg video"), img = $("#editdlg img"), ed = ED;
-  v.addEventListener("loadedmetadata", () => ED && edSeek(ED.t));
-  v.addEventListener("seeked", () => { if (ED && v.paused && Math.abs(v.currentTime + ED.off - ED.t) > .02) v.currentTime = ED.t - ED.off; else if (ED) edClip(); });   // the playhead moved on meanwhile
-  ["play", "pause"].forEach(k => v.addEventListener(k, () => { const b = $("#edplay"); if (b) b.innerHTML = v.paused ? VP.play : VP.pause; }));
-  v.addEventListener("play", edRun);
-  v.addEventListener("error", () => { if (!ED) return; ED.still = true; v.hidden = true; img.hidden = false; edSeek(ED.t); toast(ED_STILL, "bad"); });   // a kind of video this browser can't play: pictures
-  img.addEventListener("load", () => ED && edClip());
-  img.addEventListener("error", () => { if (ED?.still) $("#editdlg .ed-msg").hidden = false; });
-  $("#editdlg").showModal(); edClipMake(); edDraw(); $("#editdlg .ed-tl").focus();
-  if (ED.cam && !usual && !c.cam_parts) edAct("all", true);      // made before its webcam was kept on the clip: looked for now
-  api(`${url}words`).then(r => { if (ED === ed) { ED.words = edGroups(r.words); edClip(); } }).catch(() => {});      // without them the preview has no captions, nothing more
+  if (c.end - at > .05 || !parts.length) parts.push({s: at, e: c.end, box: usual});
+  const piece = c.src_offset != null, lo = piece ? Math.min(c.src_offset, c.start) : Math.max(0, c.start - 30), hi = piece ? Math.max(c.src_end || 0, c.end) : Math.min(j?.duration || c.end, c.end + 30);
+  parts[0].s = lo; parts.at(-1).e = hi;
+  return {usual, parts, lo, hi, off: piece ? c.src_offset : 0};
 }
+function edInit(j, c) {
+  if (ED && ED.cid === c.id && ED.version === c.version) return;
+  const b = edBase(j, c), url = `/api/jobs/${encodeURIComponent(j.id)}/clips/${encodeURIComponent(c.id)}/`, lead = c.lead || 0;
+  ED = {cid: c.id, version: c.version, url, lo: b.lo, hi: b.hi, off: b.off, usual: b.usual, cam: !!c.look?.cam, look: c.look, facecam: c.facecam, words: [], raw: [], caps: c.captions !== false, hook: c.hook || "", still: false, busy: false};
+  Object.defineProperties(ED, {start: {get: () => S.stu.d.start}, end: {get: () => S.stu.d.end},
+    parts: {get: () => S.stu.d.cam, set: v => { S.stu.d.cam = v; }}, hide: {get: () => S.stu.d.hide, set: v => { S.stu.d.hide = v; }},
+    t: {get: () => { const x = stuNowX(); return x == null || x < lead ? S.stu.d.start : x - lead + S.stu.d.start; }}});
+  const ed = ED;
+  api(`${url}words`).then(r => { if (ED === ed) { ed.raw = r.words; ed.words = edGroups(r.words); ed.capKey = null; } }).catch(() => {});      // without them the preview has no captions, nothing more
+  if (ED.cam && !b.usual && !c.cam_parts && !S.stu.found?.[c.id + ":" + c.version]) edAct("all", true);      // made before its webcam was kept on the clip: looked for now
+}
+// The clip given a new start or end: everything on it moved along with its moment, as the server does it
+// (clipstudio.shift). The times on the clip have its peak (lead) first. -> the new draft, and what no longer fits
+function stuRetime(c, D0, start, end) {
+  const lead = c.lead || 0, d = start - D0.start, dur = end - start + lead, D = JSON.parse(JSON.stringify(D0)), lost = [];
+  D.start = start; D.end = end;
+  const r = x => Math.round(x * 1000) / 1000, mv = t => t >= lead ? r(t - d) : t, floor = t => t >= lead ? lead : 0;
+  const run = dur + (D.gaps || []).reduce((n, g) => n + g[1], 0) + (D.effects || []).reduce((n, e) => n + (e.kind === "slow" ? e.dur : 0), 0);   // how long the finished clip can run
+  const span = (list, name) => (list || []).flatMap(x => {
+    if (x.camp) return [{...x, dur: r(dur)}];      // the campaign's own: over the whole clip
+    const a = mv(x.at), lo = floor(x.at);
+    if (a + x.dur <= lo + .3 || a >= run) { lost.push(name(x)); return []; }
+    return [{...x, at: Math.max(lo, a), dur: r(x.dur + Math.min(0, a - lo))}];
+  });
+  D.texts = span(D.texts, x => `the text “${x.text}”`); D.images = span(D.images, () => "a picture"); D.effects = span(D.effects, () => "an effect");
+  D.sounds = (D.sounds || []).flatMap(x => { const a = mv(x.at); if (a < floor(x.at) || a >= run) { lost.push("a sound"); return []; } return [{...x, at: a}]; });
+  if (D.words?.length) {                           // the captions: moved, and the added seconds get theirs
+    const kept = D.words.filter(w => w.s < lead || w.e - d > lead + .05).map(w => ({...w, s: Math.max(floor(w.s), mv(w.s)), e: w.s >= lead ? r(w.e - d) : w.e})).filter(w => w.s < run);
+    const fresh = (ED?.raw || []).filter(w => w.s >= start && w.s < end && !(w.s >= D0.start && w.s < D0.end)).map(w => ({w: w.w, s: r(w.s - start + lead), e: r(Math.min(w.e, end) - start + lead)}));
+    D.words = [...kept, ...fresh].sort((a, b) => a.s - b.s);
+  }
+  if (D.hook_at != null) D.hook_at = Math.max(floor(D.hook_at), mv(D.hook_at));
+  D.cuts = (D.cuts || []).map(([a, b]) => [Math.max(floor(a), mv(a)), Math.min(mv(b), r(dur))]).filter(([a, b]) => b - a >= 0.05);
+  D.gaps = (D.gaps || []).filter(([a]) => mv(a) >= floor(a)).map(([a, g]) => [Math.min(mv(a), r(dur)), g]);
+  D.splits = (D.splits || []).map(mv).filter(x => x > lead && x < dur);
+  if (D.range) { const a = Math.max(floor(D.range[0]), mv(D.range[0])), b = Math.min(run, mv(D.range[1])); D.range = b - a >= 1 ? [a, b] : null; }
+  return {D, lost};
+}
+// the start or end asked for, kept inside the video there is, 3 to 180 seconds apart
+const stuLimit = (side, t, D) => Math.round((side === "start" ? Math.max(ED.lo, D.end - 180, Math.min(D.end - 3, t)) : Math.min(ED.hi, D.start + 180, Math.max(D.start + 3, t))) * 100) / 100;
+const stuLost = lost => { if (lost.length) toast(`The new length removes ${lost.join(", ")}. Undo brings it back.`); };
+function stuAfter() { ED.i = -1; const pr = $("#stuprops"); if (pr) pr.dataset.k = ""; stuProps(); stuSide(); stuChanged(); }
+function stuTrim(side) {          // Start here and End here: at the playhead
+  const [, c] = stuCur(), D = S.stu.d, t = ED.t;
+  if (side === "start" ? D.end - t < 3 : t - D.start < 3) return toast(side === "start" ? "Move the playhead at least 3 seconds before the clip's end, then press Start here." : "Move the playhead at least 3 seconds after the clip's start, then press End here.");
+  const r = stuRetime(c, D, side === "start" ? stuLimit(side, t, D) : D.start, side === "end" ? stuLimit(side, t, D) : D.end);
+  S.stu.d = r.D; stuSeek(side === "start" ? c.lead || 0 : stuMap(c).total - .05); stuLost(r.lost); stuAfter();
+}
+const edClipParts = (parts, a, b) => (parts || []).map(x => ({s: Math.round(Math.max(x.s, a) * 100) / 100, e: Math.round(Math.min(x.e, b) * 100) / 100, box: x.box})).filter(x => x.e - x.s >= .05);
+const stuStudio = D => JSON.stringify({...D, cid: 0, start: 0, end: 0, cam: 0, hide: 0, splits: 0});     // the draft without what only a re-make changes
+const stuSavedAt = (c, D) => D.start === c.start && D.end === c.end ? stuSaved(c) : stuRetime(c, stuSaved(c), D.start, D.end).D;
+function stuRemake(c) {     // what Save has to make the clip again for: its new length or webcam (null: nothing)
+  const D = S.stu.d; if (!D || D.start == null) return null;
+  const sv = stuSaved(c), cam = !!c.look?.cam, longer = D.start !== c.start || D.end !== c.end, parts = edClipParts(D.cam, D.start, D.end);
+  const moved = cam && (JSON.stringify(parts) !== JSON.stringify(edClipParts(sv.cam, D.start, D.end)) || D.hide !== sv.hide);
+  return longer || moved ? {...(longer ? {start: D.start, end: D.end} : {}), ...(cam ? {cam_parts: parts, cam_hide: D.hide} : {})} : null;
+}
+const edIdx = () => { const t = ED.t, i = ED.parts.findIndex(p => t < p.e - .001); return i < 0 ? ED.parts.length - 1 : i; };
 function edGroups(words) {     // the captions' groups of words, split as the clip splits them (render._groups)
   const per = ED.look?.cap?.per || 3, out = []; let cur = [];
   for (const w of words) {
@@ -7635,8 +7632,8 @@ function edClipMake() {
   q(".tp9-cap")?.remove(); ED.cap = document.createElement("div"); q(".tp9").append(ED.cap);
 }
 function edClip(b = ED.parts[edIdx()].box) {       // one picture of the clip at the playhead
-  const off = $("#editdlg .ed-off"); off.hidden = ED.t >= ED.start - .001 && ED.t < ED.end;
-  const v = $(ED.still ? "#editdlg img" : "#editdlg video"), W = v.videoWidth || v.naturalWidth, H = v.videoHeight || v.naturalHeight, L = ED.look;
+  const v = $(ED.still ? "#stusrcw img" : "#stusrc"); if (!v) return;
+  const W = v.videoWidth || v.naturalWidth, H = v.videoHeight || v.naturalHeight, L = ED.look;
   if (!ED.cv || !W || (!ED.still && v.readyState < 2)) return;
   // part x..h of the picture, filling a canvas (or the y0..y1 of it), cut at its sides like the clip
   const put = (cv, r, ax = .5, y0 = 0, y1 = cv.height) => { const ch = y1 - y0, k = Math.min(r.w * W / cv.width, r.h * H / ch), w = cv.width * k, h = ch * k; cv.getContext("2d").drawImage(v, r.x * W + (r.w * W - w) * ax, r.y * H + (r.h * H - h) / 2, w, h, 0, y0, cv.width, ch); };
@@ -7654,138 +7651,67 @@ function edClip(b = ED.parts[edIdx()].box) {       // one picture of the clip at
   const gi = ED.caps ? ED.words.findIndex((g, i) => ED.t >= g[0].s && ED.t < Math.min(g.at(-1).e + .35, ED.words[i + 1]?.[0].s ?? Infinity)) : -1, on = gi < 0 ? -1 : ED.words[gi].findLastIndex(w => w.s <= ED.t), key = gi + ":" + on;
   if (key !== ED.capKey) { ED.capKey = key; ED.cap.innerHTML = gi < 0 ? "" : tplCap(L, {words: ED.words[gi].map(w => w.w), on}); }
 }
-function edRun() {         // while it plays, the playhead, the box and the clip follow the video
-  const v = $("#editdlg video"); if (!ED || !v || v.paused) return;
-  ED.t = Math.max(ED.lo, Math.min(ED.stop, v.currentTime + ED.off));
-  if (ED.t >= ED.stop) { ED.t = ED.stop - .04; v.pause(); }
-  edPaint(); requestAnimationFrame(edRun);
-}
-function edSeek(t) {       // the playhead to second t; the video follows (one jump at a time, so dragging stays smooth)
-  ED.t = Math.max(ED.lo, Math.min(ED.hi - .04, t));
-  const v = $("#editdlg video");
-  if (ED.still) { clearTimeout(ED.wait); ED.wait = setTimeout(() => { if (ED) $("#editdlg img").src = `${ED.url}frame.jpg?t=${ED.t.toFixed(2)}`; }, 150); }
-  else { v.pause(); if (!v.seeking && v.readyState) v.currentTime = ED.t - ED.off; }
-  edPaint();
-}
-function edPaint() {       // what moves with the playhead
-  const i = edIdx(), tl = $("#editdlg .ed-tl"), p = ED.parts[i]; if (i !== ED.i) return edDraw();
-  $("#editdlg .ed-at").style.left = edPct(ED.t) + "%";
-  $("#edtime").textContent = edTime(ED.t);
-  edClip();
-  tl.setAttribute("aria-valuenow", ED.t.toFixed(1)); tl.setAttribute("aria-valuetext", edTime(ED.t) + (ED.cam ? `, part ${i + 1} of ${ED.parts.length}, ${p.box ? "webcam" : "no webcam"}` : ""));
-}
-function edDraw() {        // the clip's length, the parts, the box, and which tools can be used
-  const i = ED.i = edIdx(), b = ED.parts[i].box, n = ED.parts.length, pc = v => v * 100 + "%", at = (s, e) => `left:${edPct(s)}%;width:${edPct(e) - edPct(s)}%`;
-  $("#edrange").innerHTML = `<div style="${at(ED.start, ED.end)}">Your clip, ${(ED.end - ED.start).toFixed(1)} s</div><i class="ed-trim s" data-trim="start" style="left:${edPct(ED.start)}%" title="Drag to change where the clip starts"></i><i class="ed-trim e" data-trim="end" style="left:${edPct(ED.end)}%" title="Drag to change where the clip ends"></i>`;
-  $("#edtrack").innerHTML = ED.parts.map((x, k) => `<div class="${x.box ? "has" : ""}${k === i ? " on" : ""}" style="${at(x.s, x.e)}">${x.box ? "Webcam" : "None"}</div>`).join("")
-    + ED.parts.slice(1).map((x, k) => `<i class="ed-edge" data-n="${k + 1}" style="left:${edPct(x.s)}%" title="Drag to change where the part starts"></i>`).join("")
-    + `<div class="ed-out" style="${at(ED.lo, ED.start)}"></div><div class="ed-out" style="${at(ED.end, ED.hi)}"></div>`;
-  $("#edbox").innerHTML = ED.cam && b ? `<div class="camf-box" title="What the clip shows as the webcam. Drag it onto the face, pull a corner to resize it" style="left:${pc(b.x)};top:${pc(b.y)};width:${pc(b.w)};height:${pc(b.h)}">${RS}</div>` : "";
-  if (!ED.busy) $("#edpart").textContent = ED.cam ? `Part ${i + 1} of ${n} · ${b ? "drag the box onto the face, pull a corner to resize" : "no webcam"}` : "";
-  const set = (a, on) => { const x = $(`#editdlg [data-act=ed_${a}]`); if (x) x.disabled = !on; return x; };
-  set("undo", ED.past.length); set("apply", edState() !== ED.was); set("join", i > 0); set("whole", n > 1);
-  set("none", !!b)?.classList.toggle("on", !b);
+function edDraw() {        // the webcam's panel and its box on the original video, for the part under the playhead
+  const box = $("#edbox"), on = ED?.cam && S.stu.sel === "cam";
+  if (box && !on) box.innerHTML = "";
+  if (!on) return;
+  const i = ED.i = edIdx(), b = ED.parts[i].box, pc = v => v * 100 + "%", seen = ED.parts.filter(p => p.e > ED.start + .05 && p.s < ED.end - .05);
+  if (box) box.innerHTML = b ? `<div class="camf-box" title="What the clip shows as the webcam. Drag it onto the face, pull a corner to resize it" style="left:${pc(b.x)};top:${pc(b.y)};width:${pc(b.w)};height:${pc(b.h)}">${RS}</div>` : "";
+  const say = $("#edpart"); if (say && !ED.busy) say.textContent = `Part ${Math.max(0, seen.indexOf(ED.parts[i])) + 1} of ${seen.length} · ${b ? "drag the box onto the face, pull a corner to resize it" : "no webcam here"}`;
+  const set = (a, ok) => { const x = $(`#stuprops [data-act=ed_${a}]`); if (x) x.disabled = !ok; return x; };
+  set("join", i > 0); set("whole", ED.parts.length > 1); set("none", !!b)?.classList.toggle("on", !b);
   const bl = set("blur", true); bl?.classList.toggle("on", ED.hide); bl?.setAttribute("aria-pressed", String(ED.hide));
-  edPaint();
-}
-const edKeep = () => ED.past.push(edState());       // before every change, for Undo
-function edTrim(k, t) {    // the clip's new start or end, 3 to 180 seconds apart
-  t = k === "start" ? Math.max(ED.lo, ED.end - 180, Math.min(ED.end - 3, t)) : Math.min(ED.hi, ED.start + 180, Math.max(ED.start + 3, t));
-  ED[k] = Math.round(t * 100) / 100;
+  edClip();
 }
 async function edAct(a, opening) {
   if (!ED) return;
-  const ed = ED, v = $("#editdlg video"), i = edIdx(), p = ed.parts[i];
-  if (a === "close") return edClose();
-  if (a === "play") {        // from the playhead to the clip's end; at the end, from its start again
-    if (ed.still) return toast(ED_STILL, "bad");
-    if (!v.paused) return v.pause();
-    if (Math.abs(ed.t - ed.end) < .06 || ed.t > ed.hi - .1) { ed.t = ed.start; v.currentTime = ed.start - ed.off; }
-    ed.stop = ed.t < ed.end ? ed.end : ed.hi; return v.play();
+  const ed = ED, i = edIdx(), p = ed.parts[i];
+  if (a === "none" && p.box) p.box = null;
+  else if (a === "manual") {        // a box to place: where the webcam was in the part before, or its usual place
+    stuPlay(false);
+    if (!p.box) p.box = {...(ed.parts.slice(0, i).reverse().find(x => x.box && x.box.w < .9)?.box || ed.usual || {x: .72, y: .05, w: .25, h: .35})};
+    stuAfter(); return $("#edbox .camf-box")?.classList.add("look");
   }
-  if (a === "undo" && ed.past.length) [ed.start, ed.end, ed.parts, ed.hide] = JSON.parse(ed.past.pop());
-  if (a === "start" || a === "end") {
-    if (a === "start" ? ed.end - ed.t < 3 : ed.t - ed.start < 3) return toast(a === "start" ? "Move the playhead at least 3 seconds before the clip's end, then press Start here." : "Move the playhead at least 3 seconds after the clip's start, then press End here.");
-    edKeep(); edTrim(a, ed.t);
-  }
-  if (a === "none" && p.box) { edKeep(); p.box = null; }
-  if (a === "manual") {        // a box to place: where the webcam was in the part before, or its usual place
-    v.pause();
-    if (!p.box) { edKeep(); p.box = {...(ed.parts.slice(0, i).reverse().find(x => x.box && x.box.w < .9)?.box || ed.usual || {x: .72, y: .05, w: .25, h: .35})}; }
-    edDraw(); return $("#edbox .camf-box").classList.add("look");
-  }
-  if (a === "blur") { edKeep(); ed.hide = !ed.hide; }
-  if (a === "whole") { edKeep(); ed.parts = [{s: ed.lo, e: ed.hi, box: p.box}]; }
-  if (a === "join" && i) { edKeep(); ed.parts[i - 1].e = p.e; ed.parts.splice(i, 1); }
-  if (a === "split") {
-    v.pause(); const t = Math.round(ed.t * 100) / 100;
+  else if (a === "blur") ed.hide = !ed.hide;
+  else if (a === "whole") ed.parts = [{s: ed.lo, e: ed.hi, box: p.box}];
+  else if (a === "join" && i) { ed.parts[i - 1].e = p.e; ed.parts.splice(i, 1); }
+  else if (a === "split") {
+    stuPlay(false); const t = Math.round(ed.t * 100) / 100;
     if (t - p.s < .1 || p.e - t < .1) return toast("Move the playhead to where the webcam changes, then press Split.");
     if (ed.parts.length >= 30) return toast("A clip can have at most 30 parts.", "bad");
-    edKeep(); ed.parts.splice(i + 1, 0, {s: t, e: p.e, box: p.box && {...p.box}}); p.e = t; ed.t = t;
+    ed.parts.splice(i + 1, 0, {s: t, e: p.e, box: p.box && {...p.box}}); p.e = t;
   }
-  if (a === "all" || a === "part") {
+  else if (a === "all" || a === "part") {
     if (ed.busy) return;
     if (!ed.found) {            // looked for once; after that both buttons answer at once
-      const b = $(`#editdlg [data-act=ed_${a}] .ed-ic`), was = b.innerHTML; ed.busy = true; b.innerHTML = '<i class="cw-spin"></i>'; $("#edpart").textContent = "Looking for the webcam…";
-      try { const r = await send(`${ed.url}cam/find`, {start: ed.lo, end: ed.hi}); if (ED !== ed) return; ed.found = r.parts; ed.found[0].s = ed.lo; ed.found.at(-1).e = ed.hi; }      // closed meanwhile: nothing to do
-      finally { ed.busy = false; if (ED === ed) { b.innerHTML = was; edDraw(); } }
+      const say = $("#edpart"); ed.busy = true; if (say) say.textContent = "Looking for the webcam…";
+      try { const r = await send(`${ed.url}cam/find`, {start: ed.lo, end: ed.hi}); if (ED !== ed) return; ed.found = r.parts; ed.found[0].s = ed.lo; ed.found.at(-1).e = ed.hi; }      // another clip meanwhile: nothing to do
+      finally { ed.busy = false; if (ED === ed) edDraw(); }
     }
-    const n = ed.found.length;
+    const n = ed.found.length, copy = () => JSON.parse(JSON.stringify(ed.found));
+    if (opening) {              // what the clip already has, not a change to take back
+      (S.stu.found ||= {})[ed.cid + ":" + ed.version] = copy(); ed.parts = copy(); S.stu.last = JSON.stringify(S.stu.d); return stuTl();
+    }
     if (a === "all") {
-      if (!opening) edKeep(); ed.parts = JSON.parse(JSON.stringify(ed.found));
-      toast(ed.found.some(x => x.box) ? `Found ${n} part${n === 1 ? "" : "s"}. Check them, then press Apply.` : "No webcam was found in this clip. Press Manual to place it yourself.", "ok");
+      ed.parts = copy();
+      toast(ed.found.some(x => x.box) ? `Found ${n} part${n === 1 ? "" : "s"}. Check them, then press Save.` : "No webcam was found in this clip. Press Manual to place it yourself.", "ok");
     } else {                    // the place it has for most of this part
-      const here = ed.parts.includes(p) ? p : ed.parts[edIdx()], len = x => Math.min(x.e, here.e) - Math.max(x.s, here.s), seen = ed.found.filter(x => len(x) > .1), top = seen.filter(x => x.box).sort((x, y) => len(y) - len(x))[0];
+      const here = ed.parts[edIdx()], len = x => Math.min(x.e, here.e) - Math.max(x.s, here.s), seen = ed.found.filter(x => len(x) > .1), top = seen.filter(x => x.box).sort((x, y) => len(y) - len(x))[0];
       if (!top) return toast("No webcam was found in this part. Press Manual to place it yourself.");
-      edKeep(); here.box = {...top.box};
-      toast(seen.length > 1 ? "Found it. The webcam moves inside this part: split it there, or use Auto for all parts." : "Found the webcam in this part.", "ok");
+      here.box = {...top.box};
+      toast(seen.length > 1 ? "Found it. The webcam moves inside this part: split it there, or use Auto all." : "Found the webcam in this part.", "ok");
     }
   }
-  if (a === "apply") {
-    const body = ed.start !== JSON.parse(ed.was)[0] || ed.end !== JSON.parse(ed.was)[1] ? {start: ed.start, end: ed.end} : {}, r2 = x => Math.round(x * 100) / 100;
-    if (JSON.stringify(ed.parts) !== ed.wasParts) body.cam_parts = ed.parts.map(x => ({s: r2(Math.max(x.s, ed.start)), e: r2(Math.min(x.e, ed.end)), box: x.box})).filter(x => x.e - x.s >= .05);
-    if (ed.cam) body.cam_hide = ed.hide;
-    await send(`${ed.url}render`, body);
-    if (ED === ed) $("#editdlg").close();
-    toast("Making it again with your edits. Posts wait for the new version.", "ok"); await tick(); return D.jid && drawClipDlg(true);
-  }
-  edDraw();
+  else return;
+  stuAfter();
 }
-async function edClose() { if (!ED.past.length || await ask("Leave without applying?", "Your edits to this clip will be lost.", "Leave", true)) $("#editdlg").close(); }
-$("#editdlg").addEventListener("cancel", e => { if (e.target === e.currentTarget && ED?.past.length) { e.preventDefault(); edClose(); } });
-$("#editdlg").addEventListener("close", () => { ED = null; $("#editdlg").innerHTML = ""; });
-$("#editdlg").addEventListener("pointerdown", e => {
-  const el = e.target.closest(".camf-box"), tl = e.target.closest(".ed-tl"); if (!ED) return;
-  if (el) {
-    $("#editdlg video").pause(); const i = edIdx(), p = ED.parts[i], b = p.box, part = n => ({x: n.x / 100, y: n.y / 100, w: n.w / 100, h: n.h / 100}); let moved = false;
-    return boxDrag(e, el, el.closest(".ed-pic"), {x: b.x * 100, y: b.y * 100, w: b.w * 100, h: b.h * 100},
-      n => { if (!ED || !moved) return; edKeep(); p.box = part(n); edDraw(); }, {minW: 4, minH: 4, onMove: n => { moved = true; if (ED) edClip(part(n)); }});
-  }
-  if (!tl || e.button) return;
-  const r = tl.getBoundingClientRect(), edge = Number(e.target.closest(".ed-edge")?.dataset.n || 0), trim = e.target.closest(".ed-trim")?.dataset.trim; let kept = false;
-  const go = ev => {       // the playhead; or the clip's start or end, or the edge between two parts, with the playhead on it
-    if (!ED) return;
-    let t = ED.lo + (ev.clientX - r.left) / r.width * (ED.hi - ED.lo);
-    if (ev === e) return edSeek(edge ? ED.parts[edge].s : trim === "start" ? ED.start : trim ? ED.end - .04 : t);
-    if ((edge || trim) && !kept) { edKeep(); kept = true; }
-    if (trim) { edTrim(trim, t); t = trim === "start" ? ED.start : ED.end - .04; }
-    if (edge) { const a = ED.parts[edge - 1], b = ED.parts[edge]; t = Math.round(Math.max(a.s + .1, Math.min(b.e - .1, t)) * 100) / 100; a.e = b.s = t; }
-    if (edge || trim) { ED.t = t; edDraw(); }
-    edSeek(t);
-  };
-  const stop = () => { tl.removeEventListener("pointermove", go); tl.removeEventListener("pointerup", stop); tl.removeEventListener("pointercancel", stop); };
-  tl.setPointerCapture(e.pointerId); tl.addEventListener("pointermove", go); tl.addEventListener("pointerup", stop); tl.addEventListener("pointercancel", stop); go(e);
-});
-$("#editdlg").addEventListener("click", e => { if (ED && e.detail) $("#editdlg .ed-tl").focus({preventScroll: true}); });      // after a click, the keys work the timeline again, not that button
-document.addEventListener("keyup", e => { if (ED && e.key === " " && !$("#formdlg").open) e.preventDefault(); });      // Space never presses a button here (Enter does)
-document.addEventListener("keydown", e => {      // wherever the last click was: every tool's key, and the arrows for the playhead
-  if (!ED || $("#formdlg").open || e.altKey) return;
-  const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey, step = e.shiftKey ? 1 : 1 / 30;
-  const a = mod ? {z: "undo", enter: "apply"}[k] : ED_KEYS[k], to = mod ? null : {arrowleft: ED.t - step, arrowright: ED.t + step, home: ED.start, end: ED.end - .04}[k];
-  if (!a && to == null) return;
-  e.preventDefault();
-  if (to != null) edSeek(to); else if (!e.repeat) $(`#editdlg [data-act=ed_${a}]`)?.click();      // the button itself, so a tool that can't be used now does nothing
-});
+document.addEventListener("pointerdown", e => {       // the webcam's box, moved and resized on the original video
+  const el = e.target.closest("#stusrcw .camf-box"); if (!el || !ED) return;
+  stuPlay(false);
+  const p = ED.parts[edIdx()], b = p.box, part = n => ({x: n.x / 100, y: n.y / 100, w: n.w / 100, h: n.h / 100}); let moved = false;
+  boxDrag(e, el, el.closest(".stu-srcpic"), {x: b.x * 100, y: b.y * 100, w: b.w * 100, h: b.h * 100},
+    n => { if (!moved) return; p.box = part(n); stuAfter(); }, {minW: 4, minH: 4, onMove: n => { moved = true; edClip(part(n)); }});
+}, true);
 function cdCal() {
   const box = $("#cdcal"); if (!box) return;
   const m = D.cal, [g0, n] = schGrid(m, "month"), today = schKey(Date.now()), sel = schKey(S.schAdd.t), mon = new Date(m).getMonth();
@@ -7975,7 +7901,9 @@ const stuHasSong = c => !!(c?.studio?.music_file || c?.studio?.music_lib);
 const stuLayOk = c => !!(S.stu.lay && S.stu.lay.key === c?.id + ":" + c?.version && S.stu.lay.state === "ready");
 function stuDraft(c) {
   const st = c?.studio || {}, L = S.stu.lay, ok = stuLayOk(c), lk = stuLook(c), over = !!(st.over && st.words);
-  const D = {music: stuHasSong(c) ? {...STU_M0, ...(st.music || {})} : null, sounds: (st.sounds || []).map(x => ({...x})),
+  const base = edBase(jobOf(S.stu.jid), c), found = S.stu.found?.[c.id + ":" + c.version];
+  const D = {cid: c.id, start: c.start, end: c.end, cam: JSON.parse(JSON.stringify(!c.cam_parts && found || base.parts)),
+          hide: !!c.look?.cam && (c.cam_hide ?? !!c.look.cam_style?.hide), music: stuHasSong(c) ? {...STU_M0, ...(st.music || {})} : null, sounds: (st.sounds || []).map(x => ({...x})),
           effects: (st.effects || []).map(x => ({...x})), look: st.look || "none",
           own: st.own?.vol ?? st.music?.duck ?? 100, cuts: (st.cuts || []).map(x => [...x]), gaps: (st.gaps || []).map(x => [...x]),
           range: st.range && st.range[1] - st.range[0] >= 1 ? [...st.range] : null, frame: {s: 1, x: 0, y: 0, bg: "000000", ...(lk?.frame || {})},
@@ -8035,7 +7963,7 @@ function stuLook(c) {
 function stuPick(jid, cid) { S.stu.t = 0; S.stu.sheet = null; S.stu.jid = jid; S.stu.cid = cid; S.stu.lay = null; S.stu.d = stuDraft(stuCur()[1]); S.stu.sel = "video"; stuReset(); remember("studio", jid + "/" + cid, "replace"); drawStudio(true); }
 const mmss = v => `${Math.floor(v / 60)}:${String(Math.floor(v % 60)).padStart(2, "0")}`;
 const stuTc = v => `${mmss(v)}.${Math.floor((v % 1) * 10)}`;
-const stuLen = c => Math.max(0.1, c.end - c.start + (c.lead || 0));      // lead: the seconds of its peak shown first
+const stuLen = (c, D = S.stu.d) => Math.max(0.1, (D?.cid === c.id ? D.end - D.start : c.end - c.start) + (c.lead || 0));      // lead: the seconds of its peak shown first
 async function stuLib() {
   if (S.stu.lib) return S.stu.lib;
   try { S.stu.lib = await api("/api/studio/library"); } catch { S.stu.lib = {music: [], sounds: []}; }
@@ -8060,6 +7988,7 @@ function drawStudio(full) {
   const box = $("#stu"); if (!box) return;
   box.classList.remove("stu-locked"); box.querySelector(".stu-lockbar")?.remove();
   const [, c] = stuCur();
+  $("#app").classList.toggle("studio", !!c);           // an open clip: the sidebar slides away, the editor fills the screen
   if (!c) return stuGallery(box);
   if (stuViewOnly()) return stuPreview(box);
   box.dataset.gal = ""; box.dataset.pv = "";
@@ -8161,16 +8090,17 @@ function drawStudioReal(full) {
     const pb = $("#stustage .stu-busy:not(.stu-lay)");      // being made: its bar moves on
     if (pb && c.prog) { const i = $(".stu-bar0 i", pb); if (i) i.style.width = Math.round(Math.max(0.02, c.prog.p || 0) * 100) + "%";
       const t = $("b", pb); if (t) t.textContent = c.prog.step || "Being made"; const sm = $("small", pb); if (sm) sm.textContent = Math.round((c.prog.p || 0) * 100) + "%"; }
-    return;
+    stuState(); return;
   }
   const same = box.dataset.sig.split("|").slice(0, 4).join("|") === sig.split("|").slice(0, 4).join("|");
   if (box.dataset.sig && !same) { S.stu.d = stuDraft(c); stuReset(); }   // made again, or another clip: start from what's saved
   if (S.stu.last == null) stuReset();
+  if (c.status !== "queued" && c.status !== "rendering") edInit(j, c);
   if (S.stu.dl && same === false && c.status === "done" && box.dataset.sig) stuDownload(j, c);
   box.dataset.sig = sig;
   $("#stutitle").textContent = c.title || c.hook || "Untitled clip"; $("#stutitle").title = c.title || c.hook || "";
   $("#stuchip").innerHTML = `${ic("clock")}${fmt(stuLen(c))}`; $("#stulen").textContent = stuTc(stuLen(c));
-  const m = `/media/${j.id}/`, busy = c.status !== "done";
+  const m = `/media/${j.id}/`, busy = c.status === "queued" || c.status === "rendering";
   const lay = stuLayOk(c) ? S.stu.lay : null;
   const src = lay ? `${m}${esc(lay.file)}?v=${c.version}` : `${m}${stuHasWork(c) ? c.id + ".base.mp4" : esc(c.file)}?v=${c.version}`, song = stuSongUrl(j, c);
   const st = $("#stustage"), was = $("#stuv", st);
@@ -8178,14 +8108,14 @@ function drawStudioReal(full) {
     stuStop();
     st.dataset.song = song;
     st.innerHTML = `<div class="stu-frame" id="stuframe"><div class="stu-inr" id="stuin"><video id="stuv" data-src="${src}" src="${src}" poster="${m}${esc(c.cover)}?v=${c.version}" playsinline preload="auto"></video>
-      ${lay ? `<div class="stu-ov" id="stuov"><div class="stu-cap" id="stucap"></div><div id="stuhk"></div><div id="stutx"></div></div>` : ""}<div class="stu-ims" id="stuim"></div></div><i class="stu-flash" id="stuflash"></i><div class="stu-guides" id="stuguides"></div><div class="stu-selb" id="stusel" hidden><i data-rz="1" title="Drag to resize"></i></div></div>${song ? `<audio id="stua" src="${song}" preload="auto"></audio>` : ""}`;
+      ${lay ? `<div class="stu-ov" id="stuov"><div class="stu-cap" id="stucap"></div><div id="stuhk"></div><div id="stutx"></div></div>` : ""}<div class="stu-ims" id="stuim"></div></div><i class="stu-flash" id="stuflash"></i><div class="stu-guides" id="stuguides"></div><div class="stu-selb" id="stusel" hidden><i data-rz="1" title="Drag to resize"></i></div></div>${ED?.cid === c.id ? `<div class="stu-src" id="stusrcw" hidden><div class="stu-srcpic" style="--ar:${(j.width || 16) / (j.height || 9)}"><video id="stusrc" src="${ED.url}source.mp4?o=${ED.off}" preload="auto" playsinline></video><img alt="The original video at the playhead" hidden><div id="edbox"></div></div><p class="stu-srcnote" id="srcnote"></p></div><span class="stu-busy stu-pend" id="stupend" hidden></span>` : ""}${song ? `<audio id="stua" src="${song}" preload="auto"></audio>` : ""}`;
     $("#stupp").innerHTML = ic("play");
     stuWire();
   }
   $(".stu-busy:not(.stu-lay)", st)?.remove();
   if (busy) st.insertAdjacentHTML("beforeend", `<div class="stu-busy stu-pbar">${stuBar(c.prog?.step || "Being made", c.prog?.p ?? 0.02, "")}</div>`);
-  if (!busy && !stuLayOk(c)) stuLayers(j, c);
-  st.classList.toggle("prep", !busy && !stuLayOk(c) && S.stu.lay?.state !== "no");
+  if (c.status === "done" && !stuLayOk(c)) stuLayers(j, c);
+  st.classList.toggle("prep", c.status === "done" && !stuLayOk(c) && S.stu.lay?.state !== "no");
 
   stuSide(); stuProps(); stuTl(); stuState();
 }
@@ -8208,9 +8138,12 @@ async function stuLayers(j, c) {
   if (r.state === "ready" && !was) {                 // the layers are here: the draft takes in its captions and heading
     const nl = x => ({...x, words: undefined, hook: undefined, hook_at: undefined, hook_after: undefined, images: (x.images || []).filter(i => !i.camp), texts: (x.texts || []).filter(i => !i.camp)});
     const d0 = stuDraft(c2), keepDirty = S.stu.d && stuCmp(nl(S.stu.d)) !== stuCmp(nl(stuSaved(c2)));
-    S.stu.d = keepDirty ? {...S.stu.d, words: d0.words, hook: d0.hook, hook_at: d0.hook_at, hook_after: d0.hook_after,
-                           images: [...(S.stu.d.images || []), ...d0.images.filter(i => i.camp)], texts: [...(S.stu.d.texts || []), ...d0.texts.filter(i => i.camp)]} : d0;
-    stuReset(); drawStudio(true);
+    const add = D => { const L = D.start !== d0.start || D.end !== d0.end ? stuRetime(c2, d0, D.start, D.end).D : d0;
+      return {...D, words: L.words, hook: L.hook, hook_at: L.hook_at, hook_after: L.hook_after, images: [...(D.images || []), ...L.images.filter(i => i.camp)], texts: [...(D.texts || []), ...L.texts.filter(i => i.camp)]}; };
+    const again = x => JSON.stringify(add(JSON.parse(x)));
+    if (keepDirty) { S.stu.d = add(S.stu.d); S.stu.hist = (S.stu.hist || []).map(again); S.stu.fut = (S.stu.fut || []).map(again); S.stu.last = JSON.stringify(S.stu.d); }
+    else { S.stu.d = d0; stuReset(); }
+    drawStudio(true);
   } else if (r.state === "making") { stuBusyChip("Getting the layers ready", r.p ?? 0.02, r.step); stuTlProg(r.p ?? 0.02, r.step); setTimeout(() => S.view === "studio" && stuLayers(j, c), 1000); }
   else { stuBusyChip(""); $("#stustage")?.classList.remove("prep"); stuTl(); }     // no layers to be had: the clip as it is
 }
@@ -8226,9 +8159,8 @@ function stuBusyChip(t, p = 0, step = "") {
   if (el) { const i = $(".stu-bar0 i", el); if (i) i.style.width = Math.round(Math.max(0.02, Math.min(1, p)) * 100) + "%"; const s = $("small", el); if (s) s.textContent = `${Math.round(p * 100)}%${step ? " · " + step : ""}`; return; }
   st.insertAdjacentHTML("beforeend", `<div class="stu-busy stu-lay stu-pbar">${stuBar(t, p, step)}</div>`);
 }
-function stuTlProg(p, step) {      // the timeline's note while the layers are got ready: the same bar
-  const i = $("#stutime .stu-tprep .stu-bar0 i"); if (i) i.style.width = Math.round(Math.max(0.02, Math.min(1, p)) * 100) + "%";
-  const s = $("#stutime .stu-tprep small"); if (s) s.textContent = `${Math.round(p * 100)}%${step ? " · " + step : ""}`;
+function stuTlProg(p) {      // the timeline's note while the layers are got ready
+  const b = $("#stutime .stu-wait b"); if (b) b.textContent = Math.round(Math.max(0, Math.min(1, p)) * 100) + "%";
 }
 // caption groups: the words shown together, as the clip draws them (a few at a time, a new group after a pause)
 function stuGroups(words, per) {     // as the clip groups them: a few words, at most 16 letters, a new one after a pause or a sentence
@@ -8243,10 +8175,10 @@ function stuGroups(words, per) {     // as the clip groups them: a few words, at
 // The finished clip's clock. The video's own pieces (cuts, slow motion and speed-ups, gaps before a piece moved
 // later) are on the video's clock; everything else on the timeline is on the finished clip's, as the server draws
 // it (clipstudio.timeline). The timeline shows at least two minutes, zoomed all the way out.
-const STU_TMIN = 120;
+const STU_TMIN = 20;
 const stuSpd = e => e.kind === "slow" || e.kind === "fast";
 function stuMap(c, D = S.stu.d) {
-  const L = stuLen(c), keep = []; let t = 0;
+  const L = stuLen(c, D), keep = []; let t = 0;
   for (const [a, b] of [...(D.cuts || [])].sort((p, q) => p[0] - q[0])) { if (a > t + 0.01) keep.push([t, Math.min(a, L)]); t = Math.max(t, b); }
   if (L > t + 0.01) keep.push([t, L]);
   const bk = [...new Set([...(D.gaps || []).map(g => g[0]), ...(D.splits || [])])].sort((p, q) => p - q), pcs = [];
@@ -8289,7 +8221,7 @@ function stuLayout(c, P) {
 // how long the timeline is: two minutes, or more when there's more on it (it never shrinks while a clip is open)
 function stuSpan(c, m) {
   const D = S.stu.d, ends = [m.total, D.range?.[1] || 0, ...(D.texts || []).map(x => x.at + x.dur), ...(D.images || []).map(x => x.at + x.dur), ...(D.words || []).slice(-1).map(w => w.e), (D.hook_at || 0) + 1, ...D.effects.filter(e => !stuSpd(e)).map(e => e.at + e.dur), ...D.sounds.map(x => x.at + 1)];
-  const need = Math.max(STU_TMIN, Math.ceil(Math.max(...ends) * 1.25 / 10) * 10);
+  const need = Math.max(STU_TMIN, Math.ceil(Math.max(...ends) * 1.15 / 5) * 5);
   if (S.stu.Tc !== c.id) { S.stu.Tc = c.id; S.stu.T = 0; }
   return S.stu.T = Math.max(S.stu.T || 0, need);
 }
@@ -8326,7 +8258,7 @@ function stuPlay(on) {
   if (on && (stuNow() < rg[0] - 0.01 || stuNow() >= rg[1] - 0.05)) S.stu.t = rg[0];       // from the start of the part exported
   S.stu.playing = on; S.stu.wall = performance.now(); S.stu.jump = true;
   const pp = $("#stupp"); if (pp) pp.innerHTML = ic(on ? "pause" : "play");
-  if (!on) { $("#stuv")?.pause(); $("#stua")?.pause(); }
+  if (!on) { $("#stuv")?.pause(); $("#stusrc")?.pause(); $("#stua")?.pause(); }
 }
 // the panel beside the tools: what that tool offers
 function stuSide() {
@@ -8358,8 +8290,7 @@ function stuSide() {
       <div class="stu-txp">${HOOK_PRESETS.map(([name, v], i) => `<button type="button" class="stu-txb" data-act="stuaddtx" data-k="${i}" title="${esc(name)}"><span style="font-family:'pcf ${esc(v.font)}',sans-serif;color:#${v.color};${v.bg ? `background:#${v.bgc};` : ""}${v.outline ? `-webkit-text-stroke:${v.outline / 4}px #000;paint-order:stroke fill;` : ""}">${v.upper ? "TEXT" : "Text"}</span><b>${esc(name)}</b></button>`).join("")}</div>
       <h5 class="stu-h5">Heading</h5><input class="stu-in1" data-stuhook value="${esc(D.hook || "")}" maxlength="60" placeholder="The line on top of the clip">
       <h5 class="stu-h5">Captions</h5><button type="button" class="stu-cur" data-act="stusel" data-k="caps">${ic("chat")}<span><b>${gs.length} line${gs.length === 1 ? "" : "s"}</b><small>Edit the words and how they look</small></span></button>
-      <div class="stu-card"><b>Length</b><span>To make the clip longer than it is, change where it starts and ends in the clip window. To make it shorter, trim or cut it on the timeline here.</span>
-        <button class="btn sm" data-act="stuopen">${ic("scissors")}Open the clip window</button></div></div>`;
+      <div class="stu-card"><b>Length</b><span>Drag the blue handles at the two ends of the Video row, or press Start here and End here. To cut a piece out of the middle, use Split.</span></div></div>`;
     return;
   }
   if (t[0] === "stickers") {
@@ -8453,6 +8384,13 @@ function stuProps() {
   if (!S.tpl?.builtin && !S.stu.tplAsked) { S.stu.tplAsked = true; loadTpls().then(() => S.view === "studio" && stuProps()); }
   const D = S.stu.d, st = c.studio || {}, L = stuLen(c), sel = S.stu.sel, T = stuSpan(c, stuMap(c));
   const range = (k, label, min, max, step, val, f, on = "stum") => `<label class="stu-f"><span>${label}<b>${f(val)}</b></span><input type="range" min="${min}" max="${max}" step="${step}" value="${val}" data-${on}="${k}"></label>`;
+  if (sel === "cam" && ED?.cid === c.id && ED.cam) {
+    el.dataset.k = "";
+    el.innerHTML = `<div class="stu-ph"><b>Webcam</b><button class="stu-x" data-act="stusel" data-k="video" title="Done" aria-label="Done">${ic("x")}</button></div><div class="stu-scroll">
+      <p class="stu-note" id="edpart"></p><div class="ed-tools" role="toolbar" aria-label="Webcam tools">${["all", "part", "manual", "none", "whole", "blur", "split", "join"].map(edTool).join("")}</div>
+      <h5 class="stu-h5">Your clip</h5><div class="ed-clip"><div id="edclip" style="height:100%"></div></div></div>`;
+    edClipMake(); ED.capKey = null; edDraw(); return;
+  }
   if (sel === "music" && stuHasSong(c) && D.music) {
     const M = D.music;
     el.innerHTML = `<div class="stu-ph"><b>Music</b><button class="stu-x" data-act="studropmusic" title="Take the music off">${ic("trash")}</button></div><div class="stu-scroll">
@@ -8556,16 +8494,12 @@ function stuProps() {
     <div class="stu-grp"><h5>Brand kit</h5><div class="stu-chipw">${S.tpl?.builtin ? tplChip("stu_tpl", c.template, {made: !tplOf(c.template)}) : `<button type="button" class="stu-cur" data-act="stutool" data-k="style">${ic("palette")}<span><b>Brand kit</b><small>Click to change it</small></span></button>`}</div></div>
     <div class="stu-grp"><h5>On the clip</h5><dl class="stu-dl"><dt>Length</dt><dd>${fmt((D.range || [0, stuMap(c).total])[1] - (D.range || [0])[0])}</dd><dt>Music</dt><dd>${D.music ? esc(st.music_name || "Song") : "None"}</dd>
       <dt>Sounds</dt><dd>${D.sounds.length || "None"}</dd><dt>Effects</dt><dd>${D.effects.length || "None"}</dd><dt>Look</dt><dd>${esc((STU_LOOKS.find(x => x[0] === D.look) || STU_LOOKS[0])[1])}</dd></dl></div>
-    <div class="stu-grp"><h5>Change</h5><button class="btn sm" data-act="stuopen">${ic("scissors")}Text and length</button></div>
+    <div class="stu-grp"><h5>Change</h5><button class="btn sm" data-act="stuopen">${ic("sliders")}Title and post text</button></div>
     <div class="stu-grp"><h5>File</h5><a class="btn sm" href="/media/${j.id}/${esc(c.file)}?download=1">${ic("down")}Download the clip</a></div></div>`;
 }
 // the timeline: a toolbar, the ruler, and a row for each layer; click a layer to pick it, drag it to move it
 function stuTl() {
   const el = $("#stutime"), [, c] = stuCur(); if (!el || !c) return;
-  if (c.status === "done" && !stuLayOk(c) && S.stu.lay?.state !== "no") {     // the layers are being got ready: no half timeline
-    el.innerHTML = `<div class="stu-tprep"><b>Getting the clip's layers ready</b><span class="stu-bar0"><i style="width:${Math.round((S.stu.lay?.p ?? 0.02) * 100)}%"></i></span><small>${Math.round((S.stu.lay?.p ?? 0.02) * 100)}%</small><span>Its video, captions, heading and the rest, each on its own row.</span></div>`;
-    return;
-  }
   const D = S.stu.d, M = D.music, st = c.studio || {}, m = stuMap(c), T = stuSpan(c, m), pc = x => (x / T * 100).toFixed(3) + "%";
   const O = x => stuOut(m, x), OE = x => stuOut(m, x, true), rg = D.range || [0, m.total];
   const ramp = M ? `--fi:${(M.fade_in / Math.max(0.1, rg[1]) * 100).toFixed(2)}%;--fo:${(Math.min(M.fade_out, rg[1] / 2) / Math.max(0.1, rg[1]) * 100).toFixed(2)}%;--vol:${(0.25 + M.vol / 100 * 0.75).toFixed(2)}` : "";
@@ -8582,8 +8516,15 @@ function stuTl() {
     return `<button type="button" class="stu-blk fx-${e.kind}${S.stu.sel === "fx:" + i ? " on" : ""}" data-act="stusel" data-k="fx:${i}" data-drag="fx:${i}" style="${fxL.at(i)}left:${pc(a)};width:${pc(w)}"><b>${STU_FX[e.kind][0]}</b>${grips("fx:" + i)}</button>`; }).join("");
   const snd = D.sounds.map((s, i) => `<button type="button" class="stu-pin${S.stu.sel === "snd:" + i ? " on" : ""}" data-act="stusel" data-k="snd:${i}" data-drag="snd:${i}" style="left:${pc(s.at)}">${ic("play")}<b>${esc(stuSnd(s.id)?.name || s.id)}</b></button>`).join("");
   const cover = `/media/${S.stu.jid}/${esc(c.cover)}?v=${c.version}`;
+  const lead = c.lead || 0, edOk = ED?.cid === c.id;
   const pieces = m.pieces.map((x, i) => `<button type="button" class="stu-pc${S.stu.sel === "pc:" + i ? " on" : ""}" data-act="stusel" data-k="pc:${i}" data-drag="pc:${i}" style="left:${pc(x.o)};width:${pc(x.len)};background-image:url('${cover}')">
-      ${i === 0 ? `<b>${esc(c.title || c.hook || "Clip")}</b>` : ""}${grips("pc:" + i)}</button>`).join("");
+      ${i === 0 ? `<b>${esc(c.title || c.hook || "Clip")}</b>` : ""}${i === 0 && lead < 0.3 ? "" : `<i class="stu-grip l" data-grip="pc:${i}:l"></i>`}${i === m.pieces.length - 1 ? "" : `<i class="stu-grip" data-grip="pc:${i}:r"></i>`}</button>`).join("")
+    + (edOk ? `<i class="stu-len l" data-len="l" style="left:${pc(O(lead))}" title="Drag: where your clip starts"></i><i class="stu-len r" data-len="r" style="left:${pc(m.total)}" title="Drag: where your clip ends"></i>` : "");
+  const camRow = edOk && ED.cam ? (lead > 0.3 ? `<span class="stu-blk stu-camb lead" style="left:0;width:${pc(O(lead))}" title="The best moment, shown first: its webcam follows the same seconds later"><b>Peak</b></span>` : "")
+    + (D.cam || []).map((p, k) => { const a = Math.max(p.s, D.start), b = Math.min(p.e, D.end); if (b - a < 0.05) return "";
+      const x0 = O(a - D.start + lead), x1 = OE(b - D.start + lead);
+      return `<button type="button" class="stu-blk stu-camb${p.box ? "" : " off"}${S.stu.sel === "cam" ? " on" : ""}" data-act="stucampart" data-k="${k}" style="left:${pc(x0)};width:${pc(Math.max(0, x1 - x0))}"><b>${p.box ? "Webcam" : "No webcam"}</b>${k && p.s > D.start + 0.05 ? `<i class="stu-grip l" data-grip="camedge:${k}" title="Drag: where the webcam changes"></i>` : ""}</button>`; }).join("") : "";
+  const waits = D.start !== c.start || D.end !== c.end ? `<span class="stu-newlen" role="status">${ic("clock")}${(D.end - D.start).toFixed(1)} s · not saved</span>` : "";
   const lk = stuLook(c), lay = stuLayOk(c), capOff = (D.capst || lk?.cap)?.show === false;
   const cgs = lay && D.words?.length && !capOff ? stuGroups(D.words, Math.max(1, Math.min((D.capst || lk?.cap)?.per || 3, 5))) : [];
   const ca = cgs.length ? D.words[0].s : 0, cb = cgs.length ? D.words[D.words.length - 1].e : 0;
@@ -8599,8 +8540,10 @@ function stuTl() {
   const hookBlk = lay && D.hook && !hookOff ? `<button type="button" class="stu-blk stu-hkb${S.stu.sel === "hook" ? " on" : ""}" data-act="stusel" data-k="hook" data-drag="hook" style="left:${pc(ha)};width:${pc(Math.max(0.3, hb - ha))}">${ramps(hs, hb - ha)}<b>${esc(D.hook)}</b>${outs ? grips("hook:0") : `<i class="stu-grip l" data-grip="hook:0:l"></i>`}</button>` : "";
   const pcSel = S.stu.sel.startsWith("pc:") ? m.pieces[+S.stu.sel.slice(3)] : null;
   const band = `<div class="stu-band" style="left:${pc(rg[0])};width:${pc(rg[1] - rg[0])}" title="The part that's exported"><i data-band="l" title="Drag: where the finished clip starts"></i><i data-band="r" title="Drag: where the finished clip ends"></i></div>`;
-  el.innerHTML = `<div class="stu-tbar"><span class="stu-tbt">Timeline</span>
+  el.innerHTML = `<div class="stu-tbar"><span class="stu-tbt">Timeline</span>${waits}
       <button type="button" class="stu-tb" data-act="stusplit" title="Split the video at the playhead (S)">${ic("scissors")}Split</button>
+      ${edOk ? `<button type="button" class="stu-tb" data-act="stustart" title="Your clip starts at the playhead (I)">Start here</button><button type="button" class="stu-tb" data-act="stuend" title="Your clip ends at the playhead (O)">End here</button>` : ""}
+      ${edOk && ED.cam ? `<button type="button" class="stu-tb" data-act="stucam">${ic("video")}Webcam</button>` : ""}
       ${pcSel ? `<button type="button" class="stu-tb bad" data-act="stucutpc" data-k="${S.stu.sel}">${ic("trash")}Delete this part</button>` : ""}
       <i class="stu-tsep"></i>
       <button type="button" class="stu-tb" data-act="stutool" data-k="text">${ic("plus")}Text</button>
@@ -8612,6 +8555,8 @@ function stuTl() {
         <button type="button" class="stu-zb" data-act="stuzoomby" data-k="1" aria-label="Zoom in">${ic("plus")}</button></label></div>
     <div class="stu-lanes" id="stulanes"><div class="stu-lw" style="--z:${S.stu.zoom || 1}"><div class="stu-ruler" data-seek>${ticks}${band}</div>
     ${layer("video", "film", "Video", pieces, S.stu.sel === "video" || S.stu.sel.startsWith("pc:"))}
+    ${camRow ? layer("cam", "video", "Webcam", camRow, S.stu.sel === "cam") : ""}
+    ${!lay && c.status === "done" && S.stu.lay?.state !== "no" ? layer("caps", "chat", "Captions", `<span class="stu-empty stu-wait">Getting captions and heading ready: <b>${Math.round((S.stu.lay?.p ?? 0.02) * 100)}%</b></span>`) : ""}
     ${lay ? layer("caps", "chat", "Captions", caps || `<span class="stu-empty">${capOff ? "Captions are off. Turn them on in Captions, Look" : "No words heard in this clip"}</span>`, S.stu.sel === "caps" || S.stu.sel.startsWith("cap:")) : ""}
     ${lay && !hookOff ? layer("hook", "sliders", "Heading", hookBlk || `<span class="stu-empty">No heading</span>`, S.stu.sel === "hook") : ""}
     ${layer("tx", "chat", "Text", txs || `<span class="stu-empty">Add your own text from Text</span>`, S.stu.sel.startsWith("tx:"), txL.n)}
@@ -8636,7 +8581,9 @@ function stuTicks(L) {
 }
 function stuState() {
   const [, c] = stuCur(), b = $("#stuexp"), bd = $("#stuexpdl"), t = $("#stustate"); if (!c || !b) return;
-  const dirty = stuDirty(c), busy = c.status !== "done";
+  const busy = c.status === "queued" || c.status === "rendering", again = stuRemake(c), dirty = c.status === "done" ? stuDirty(c) : !!again;
+  const chip = $("#stuchip"), long = `${ic("clock")}${fmt(stuLen(c))}`; if (chip && chip.dataset.h !== long) { chip.dataset.h = long; chip.innerHTML = long; }
+  const pend = $("#stupend"); if (pend) { pend.hidden = busy || !again?.cam_parts || S.stu.sel === "cam" || JSON.stringify(again.cam_parts) === JSON.stringify(edClipParts(stuSaved(c).cam, S.stu.d.start, S.stu.d.end)); pend.textContent = "Your webcam change shows here after Save"; }
   b.disabled = busy || !dirty;
   b.innerHTML = busy && !S.stu.dl ? `<span class="tpv-spin"></span>Saving…` : `${ic("check")}Save`;
   if (bd) { bd.disabled = busy; bd.innerHTML = busy && S.stu.dl ? `<span class="tpv-spin"></span>Exporting…` : `${ic("down")}Export`; }
@@ -8660,11 +8607,12 @@ function stuStep(back) {
   if (S.stu.sel === "music" && !S.stu.d.music) S.stu.sel = "video";
   if (S.stu.sel.startsWith("pc:") && !(stuCur()[1] && stuMap(stuCur()[1]).pieces[+S.stu.sel.slice(3)])) S.stu.sel = "video";
   const tx = $("#stuside"); if (tx) tx.dataset.k = "";
+  if (ED) ED.i = -1;
   stuSide(); stuProps(); stuTl(); stuState();
 }
 const stuChanged = () => { stuMark(); stuTl(); stuState(); };
 let stuRaf;
-function stuStop() { cancelAnimationFrame(stuRaf); const a = $("#stua"); if (a) a.pause(); if (stuHear) { stuHear.pause(); stuHear = null; } }
+function stuStop() { cancelAnimationFrame(stuRaf); $("#stusrc")?.pause(); const a = $("#stua"); if (a) a.pause(); if (stuHear) { stuHear.pause(); stuHear = null; } }
 const STU_SND = {};                 // the sound effects, loaded once, played as the playhead passes them
 document.addEventListener("pointerdown", e => {
   const el = e.target.closest(".stu-gbox"); if (!el || !S.stu.d?.game_src) return;
@@ -8957,6 +8905,7 @@ addEventListener("resize", () => S.view === "studio" && stuFit());
 function stuWire() {
   const v = $("#stuv"), [, c] = stuCur(); if (!v || !c) return;
   v.onclick = () => { if (Date.now() - (S.stu.dragAt || 0) < 250) return; stuPlay(); };
+  const sv = $("#stusrc"); if (sv) sv.onerror = () => { if (ED) ED.still = true; };      // a kind of video this browser can't play: pictures
   S.stu.playing = false; $("#stupp").innerHTML = ic("play");
   cancelAnimationFrame(stuRaf);
   (function loop() {
@@ -8965,9 +8914,12 @@ function stuWire() {
     const m = stuMap(c), T = stuSpan(c, m), rg = D.range || [0, m.total], now = performance.now(), dt = Math.min(0.1, (now - (S.stu.wall || now)) / 1000);
     S.stu.wall = now;
     let t = stuNow(), seg = stuSegAt(m, t); const prev = t;
+    const ed = ED?.cid === c.id ? ED : null, lead = c.lead || 0, moved = D.start - c.start, sv = $("#stusrc");      // moved: how far the start is from the made clip's
     if (S.stu.playing) {                   // the clock moves on: with the video while it plays, on its own over a gap
-      if (seg && !seg.gap && !v.paused && !v.seeking && v.readyState >= 2) {
-        const tv = seg.o + (v.currentTime - seg.a) / seg.k;
+      const on = S.stu.src && sv ? sv : v;
+      if (seg && !seg.gap && !on.paused && !on.seeking && on.readyState >= 2) {
+        const at0 = S.stu.src && sv ? on.currentTime + (ed?.off || 0) - D.start + lead : on.currentTime >= lead ? on.currentTime - moved : on.currentTime;
+        const tv = seg.o + (at0 - seg.a) / seg.k;
         t = tv >= t - 0.05 && tv <= seg.o + seg.len + 0.1 ? Math.max(t, tv) : t + dt;
       } else t += dt;
       if (t >= rg[1]) { t = rg[1]; S.stu.t = t; stuPlay(false); }
@@ -8975,12 +8927,24 @@ function stuWire() {
     }
     const x = seg && !seg.gap ? seg.a + (t - seg.o) * seg.k : null;      // the video's moment under the playhead (none: a gap)
     v.style.visibility = x == null ? "hidden" : "";
-    if (x == null) { if (!v.paused) v.pause(); }
+    const fx = x == null ? null : x < lead ? x : x + moved;            // where that moment is in the file already made
+    const cam = !!ed?.cam && S.stu.sel === "cam", src = !!(sv && ed && x != null && x >= lead && (cam || fx < lead - 0.05 || fx > lead + c.end - c.start + 0.05));
+    S.stu.src = src;
+    const el = src ? sv : v, other = src ? v : sv, at = src ? x - lead + D.start - ed.off : fx;
+    if (sv) { $("#stusrcw").hidden = !src; if (!other.paused) other.pause(); }
+    if (x == null) { if (!el.paused) el.pause(); }
     else if (S.stu.playing) {
-      if (!v.seeking && Math.abs(v.currentTime - x) > 0.3) v.currentTime = x;
-      if (Math.abs(v.playbackRate - seg.k) > 0.01) v.playbackRate = seg.k;
-      if (v.paused) v.play().catch(() => {});
-    } else { if (!v.paused) v.pause(); if (!v.seeking && Math.abs(v.currentTime - x) > 0.03) v.currentTime = x; }
+      if (!el.seeking && Math.abs(el.currentTime - at) > 0.3) el.currentTime = at;
+      if (Math.abs(el.playbackRate - seg.k) > 0.01) el.playbackRate = seg.k;
+      if (el.paused) el.play().catch(() => {});
+    } else { if (!el.paused) el.pause(); if (!el.seeking && Math.abs(el.currentTime - at) > 0.03) el.currentTime = at; }
+    if (src) {
+      sv.volume = Math.min(1, (D.own ?? 100) / 100);
+      const note = $("#srcnote"), say = cam ? "The original video. The box is what your clip shows as the webcam." : "These seconds are new: shown from the original video. Save to see them in your clip.";
+      if (note && note.textContent !== say) note.textContent = say;
+      if (ed.still) { const im = $("#stusrcw img"), u = `${ed.url}frame.jpg?t=${(at + ed.off).toFixed(1)}`; sv.hidden = true; im.hidden = false; if (im.dataset.u !== u && now - (S.stu.imgAt || 0) > 250) { im.dataset.u = u; im.src = u; S.stu.imgAt = now; } }
+      if (cam) { if (ed.i !== edIdx()) edDraw(); else edClip(); }
+    }
     const h = $("#stuhead"); if (h) h.style.setProperty("--x", (t / T).toFixed(5));
     const ln = $("#stulanes");
     if (ln && S.stu.playing && (S.stu.zoom || 1) > 1 && h) {         // zoomed in and playing: the timeline keeps the playhead in view
@@ -9121,13 +9085,33 @@ document.addEventListener("pointerdown", e => {
     for (const o of offs.length ? offs : [0]) for (const q of P) { const d = q - (x + o); if (Math.abs(d) * pps < 8 && (!best || Math.abs(d) < Math.abs(best[0]))) best = [d, q]; }
     shown = best ? best[1] : null; return best ? x + best[0] : x;
   };
-  const hold = (mv, key) => {               // a drag: moves followed on the whole page (the timeline is drawn again as it goes)
+  const hold = (mv, key, done) => {         // a drag: moves followed on the whole page (the timeline is drawn again as it goes)
     let moved = false; e.preventDefault();
     const m = ev => { if (stuTouch.size > 1) return; if (!moved && Math.abs(ev.clientX - e.clientX) < 3) return; moved = true; shown = null; mv(ev); line(shown); };
     const up = () => { removeEventListener("pointermove", m); removeEventListener("pointerup", up); line(null);
-      if (moved) { S.stu.moved = Date.now(); if (key) S.stu.sel = key; const pr = $("#stuprops"); if (pr) pr.dataset.k = ""; stuProps(); stuChanged(); } };
+      if (moved) { S.stu.moved = Date.now(); if (key) S.stu.sel = key; const pr = $("#stuprops"); if (pr) pr.dataset.k = ""; if (ED) ED.i = -1; stuProps(); stuChanged(); done?.(); } };
     addEventListener("pointermove", m); addEventListener("pointerup", up);
   };
+  const len = e.target.closest("[data-len]"), lead = c.lead || 0;
+  if (len && ED) {                          // the clip's start or end: longer or shorter, everything on it moving along
+    const side = len.dataset.len, D0 = JSON.parse(JSON.stringify(D)), t0 = at(e); let lost = [];
+    stuPlay(false);
+    hold(ev => {
+      const dt = at(ev) - t0, r = stuRetime(c, D0, side === "l" ? stuLimit("start", D0.start + dt, D0) : D0.start, side === "r" ? stuLimit("end", D0.end + dt, D0) : D0.end);
+      S.stu.d = r.D; lost = r.lost; stuTl(); stuSeek(side === "l" ? lead : stuMap(c).total - 0.05);
+    }, null, () => stuLost(lost));
+    return;
+  }
+  if (grip?.dataset.grip.startsWith("camedge:") && ED) {      // where one webcam part ends and the next begins
+    const k = +grip.dataset.grip.slice(8), P = D.cam;
+    stuPlay(false);
+    hold(ev => {
+      const x = stuIn(m0, Math.min(m0.total - 0.01, at(ev))); if (x == null) return;
+      const s = Math.round(Math.max(P[k - 1].s + 0.1, Math.min(P[k].e - 0.1, x - lead + D.start)) * 100) / 100;
+      P[k - 1].e = P[k].s = s; stuTl(); stuSeek(stuOut(m0, s - D.start + lead) + 0.001);
+    }, "cam");
+    return;
+  }
   if (band) {                               // the part exported: its start or its end
     const side = band.dataset.band, r0 = D.range ? [...D.range] : [0, +m0.total.toFixed(2)];
     hold(ev => {
@@ -9207,18 +9191,31 @@ document.addEventListener("pointerdown", e => {
   tr.addEventListener("pointermove", to); tr.addEventListener("pointerup", up);
 });
 document.addEventListener("keydown", e => {
-  if (S.view !== "studio" || e.target.closest?.("input,textarea,select,[contenteditable]")) return;
-  const v = $("#stuv"); if (!v) return;
+  if (S.view !== "studio" || $("#formdlg").open || e.target.closest?.("input,textarea,select,[contenteditable]")) return;
+  const v = $("#stuv"); if (!v || !S.stu.d) return;
+  const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey, cam = S.stu.sel === "cam" && ED?.cam;
+  if (mod) {
+    if (k === "z") { e.preventDefault(); stuStep(!e.shiftKey); }
+    if (k === "y") { e.preventDefault(); stuStep(false); }
+    if (k === "enter") { e.preventDefault(); $("#stuexp")?.click(); }
+    return;
+  }
+  if (e.altKey) return;
   if (e.code === "Space" && !e.target.closest?.("button")) { e.preventDefault(); stuPlay(); }
+  if (k === "arrowleft" || k === "arrowright") { e.preventDefault(); stuPlay(false); stuSeek(stuNow() + (k === "arrowleft" ? -1 : 1) * (e.shiftKey ? 1 : 1 / 30)); }
+  if ((k === "i" || k === "o") && !e.repeat && ED) { e.preventDefault(); stuTrim(k === "i" ? "start" : "end"); }
+  if (cam) {                  // the webcam's own keys, while it's the thing picked
+    if (k === "delete" || k === "backspace") { e.preventDefault(); edAct("none"); }
+    else if (ED_KEYS[k] && !e.repeat) { e.preventDefault(); $(`#stuprops [data-act=ed_${ED_KEYS[k]}]`)?.click(); }
+    return;
+  }
   if ((e.key === "Delete" || e.key === "Backspace") && S.stu.sel === "hook" && S.stu.d.words) { e.preventDefault(); S.stu.d.hook = ""; S.stu.sel = "video"; stuProps(); stuChanged(); }
   if ((e.key === "Delete" || e.key === "Backspace") && S.stu.sel === "caps" && S.stu.d.capst) { e.preventDefault(); S.stu.d.capst = {...S.stu.d.capst, show: false}; S.stu.sel = "video"; stuProps(); stuChanged(); toast("Captions are off. Undo, or turn them on in Captions, Look.", "ok"); }
   if ((e.key === "Delete" || e.key === "Backspace") && S.stu.sel === "own") { e.preventDefault(); S.stu.d.own = 0; stuProps(); stuChanged(); }
   if ((e.key === "Delete" || e.key === "Backspace") && /^(fx|snd|tx|im):/.test(S.stu.sel)) { e.preventDefault(); stuAct("studel", {k: S.stu.sel}); }
   if ((e.key === "Delete" || e.key === "Backspace") && /^cap:/.test(S.stu.sel)) { e.preventDefault(); stuAct("stucapdel", {k: S.stu.sel}); }
   if ((e.key === "Delete" || e.key === "Backspace") && /^pc:/.test(S.stu.sel)) { e.preventDefault(); stuAct("stucutpc", {k: S.stu.sel}); }
-  if (e.key.toLowerCase() === "s" && !e.ctrlKey && !e.metaKey) { e.preventDefault(); stuAct("stusplit", {}); }
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); stuStep(!e.shiftKey); }
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") { e.preventDefault(); stuStep(false); }
+  if (k === "s") { e.preventDefault(); stuAct("stusplit", {}); }
 });
 document.addEventListener("input", e => {
   if (e.target.matches?.("[data-stuq]")) { S.stu.q = e.target.value; return stuListPaint(stuClips()); }
@@ -9306,6 +9303,7 @@ function stuLayerChanges(c, D) {
   if (JSON.stringify(D.game_src) !== JSON.stringify(B.game_src)) out.game_src = D.game_src;
   return Object.keys(out).length ? out : null;
 }
+const stuSpoken = D => JSON.stringify([D.words, D.hook, D.hook_at, D.hook_after]);
 // a caption's words changed: the new words share the moment the old ones were said over
 function stuCapText(i, text) {
   const [, c] = stuCur(), D = S.stu.d; if (!D.words) return;
@@ -9319,14 +9317,23 @@ async function stuAct(a, d, b) {
   const [j, c] = stuCur(), v = $("#stuv");
   if (a === "stugsel") { S.stu.gsel = [d.j, d.c]; return stuGalPaint(); }
   if (a === "stuopen") { const [jj, cc] = S.stu.gsel || []; if (jj) stuPick(jj, cc); return; }
-  if (a === "stugal") { if (c && !stuViewOnly() && stuDirty(c) && !await ask("Leave without exporting?", "Your changes to this clip aren't on it yet.", "Leave", true)) return;
+  if (a === "stugal") { if (stuIsDirty() && !await ask("Leave without exporting?", "Your changes to this clip aren't on it yet.", "Leave", true)) return;
     stuStop(); S.stu.gsel = S.stu.jid ? [S.stu.jid, S.stu.cid] : null; S.stu.jid = S.stu.cid = null; S.stu.d = null; remember("studio", "", "replace"); return drawStudio(true); }
-  if (a === "stupick") { if (d.j === S.stu.jid && d.c === S.stu.cid) return; if (c && stuDirty(c) && !await ask("Leave without exporting?", "Your changes to this clip aren't on it yet.", "Leave", true)) return; return stuPick(d.j, d.c); }
-  if (a === "stufromclip") { $("#clipdlg").close(); S.stu.open = true; S.stu.jid = d.j; S.stu.cid = d.c; S.stu.d = stuDraft(jobOf(d.j)?.clips.find(x => x.id === d.c)); S.stu.sel = "video"; return go("studio"); }
+  if (a === "stupick") { if (d.j === S.stu.jid && d.c === S.stu.cid) return; if (stuIsDirty() && !await ask("Leave without exporting?", "Your changes to this clip aren't on it yet.", "Leave", true)) return; return stuPick(d.j, d.c); }
+  if (a === "stufromclip") { $("#clipdlg").close(); if (S.view === "studio" && S.stu.jid === d.j && S.stu.cid === d.c) return;     // already open: nothing is lost
+    S.stu.open = true; S.stu.jid = d.j; S.stu.cid = d.c; S.stu.d = stuDraft(jobOf(d.j)?.clips.find(x => x.id === d.c)); S.stu.sel = "video"; return go("studio"); }
   if (a === "stusheet") return stuSheet(null);
   if (a === "stutool") { const again = S.stu.tool === d.k && S.stu.sheet === "side"; S.stu.tool = d.k; $$(".stu-tool").forEach(x => x.classList.toggle("on", x.dataset.k === d.k)); stuSide(); return stuSheet(again ? null : "side"); }
   if (a === "stumtab") { S.stu.mtab = d.k; return stuSide(); }
   if (a === "stuundo") return stuStep(true);
+  if ((a === "stustart" || a === "stuend") && ED) return stuTrim(a.slice(3));
+  if ((a === "stucam" || a === "stucampart") && c && ED) {     // the webcam picked: from the timeline's button, or one of its parts
+    if (a === "stucampart" && Date.now() - (S.stu.moved || 0) < 300) return;
+    const lead = c.lead || 0, m = stuMap(c), p = a === "stucampart" && S.stu.d.cam[+d.k];
+    S.stu.sel = "cam"; ED.i = -1;
+    stuSeek(p ? stuOut(m, Math.max(p.s, S.stu.d.start) - S.stu.d.start + lead) + 0.001 : Math.max(stuNow(), stuOut(m, lead) + 0.001));
+    stuProps(); stuTl(); stuState(); if (stuNarrow()) stuSheet("props"); return;
+  }
   if (a === "stusplit" && c) {                  // the piece under the playhead split in two there
     const x = stuNowX(), m = stuMap(c), i = m.pieces.findIndex(q => x != null && x > q.a + 0.15 && x < q.b - 0.15);
     if (i < 0) return toast("Move the playhead onto the video to split it there.", "warn");
@@ -9379,7 +9386,7 @@ async function stuAct(a, d, b) {
     S.stu.d.words.splice(S.stu.d.words.indexOf(g.ws[0]), g.ws.length); S.stu.sel = "caps"; const pr = $("#stuprops"); if (pr) pr.dataset.k = ""; stuSide(); stuProps(); return stuChanged();
   }
   if (a === "sturedo") return stuStep(false);
-  if (a === "stusel") { if (Date.now() - (S.stu.moved || 0) < 300) return; S.stu.sel = d.k; stuProps(); stuTl(); if (stuNarrow()) stuSheet("props"); return; }
+  if (a === "stusel") { if (Date.now() - (S.stu.moved || 0) < 300) return; S.stu.sel = d.k; stuProps(); stuTl(); stuState(); if (stuNarrow()) stuSheet("props"); return; }
   if (a === "stuhear") return stuListen(d.u, b);
   if (a === "stuplay") return stuPlay();
   if (a === "stuback5") return stuSeek(stuNow() - 5);
@@ -9420,6 +9427,7 @@ async function stuAct(a, d, b) {
     catch (er) { b.disabled = false; b.textContent = "Use"; toast(er.message, "bad", er.report ?? !er.status); }
     return;
   }
+  if ((a === "stustyle" || a === "studropmusic") && c && stuRemake(c)) return toast("Save your length and webcam changes first.", "warn");
   if (a === "stustyle" && c) {
     if (d.k === c.template) return;
     if (!await stuStyleOk(c, d.k)) return;
@@ -9437,15 +9445,25 @@ async function stuAct(a, d, b) {
     return;
   }
   if (a === "stuexport" && c) {
-    const dl = !!d.dl;
-    if (!stuDirty(c)) { if (dl) stuDownload(j, c); return; }        // nothing new: Export just downloads it
-    if (!await ask("Save these changes to the clip?", "The edited clip replaces the one you have everywhere: on the video's page, in posts waiting to go out, and in downloads. You can change it again here at any time.", dl ? "Save and export" : "Save")) return;
+    const dl = !!d.dl, cam = stuRemake(c);
+    if (!cam && !(c.status === "done" && stuDirty(c))) { if (dl) stuDownload(j, c); return; }        // nothing new: Export just downloads it
+    const relength = cam?.start != null, lost = relength ? stuRetime(c, stuSaved(c), S.stu.d.start, S.stu.d.end).lost : [], part = relength && S.stu.d.range;
+    const said = await askOpts("Save these changes to the clip?", (cam ? "The clip is made again with your length and webcam. " : "") + "The edited clip replaces the one you have everywhere: on the video's page, in posts waiting to go out, and in downloads. You can change it again here at any time.",
+      {ok: dl ? "Save and export" : "Save", warn: lost.length ? `The new length removes ${lost.join(", ")}.` : "",
+       checks: part ? [{k: "whole", label: "Export the whole new length", sub: `You had set it to export only ${stuTc(part[0])} to ${stuTc(part[1])}.`, checked: true}] : []});
+    if (!said) return;
+    if (said.checks.whole) S.stu.d.range = null;
+    const kept = stuSavedAt(c, S.stu.d), mine = c.status === "done" && (cam ? stuStudio(S.stu.d) !== stuStudio(kept) : stuDirty(c));
     b.disabled = true; S.stu.dl = dl;
-    const D = S.stu.d, body = {music: D.music, sounds: D.sounds, effects: D.effects, look: D.look, cuts: D.cuts, gaps: D.gaps || [], range: D.range || null, own: {vol: D.own ?? 100}, texts: (D.texts || []).map(({camp, ...x}) => x),
+    const D = S.stu.d, body = !mine ? null : {music: D.music, sounds: D.sounds, effects: D.effects, look: D.look, cuts: D.cuts, gaps: D.gaps || [], range: D.range || null, own: {vol: D.own ?? 100}, texts: (D.texts || []).map(({camp, ...x}) => x),
       images: (D.images || []).map(({camp, ...x}) => x),
       ...(D.words ? {over: true, words: D.words, hook: {text: D.hook || "", at: D.hook_at || 0, after: D.hook_after ?? 4}, layers: stuLayerChanges(c, D)} : {})};
-    try { const r = await send(`/api/jobs/${encodeURIComponent(j.id)}/clips/${encodeURIComponent(c.id)}/studio`, body);
-      const i = S.jobs.findIndex(y => y.id === j.id); if (i >= 0) S.jobs[i] = r; toast(dl ? "Saving. The download starts when it's ready." : "Saving. The clip updates in a few seconds.", "ok"); drawStudio(true); tick(); }
+    if (cam && body && !c.studio?.over && !body.layers && stuSpoken(D) === stuSpoken(kept))      // captions untouched: the re-make draws them, for the whole new length
+      for (const k of ["over", "words", "hook", "layers"]) delete body[k];
+    const url = `/api/jobs/${encodeURIComponent(j.id)}/clips/${encodeURIComponent(c.id)}/`;
+    try { const r = cam ? await send(url + "render", {...cam, ...(body ? {studio: body} : {})}) : await send(url + "studio", body);
+      const i = S.jobs.findIndex(y => y.id === j.id); if (i >= 0) S.jobs[i] = r;
+      toast(dl ? "Saving. The download starts when it's ready." : cam ? "Making it again with your edits. Posts wait for the new version." : "Saving. The clip updates in a few seconds.", "ok"); drawStudio(true); tick(); }
     catch (er) { S.stu.dl = false; toast(er.message, "bad", er.report ?? !er.status); stuState(); }
   }
 }
@@ -9953,7 +9971,6 @@ document.addEventListener("click", async e => {
     if (a === "cdwhysave") { await cdRate(-1, $("#clipdlg [data-rnote]")?.value.trim()); return toast("Thanks. PeakCut will learn from this.", "ok"); }
     if (a === "cdhook") { if (d.v === jobOf(D.jid)?.clips.find(x => x.id === D.cid)?.hook) return;
       await send(`/api/jobs/${D.jid}/clips/${D.cid}/render`, {hook: d.v}); toast("Making it again with this big text. Posts wait for the new version.", "ok"); await tick(); return drawClipDlg(true); }
-    if (a === "edopen") return edOpen();
     if (a.startsWith("ed_")) return await edAct(a.slice(3));
     if (a === "cdremake") { const v = $("#cd_tpl")?.value; if (!v) return;
       await send(`/api/jobs/${D.jid}/clips/${D.cid}/render`, {template: v}); toast("Making it again in this style. Posts wait for the new version.", "ok"); await tick(); return drawClipDlg(true); }

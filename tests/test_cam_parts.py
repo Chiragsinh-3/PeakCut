@@ -213,6 +213,21 @@ with ctx.as_user(auth.local_user().id):
 render.render_clip, jobs._auto_cam = made, real_auto
 check("the first time a clip is made its webcam is found, used and kept; after that it is the person's to change", asked == [1] and one["cam_parts"] == [P(101, 107, BOX)] and seen[-1] == seen[-2] == [P(1, 7, BOX)], str(seen[-2:]))
 check("an empty list goes back to one webcam for the whole clip", sent([]) == 200 and one["cam_parts"] == [])
+one.update(start=101.0, end=107.0, studio={}, status="done", heard={"a": 100.0, "b": 108.0, "lang": "en", "words": [{"w": "Early", "s": 100.2, "e": 100.6}, {"w": "Hello", "s": 101.5, "e": 101.9}]})
+one.pop("lead", None)
+mine = {"over": True, "words": [{"w": "Mine", "s": 1.5, "e": 1.9}]}
+r = web.post(url + "/render", json={"start": 100.0, "studio": mine}, headers=H)
+got = [(w["w"], w["s"]) for w in one["studio"].get("words") or []]
+check("one Save: what the page sends with a new length is already placed, and is kept as sent", r.status_code == 200 and got == [("Mine", 1.5)], f"{r.status_code} {got}")
+one.update(start=101.0, end=107.0, status="done", studio={"over": True, "words": [{"w": "Mine", "s": 0.5, "e": 0.9}]})
+jobs.request_render(j["id"], "clip01", {"start": 100.0})     # not through the page's route: that allows only so many in a few minutes
+got = [(w["w"], w["s"]) for w in one["studio"].get("words") or []]
+check("a longer clip moves the saved Studio work along, and the added seconds get captions", got == [("Early", 0.2), ("Mine", 1.5)], str(got))
+one.update(start=101.0, end=107.0, status="done", studio={"texts": [{"text": "keep", "at": 1, "dur": 1}, {"text": "past", "at": 5, "dur": 1}], "range": [0, 6]})
+one.pop("lead", None)
+jobs.request_render(j["id"], "clip01", {"end": 104.0})
+left = [t["text"] for t in one["studio"].get("texts") or []]
+check("a shorter end takes away what no longer fits, and the exported part ends with the clip", left == ["keep"] and one["studio"].get("range") == [0, 3.0], f"{left} {one['studio'].get('range')}")
 src.unlink()
 check("without the original video, the page is told in plain words", web.post(url + "/cam/find", json={}, headers=H).status_code == 400 and web.get(url + "/frame.jpg?t=102").status_code == 404
       and web.get(url + "/source.mp4").status_code == 404)

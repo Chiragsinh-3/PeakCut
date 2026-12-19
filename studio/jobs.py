@@ -608,6 +608,14 @@ def request_render(jid, cid, changes: dict):
         new["cam_parts"] = clean_cam_parts(changes["cam_parts"], new["start"], new["end"])
     if "cam_hide" in changes:                         # the small webcam inside the game: blurred, or left as it is
         new["cam_hide"] = changes["cam_hide"] is True
+    if isinstance(changes.get("studio"), dict):       # the Studio's one Save: its own edits go in with the re-make
+        from . import clipstudio
+        body = dict(changes["studio"])
+        lay = body.pop("layers", None)
+        kept = {k: v for k, v in (clip.get("studio") or {}).items() if k not in clipstudio.SETTINGS}
+        new["studio"] = {**kept, **clipstudio.clean(body, new)}      # the page has moved it to the new start and end
+        if lay:
+            studio_look(new, lay)
     if new.get("style") not in render.STYLES:
         new["style"] = DEFAULTS["style"]
     if new.get("layout") not in render.LAYOUTS:
@@ -618,9 +626,15 @@ def request_render(jid, cid, changes: dict):
     old_start, old_end = clip["start"], clip["end"]
     clip.update(new, status="queued")
     clip.pop("draft", None)
-    if clip.get("studio") and (old_start != clip["start"] or old_end != clip["end"]):
+    if clip.get("studio") and not isinstance(changes.get("studio"), dict) and (old_start != clip["start"] or old_end != clip["end"]):
         from . import clipstudio                   # the Studio's work kept: everything moved for the new start
         clip["studio"] = clipstudio.shift(clip, clip["start"] - old_start, clip["end"] - clip["start"] + (clip.get("lead") or 0))
+        if clip["studio"].get("over") and clip["studio"].get("words"):     # the Studio draws the captions: added seconds need theirs
+            a, b, lead = clip["start"], clip["end"], clip.get("lead") or 0
+            clip["studio"]["words"] = sorted(clip["studio"]["words"] + [
+                {"w": w["w"], "s": round(w["s"] - a + lead, 3), "e": round(min(w["e"], b) - a + lead, 3)}
+                for w in clip_words(job, clip) if a <= w["s"] < b and not old_start <= w["s"] < old_end], key=lambda w: w["s"])
+    clip.pop("studio_error", None)
     st = clip.get("studio") or {}
     if "hook" in changes and st.get("over"):       # the big text changed here: the Studio's heading says it too
         st["hook"] = {**(st.get("hook") or {}), "text": clip.get("hook") or ""}

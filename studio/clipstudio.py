@@ -191,13 +191,16 @@ def shift(clip, d, dur) -> dict:
     st = dict(clip.get("studio") or {})
     raw = {k: json.loads(json.dumps(st[k])) for k in SETTINGS if k in st}
 
+    # how long the finished clip can run: pieces moved apart and slow motion make it longer than the video in it
+    end = dur + sum(g for _, g in raw.get("gaps") or []) + sum(e["dur"] for e in raw.get("effects") or [] if e["kind"] == "slow")
+
     def span(x):                                   # a thing with a start and a length: moved, cut at the new start
         a, lo = mv(x["at"]), floor(x["at"])
         x["dur"], x["at"] = x.get("dur", 0) + min(0.0, a - lo), max(lo, a)
         return x
     for k in ("texts", "images", "effects"):
-        raw[k] = [span(x) for x in raw.get(k) or [] if mv(x["at"]) + x.get("dur", 0) > floor(x["at"]) + 0.3]
-    raw["sounds"] = [dict(x, at=mv(x["at"])) for x in raw.get("sounds") or [] if mv(x["at"]) >= floor(x["at"])]
+        raw[k] = [span(x) for x in raw.get(k) or [] if mv(x["at"]) + x.get("dur", 0) > floor(x["at"]) + 0.3 and mv(x["at"]) < end]
+    raw["sounds"] = [dict(x, at=mv(x["at"])) for x in raw.get("sounds") or [] if floor(x["at"]) <= mv(x["at"]) < end]
     raw["words"] = [dict(w, s=max(floor(w["s"]), mv(w["s"])), e=w["e"] - d if w["s"] >= lead else w["e"])
                     for w in raw.get("words") or [] if w["s"] < lead or w["e"] - d > lead + 0.05]
     if raw.get("hook"):
@@ -205,7 +208,7 @@ def shift(clip, d, dur) -> dict:
     raw["cuts"] = [[max(floor(a), mv(a)), mv(b)] for a, b in raw.get("cuts") or [] if mv(b) > max(floor(a), mv(a))]
     raw["gaps"] = [[mv(a), g] for a, g in raw.get("gaps") or [] if mv(a) >= floor(a)]
     if raw.get("range"):
-        a, b = max(floor(raw["range"][0]), mv(raw["range"][0])), mv(raw["range"][1])
+        a, b = max(floor(raw["range"][0]), mv(raw["range"][0])), min(end, mv(raw["range"][1]))
         raw["range"] = [a, b] if b - a >= 1 else None
     for k in SETTINGS:
         st.pop(k, None)
