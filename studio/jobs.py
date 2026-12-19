@@ -693,15 +693,20 @@ def clip_words(job, clip) -> list:
 
 
 def find_cam_parts(job, clip, start=None, end=None) -> list:
-    """Where the webcam is in each part of a clip, found on this machine (facecam.parts). Not saved. start, end
-    (seconds of the video): a wider stretch to look at, as the edit screen can make the clip longer."""
+    """Where the webcam is in each part of a clip, found on this machine (facecam.parts). The person's own webcam
+    choice (cam_parts) is not changed here. start, end (seconds of the video): a wider stretch to look at, as the edit
+    screen can make the clip longer. The last answer is kept on the clip, so opening it again doesn't search again."""
     src, off = kept_source(job, clip)
     ok = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)     # noqa: E731
     start, end = (max(off, start), end) if ok(start) and ok(end) and 0 < end - start <= 300 else (clip["start"], clip["end"])
-    got = facecam.parts(src, max(0.0, start - off), end - off, MAX_CAM_PARTS)
-    if not got:
-        raise ValueError("Couldn't look for the webcam in this clip. Set it by hand instead.")
-    return [dict(p, s=round(p["s"] + off, 2), e=round(p["e"] + off, 2)) for p in got]
+    kept = clip.get("cam_found") or {}
+    if kept.get("span") != [start, end]:
+        got = facecam.parts(src, max(0.0, start - off), end - off, MAX_CAM_PARTS)
+        if not got:
+            raise ValueError("Couldn't look for the webcam in this clip. Set it by hand instead.")
+        kept = clip["cam_found"] = {"span": [start, end], "parts": [dict(p, s=round(p["s"] + off, 2), e=round(p["e"] + off, 2)) for p in got]}
+        save(job)
+    return [dict(p) for p in kept["parts"]]
 
 
 def clean_hashtags(v) -> list:
