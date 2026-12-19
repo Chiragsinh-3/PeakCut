@@ -2489,6 +2489,7 @@ h1,h2,h3{letter-spacing:-.022em}
 :where(input:not([type=checkbox],[type=radio],[type=file],[type=range]),select,textarea){transition:border-color .18s var(--ease),box-shadow .18s var(--ease)}
 :where(input:not([type=checkbox],[type=radio],[type=file],[type=range]),select,textarea):focus{box-shadow:var(--ring)}
 .composer-input input:focus{box-shadow:none}
+.lp-ask input:focus,.lc-ask input:focus{box-shadow:none}.lp-ask:focus-within,.lc-ask:focus-within{border-color:var(--brand);box-shadow:var(--ring)}
 .composer{border-radius:var(--r-xl);box-shadow:var(--shadow-1);transition:border-color .2s var(--ease),box-shadow .2s var(--ease),background-color .2s var(--ease)}
 .composer:has(#url:focus){box-shadow:var(--ring)}
 .composer-input input,.composer-input input:focus{border-radius:var(--r-xl) var(--r-xl) 0 0}
@@ -3717,14 +3718,14 @@ const WN_VER = "2026-12-12";                 // the same string as config.RELEAS
 const WN_TITLE = "New in PeakCut";
 // post: only shown to people who can post from PeakCut yet
 const WN = [
-  {ic: "radio", art: "tl", t: "Live timeline and Pause AI", tag: "New", d: "Mark any part of a live stream and clip it. Pause AI stops its checks while the stream keeps recording."},
-  {ic: "bulb", art: "ask", t: "Tell AI what to clip", tag: "New", d: "Say which moments you want, in your own words. On videos and on live streams."},
+  {ic: "radio", art: "tl", t: "Live timeline and Pause AI", tag: "New", live: 1, d: "Mark any part of a live stream and clip it. Pause AI stops its checks while the stream keeps recording."},
+  {ic: "bulb", art: "ask", t: "Tell AI what to clip", tag: "New", d: "Say which moments you want, in your own words."},
   {ic: "sliders", art: "kits", t: "12 new styles and moving headings", tag: "New", d: "Headings can slide, bounce, tilt and have rounded corners. Put a plain colour behind the video."},
   {ic: "scissors", art: "trim", t: "Re-trim in seconds", d: "Small changes to a clip's start or end are ready almost at once, with more room to make it longer."},
   {ic: "eye", art: "auto", t: "Auto style", d: "Pick Auto and the AI picks the style that suits each video."},
   {ic: "chat", art: "lang", t: "Headings in your captions' language", d: "Translated captions get a translated heading. Bolder fonts for Urdu and Hindi."},
 ];
-const wnList = () => WN.filter(x => !x.post || !postSoon());
+const wnList = () => WN.filter(x => (!x.post || !postSoon()) && (!x.live || !ONLY_YT));
 const WN_ART = {
   styles: `<div class="wa-phones"><i class="wa-ph"><b class="wa-cap a">THIS IS</b></i><i class="wa-ph mid"><b class="wa-hook">BIG MOMENT</b><b class="wa-cap b">INSANE</b></i><i class="wa-ph"><b class="wa-cap c">no way</b></i></div>`,
   play: `<div class="wa-phones"><i class="wa-ph play"><span class="wa-tri"></span><b class="wa-cap a">WAIT</b><span class="wa-bar"><i></i></span></i></div>`,
