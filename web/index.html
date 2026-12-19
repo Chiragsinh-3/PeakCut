@@ -2377,6 +2377,7 @@ dialog:not([open]):empty{box-shadow:none;border-color:transparent;background:tra
 .stu-hear svg{width:12px;height:12px}.stu-hear:hover,.stu-hear.on{background:var(--brand);color:var(--on-brand)}
 .stu-lrow:not(:hover):not(.on) .stu-hear{background:var(--muted)}
 .stu-use{height:26px;padding:0 11px;border:0;border-radius:7px;background:var(--muted);font-size:12px;font-weight:700;color:var(--text);transition:background-color .15s ease,color .15s ease}
+.stu-fav{width:26px;height:26px;flex:none;border:0;border-radius:7px;background:none;font-size:15px;color:var(--faint)}.stu-fav:hover{color:var(--text)}.stu-fav[aria-pressed=true]{color:var(--brand-deep)}
 .stu-use:hover{background:var(--brand);color:var(--on-brand)}
 .stu-sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .stu-sb{display:flex;align-items:center;gap:6px;padding:5px;border-radius:9px;background:var(--muted);min-width:0}
@@ -7330,7 +7331,7 @@ document.addEventListener("change", e => { const k = e.target.dataset?.stugf; if
 // ================================================================ Studio
 // A made clip edited further: background music for now. The clip plays as it came out of the clipper (its plain
 // copy once the Studio has worked on it), the song plays beside it in the browser, and Export draws it on the server.
-S.stu ||= {jid: null, cid: null, q: "", tool: "clips", sel: "video", d: null, lib: null, mtab: "library"};
+S.stu ||= {jid: null, cid: null, q: "", tool: "clips", sel: "video", d: null, lib: null, mtab: ""};
 const STU_M0 = {vol: 35, duck: 100, at: 0, fade_in: 0.5, fade_out: 1.5};
 // the tools down the left, as an editor has them
 const STU_TOOLS = [["clips", "film", "Clips"], ["text", "chat", "Text"], ["style", "palette", "Brand kit"], ["music", "radio", "Music"], ["sounds", "play", "Sounds"],
@@ -7691,6 +7692,8 @@ function stuPlay(on) {
   const pp = $("#stupp"); if (pp) pp.innerHTML = ic(on ? "pause" : "play");
   if (!on) { $("#stuv")?.pause(); $("#stusrc")?.pause(); $("#stua")?.pause(); }
 }
+// songs saved with the star, in this browser
+const stuSaves = () => { try { return JSON.parse(localStorage.getItem("saved_songs")) || []; } catch { return []; } };
 // the panel beside the tools: what that tool offers
 function stuSide() {
   const el = $("#stuside"), [j, c] = stuCur(); if (!el || !c) return;
@@ -7746,22 +7749,27 @@ function stuSide() {
   }
   const lib = S.stu.lib;
   if (t[0] === "music") {
-    const st = c.studio || {}, mt = S.stu.mtab;
-    const tabs = `<div class="stu-seg"><button type="button" data-act="stumtab" data-k="library" aria-pressed="${mt === "library"}">Library</button><button type="button" data-act="stumtab" data-k="upload" aria-pressed="${mt === "upload"}">Upload</button></div>`;
+    const st = c.studio || {}, saved = stuSaves(), mt = S.stu.mtab || (saved.length ? "saved" : "library");
+    const top = el.querySelector(".stu-scroll")?.scrollTop || 0, was = el.querySelector("[data-act=stumtab][aria-pressed=true]")?.dataset.k;
+    const tabs = `<div class="stu-seg"><button type="button" data-act="stumtab" data-k="saved" aria-pressed="${mt === "saved"}">Saved</button><button type="button" data-act="stumtab" data-k="library" aria-pressed="${mt === "library"}">Library</button><button type="button" data-act="stumtab" data-k="upload" aria-pressed="${mt === "upload"}">Upload</button></div>`;
     const now = stuHasSong(c) ? `<button type="button" class="stu-song${S.stu.sel === "music" ? " on" : ""}" data-act="stusel" data-k="music">${ic("radio")}<span><b title="${esc(st.music_name || "Song")}">${esc(st.music_name || "Song")}</b><small>${mmss(st.music_dur || 0)} · on this clip</small></span></button>` : "";
     let body;
     if (mt === "upload") body = `<label class="stu-up">${ic("up")}<b>${st.music_file ? "Replace the song" : "Upload a song"}</b><span>MP3, M4A or WAV, up to 40 MB</span><input type="file" accept="audio/*" hidden data-stumusic></label>
       <p class="stu-note">Use music you have the right to post. Platforms mute or take down clips with music they don't allow.</p>`;
     else if (!lib) body = `<p class="stu-none">Loading the library…</p>`;
     else {
-      const moods = [...new Set(lib.music.map(x => x.mood))];
-      body = moods.map(md => `<h5 class="stu-h5">${esc(md)}</h5>` + lib.music.filter(x => x.mood === md).map(x => `<div class="stu-lrow${st.music_lib === x.id ? " on" : ""}">
+      const list = mt === "saved" ? lib.music.filter(x => saved.includes(x.id)) : lib.music;
+      const row = x => { const on = saved.includes(x.id); return `<div class="stu-lrow${st.music_lib === x.id ? " on" : ""}">
           <button type="button" class="stu-hear" data-act="stuhear" data-u="${esc(x.url)}" aria-label="Listen to ${esc(x.name)}">${ic("play")}</button>
           <span class="stu-ln"><b>${esc(x.name)}</b><small>${mmss(x.dur || 0)}</small></span>
-          ${st.music_lib === x.id ? `<em>In use</em>` : `<button type="button" class="stu-use" data-act="stulibmusic" data-k="${esc(x.id)}">Use</button>`}</div>`).join("")).join("")
+          <button type="button" class="stu-fav" data-act="stufav" data-k="${esc(x.id)}" aria-pressed="${on}" aria-label="Save ${esc(x.name)}" title="${on ? "Remove from Saved" : "Save"}">${on ? "★" : "☆"}</button>
+          ${st.music_lib === x.id ? `<em>In use</em>` : `<button type="button" class="stu-use" data-act="stulibmusic" data-k="${esc(x.id)}">Use</button>`}</div>`; };
+      body = (list.length ? [...new Set(list.map(x => x.mood))].map(md => `<h5 class="stu-h5">${esc(md)}</h5>` + list.filter(x => x.mood === md).map(row).join("")).join("")
+        : `<p class="stu-none">No saved songs yet. Press ☆ on a song in Library.</p>`)
         + `<p class="stu-note">Free for anyone to use, even in paid work (CC0). <a href="https://opengameart.org" target="_blank" rel="noopener">From OpenGameArt</a>.</p>`;
     }
     el.innerHTML = `${head()}<div class="stu-scroll">${now}${tabs}${body}</div>`;
+    if (was === mt) el.querySelector(".stu-scroll").scrollTop = top;      // saving or using a song stays where you were
     return;
   }
   if (t[0] === "sounds") {
@@ -8758,6 +8766,8 @@ async function stuAct(a, d, b) {
   if (a === "stusheet") return stuSheet(null);
   if (a === "stutool") { const again = S.stu.tool === d.k && S.stu.sheet === "side"; S.stu.tool = d.k; $$(".stu-tool").forEach(x => x.classList.toggle("on", x.dataset.k === d.k)); stuSide(); return stuSheet(again ? null : "side"); }
   if (a === "stumtab") { S.stu.mtab = d.k; return stuSide(); }
+  if (a === "stufav") { const f = stuSaves(); S.stu.mtab ||= b.closest("#stuside").querySelector("[data-act=stumtab][aria-pressed=true]").dataset.k;
+    try { localStorage.setItem("saved_songs", JSON.stringify(f.includes(d.k) ? f.filter(x => x !== d.k) : [...f, d.k])); } catch {} return stuSide(); }
   if (a === "stuundo") return stuStep(true);
   if ((a === "stustart" || a === "stuend") && ED) return stuTrim(a.slice(3));
   if ((a === "stucam" || a === "stucampart") && c && ED) {     // the webcam picked: from the timeline's button, or one of its parts

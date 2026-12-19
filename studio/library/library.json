@@ -13,7 +13,7 @@
   {
    "id": "8-bit-bossa",
    "name": "8-bit bossa",
-   "mood": "Chill",
+   "mood": "8-bit",
    "file": "music/8-bit-bossa.mp3",
    "dur": 59.6,
    "by": "joth",
@@ -138,6 +138,206 @@
    "dur": 55.4,
    "by": "subspaceaudio",
    "source": "https://opengameart.org/content/12-music-loops",
+   "license": "CC0"
+  },
+  {
+   "id": "8-bit-battle",
+   "name": "8-bit battle",
+   "mood": "8-bit",
+   "file": "music/8-bit-battle.mp3",
+   "dur": 26.6,
+   "by": "Wolfgang_",
+   "source": "https://opengameart.org/content/8-bit-battle-loop",
+   "license": "CC0"
+  },
+  {
+   "id": "8-bit-victory",
+   "name": "8-bit victory",
+   "mood": "8-bit",
+   "file": "music/8-bit-victory.mp3",
+   "dur": 53.3,
+   "by": "Wolfgang_",
+   "source": "https://opengameart.org/content/8-bit-victory-loop",
+   "license": "CC0"
+  },
+  {
+   "id": "8-bit-boss",
+   "name": "8-bit great boss",
+   "mood": "8-bit",
+   "file": "music/8-bit-boss.mp3",
+   "dur": 75.0,
+   "by": "Spring Spring",
+   "source": "https://opengameart.org/content/great-boss",
+   "license": "CC0"
+  },
+  {
+   "id": "boss-fight",
+   "name": "Boss fight",
+   "mood": "8-bit",
+   "file": "music/boss-fight.mp3",
+   "dur": 71.6,
+   "by": "subspaceaudio",
+   "source": "https://opengameart.org/content/4-chiptunes-adventure",
+   "license": "CC0"
+  },
+  {
+   "id": "stage-one",
+   "name": "Stage one",
+   "mood": "8-bit",
+   "file": "music/stage-one.mp3",
+   "dur": 41.1,
+   "by": "subspaceaudio",
+   "source": "https://opengameart.org/content/4-chiptunes-adventure",
+   "license": "CC0"
+  },
+  {
+   "id": "stage-two",
+   "name": "Stage two",
+   "mood": "8-bit",
+   "file": "music/stage-two.mp3",
+   "dur": 56.0,
+   "by": "subspaceaudio",
+   "source": "https://opengameart.org/content/4-chiptunes-adventure",
+   "license": "CC0"
+  },
+  {
+   "id": "stage-select",
+   "name": "Stage select",
+   "mood": "8-bit",
+   "file": "music/stage-select.mp3",
+   "dur": 21.3,
+   "by": "subspaceaudio",
+   "source": "https://opengameart.org/content/4-chiptunes-adventure",
+   "license": "CC0"
+  },
+  {
+   "id": "happy-adventure",
+   "name": "Happy adventure",
+   "mood": "8-bit",
+   "file": "music/happy-adventure.mp3",
+   "dur": 46.7,
+   "by": "TinyWorlds",
+   "source": "https://opengameart.org/content/happy-adventure-loop",
+   "license": "CC0"
+  },
+  {
+   "id": "summer-park",
+   "name": "Summer park",
+   "mood": "8-bit",
+   "file": "music/summer-park.mp3",
+   "dur": 44.0,
+   "by": "Scribe",
+   "source": "https://opengameart.org/content/summer-park-8bit-tune-loop",
+   "license": "CC0"
+  },
+  {
+   "id": "title-screen",
+   "name": "Title screen",
+   "mood": "8-bit",
+   "file": "music/title-screen.mp3",
+   "dur": 21.9,
+   "by": "Joth",
+   "source": "https://opengameart.org/content/8bit-title-screen",
+   "license": "CC0"
+  },
+  {
+   "id": "mechanical-complex",
+   "name": "Mechanical complex",
+   "mood": "8-bit",
+   "file": "music/mechanical-complex.mp3",
+   "dur": 75.0,
+   "by": "HydroGene",
+   "source": "https://opengameart.org/content/8-bit-mechanical-complex",
+   "license": "CC0"
+  },
+  {
+   "id": "raspberry-jam",
+   "name": "Raspberry jam",
+   "mood": "Funk",
+   "file": "music/raspberry-jam.mp3",
+   "dur": 75.0,
+   "by": "congusbongus",
+   "source": "https://opengameart.org/content/raspberry-jam",
+   "license": "CC0"
+  },
+  {
+   "id": "funked-up",
+   "name": "Funked up",
+   "mood": "Funk",
+   "file": "music/funked-up.mp3",
+   "dur": 66.1,
+   "by": "Joth",
+   "source": "https://opengameart.org/content/funked-up",
+   "license": "CC0"
+  },
+  {
+   "id": "funky-jam",
+   "name": "Funky jam",
+   "mood": "Funk",
+   "file": "music/funky-jam.mp3",
+   "dur": 75.0,
+   "by": "omfgdude",
+   "source": "https://opengameart.org/content/funky-hip-hop-lofi-jam",
+   "license": "CC0"
+  },
+  {
+   "id": "cute-bass",
+   "name": "Cute bass",
+   "mood": "Funk",
+   "file": "music/cute-bass.mp3",
+   "dur": 75.0,
+   "by": "Pro Sensory",
+   "source": "https://opengameart.org/content/cute-bass",
+   "license": "CC0"
+  },
+  {
+   "id": "jazzy-blues",
+   "name": "Jazzy blues",
+   "mood": "Chill",
+   "file": "music/jazzy-blues.mp3",
+   "dur": 52.6,
+   "by": "LushoGames",
+   "source": "https://opengameart.org/content/jazzy-blues",
+   "license": "CC0"
+  },
+  {
+   "id": "mustard-bossa",
+   "name": "Which mustard",
+   "mood": "Chill",
+   "file": "music/mustard-bossa.mp3",
+   "dur": 75.0,
+   "by": "congusbongus",
+   "source": "https://opengameart.org/content/which-brand-of-mustard-shall-i-buy",
+   "license": "CC0"
+  },
+  {
+   "id": "lofi-hip-hop",
+   "name": "Lo-fi hip hop",
+   "mood": "Chill",
+   "file": "music/lofi-hip-hop.mp3",
+   "dur": 75.0,
+   "by": "omfgdude",
+   "source": "https://opengameart.org/content/lofi-hip-hop",
+   "license": "CC0"
+  },
+  {
+   "id": "chill-lofi",
+   "name": "Chill lo-fi",
+   "mood": "Chill",
+   "file": "music/chill-lofi.mp3",
+   "dur": 75.0,
+   "by": "omfgdude",
+   "source": "https://opengameart.org/content/chill-lofi-inspired",
+   "license": "CC0"
+  },
+  {
+   "id": "japanese-lofi",
+   "name": "Japanese lo-fi",
+   "mood": "Chill",
+   "file": "music/japanese-lofi.mp3",
+   "dur": 75.0,
+   "by": "pickentcode",
+   "source": "https://opengameart.org/content/japanese-lofi-hiphop-track",
    "license": "CC0"
   }
  ],
