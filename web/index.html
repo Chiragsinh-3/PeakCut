@@ -124,7 +124,6 @@ code{font:11px/1.6 var(--code)}
 ::selection{background:var(--brand-line)}
 :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-corner{background:transparent}::-webkit-scrollbar-thumb{background:var(--line-3);border-radius:999px;border:3px solid var(--bg)}
-
 /* ---------- frame: a dark rail on the left, the work on white */
 .app{display:grid;grid-template-columns:236px minmax(0,1fr);height:100vh}
 .side{background:var(--frame);color:var(--frame-text);display:flex;flex-direction:column;height:100vh;padding:14px 0 10px;min-width:0}
@@ -160,7 +159,6 @@ img.avatar{object-fit:cover}
 .chprev span{font-size:12px;color:var(--dim)}
 .chprev.bad{background:var(--bad-soft);border-color:transparent;color:var(--bad);font-size:13px}
 .chprev .sk{width:120px}
-
 main{background:var(--bg);height:100vh;overflow-y:auto;min-width:0;scrollbar-gutter:stable}
 .topbar{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:12px 32px;min-height:64px;border-bottom:1px solid var(--line)}
 .topbar .titles{flex:1;min-width:0;overflow:hidden}
@@ -188,7 +186,6 @@ main{background:var(--bg);height:100vh;overflow-y:auto;min-width:0;scrollbar-gut
 .content{padding:28px 32px 96px;max-width:1320px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .grow{flex:1}
-
 /* banners: one line under the top bar, marked on the left, never a coloured slab */
 #vbanner:empty{display:none}
 .vb{display:flex;align-items:center;gap:12px;margin:16px 32px 0;max-width:1256px;padding:9px 10px 9px 14px;border:1px solid var(--line-2);border-left:3px solid var(--brand);border-radius:var(--r);background:var(--bg);font-size:14px}
@@ -210,7 +207,6 @@ main{background:var(--bg);height:100vh;overflow-y:auto;min-width:0;scrollbar-gut
 .updbar{height:4px;border-radius:2px;background:var(--line);overflow:hidden}
 .updbar i{display:block;height:100%;width:0;background:var(--brand);transition:width .8s ease}
 .updbox small{display:block;margin-top:12px;font:400 11px var(--mono);color:var(--faint)}
-
 /* ---------- collapsed sidebar */
 .app.mini{grid-template-columns:64px minmax(0,1fr)}
 .app.mini .side-head{flex-direction:column;padding:2px 0 16px}
@@ -222,7 +218,6 @@ main{background:var(--bg);height:100vh;overflow-y:auto;min-width:0;scrollbar-gut
 .nav-item.on .sb-soft{color:var(--frame-text)}
 .sb-dot{margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--brand);flex:none}.sb-dot.ok{background:#3DDC97}
 .app.mini .sb-soft,.app.mini .sb-dot{display:none}
-
 /* ---------- buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;padding:0 13px;border-radius:var(--r);border:1px solid var(--line-2);background:var(--bg);color:var(--text);cursor:pointer;text-decoration:none;white-space:nowrap;font-weight:550;font-size:14px}
 .btn svg{width:16px;height:16px}
@@ -237,7 +232,6 @@ main{background:var(--bg);height:100vh;overflow-y:auto;min-width:0;scrollbar-gut
 .btn.lg{height:44px;padding:0 20px;font-size:15px}
 .btn:disabled{opacity:.45;cursor:default;pointer-events:none}
 .btn.primary:disabled{opacity:1;background:var(--hover);border-color:var(--hover);color:var(--faint)}
-
 /* ---------- fields */
 :where(input:not([type=checkbox],[type=radio],[type=file],[type=range]),select,textarea){width:100%;height:38px;padding:0 11px;background:var(--bg);border:1px solid var(--line-2);border-radius:var(--r);min-width:0;outline:none;transition:border-color .15s ease}
 :where(input:not([type=checkbox],[type=radio],[type=file],[type=range]),select,textarea):hover{border-color:var(--line-3)}
@@ -261,7 +255,6 @@ label.ck input{accent-color:var(--brand);margin:0}
 .fields.narrow{max-width:420px;grid-template-columns:1fr}
 #cform{max-width:900px}
 .span{grid-column:1/-1}
-
 /* ---------- sections: a heading and a hairline, not a box */
 .card{border-top:1px solid var(--line-2);padding:20px 0 32px}
 .card>h2,.card-head h2{font-size:17px;font-weight:650;color:var(--brand-ink)}
@@ -297,7 +290,6 @@ label.ck input{accent-color:var(--brand);margin:0}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 a.lnk{color:var(--brand-ink);text-decoration:underline;text-decoration-color:var(--line-3);text-underline-offset:3px;font-weight:550}
-
 /* ---------- home: the composer first, then what happened */
 .start{margin-bottom:40px}
 .start h2{font-size:26px;font-weight:700;color:var(--brand-ink);line-height:1.2}
@@ -354,7 +346,6 @@ a.lnk{color:var(--brand-ink);text-decoration:underline;text-decoration-color:var
 .addrow{display:flex;align-items:center;gap:8px;width:100%;height:38px;padding:0 10px;border:1px dashed var(--line-2);border-radius:var(--r);background:transparent;color:var(--dim);font-size:13px;font-weight:500;cursor:pointer}
 .addrow svg{width:15px;height:15px}
 .addrow span{margin-left:auto;font:400 11px var(--mono);color:var(--faint)}
-
 /* dropdowns: a dark panel, edged with a hairline instead of a shadow */
 .pick{position:relative}
 .pick .car{width:12px;height:12px;transition:transform .15s ease}
@@ -373,7 +364,6 @@ img.av{object-fit:cover}
 .pick-opt[aria-selected=true] .tick{visibility:visible}
 .pick-opt[aria-selected=true]{color:#fff}
 .pick-opt .ph{font-size:11px;color:var(--frame-dim);margin-left:6px}
-
 /* options: groups edged with hairlines */
 .og{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .ob{border:1px solid var(--line);border-radius:var(--r);padding:12px;min-width:0}
@@ -394,20 +384,7 @@ img.av{object-fit:cover}
 .tiles3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .tile-o{display:flex;flex-direction:column;gap:6px;padding:5px 5px 7px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--dim);font-size:12px;font-weight:500;cursor:pointer;text-align:center}
 .tile-o[aria-pressed=true]{border-color:var(--brand);color:var(--brand-ink);font-weight:600}
-.cap-prev{height:52px;border-radius:var(--r-sm);background:var(--frame);display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;font-size:14px;line-height:1;color:#fff;letter-spacing:0;-webkit-text-stroke:1px #000;paint-order:stroke fill}
-.cap-prev b{font-weight:inherit}
-.lay-prev{height:52px;border-radius:var(--r-sm);background:var(--frame);display:grid;place-items:center}
-.lay-prev .ph{position:relative;width:27px;height:46px;border-radius:3px;overflow:hidden;background:#4A3428}
 .cpg-note{margin:8px 0 0;font-size:12.5px;line-height:1.45;color:var(--dim)}
-.lay-prev .ph::before{content:"";position:absolute;inset:0;background:linear-gradient(160deg,#B4643A,#5E3A2A);filter:blur(3px);opacity:.75}
-.lay-prev .ph i{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:16px;background:linear-gradient(135deg,var(--brand),var(--brand-light))}
-.lay-prev.zoom .ph i{left:-6px;right:-6px;height:24px}
-.lay-prev.crop .ph i,.lay-prev.left .ph i,.lay-prev.right .ph i,.lay-prev.gameplay .ph i{left:0;right:0;top:0;height:100%;transform:none}
-.lay-prev.left .ph i{background:linear-gradient(90deg,var(--brand-light),var(--brand) 45%,#5E3A2A)}
-.lay-prev.right .ph i{background:linear-gradient(270deg,var(--brand-light),var(--brand) 45%,#5E3A2A)}
-.lay-prev.fit .ph{background:#000}.lay-prev.fit .ph::before{display:none}
-.lay-prev.split .ph i{top:0;height:22px;transform:none}
-.lay-prev.split .ph::before{inset:24px 0 0 0;filter:none;opacity:1;background:linear-gradient(135deg,var(--brand-light),var(--brand))}
 .seg{display:flex;gap:3px;border:1px solid var(--line);border-radius:var(--r);padding:3px}
 .seg button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px;border:0;border-radius:var(--r-sm);background:transparent;color:var(--dim);font-size:13px;font-weight:500;cursor:pointer}
 .seg button small{font-size:11px;font-weight:400;color:var(--faint)}
@@ -417,7 +394,6 @@ img.av{object-fit:cover}
 .range label{flex:1;display:flex;align-items:center;gap:6px;background:var(--muted);border-radius:var(--r);padding:0 10px;height:42px;font-size:12px;color:var(--dim);min-width:0}
 .range input,.range input:focus{flex:1;min-width:0;height:38px;border:0;background:transparent;padding:0;font:500 14px var(--mono);color:var(--brand-ink);-moz-appearance:textfield}
 .range>svg{width:14px;height:14px;color:var(--faint);flex:none}
-
 /* ---------- live counts in a row, split by hairlines */
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line-2);margin-bottom:0}
 .tiles.five{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -468,7 +444,6 @@ img.av{object-fit:cover}
 .ai-stats div{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line)}
 .ai-stats b{order:2;font:500 13px var(--mono);color:var(--brand-ink)}
 .ai-stats span{order:1;font-size:13px;color:var(--dim)}
-
 /* ---------- settings */
 .set-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px;align-items:start}
 .set-nav{position:sticky;top:84px;display:flex;flex-direction:column;border-left:1px solid var(--line)}
@@ -561,11 +536,8 @@ a.ai-link{text-decoration:none}
 .ai-check.ok{color:var(--good)}.ai-check.bad{color:var(--bad);font-weight:500}
 .ai-link{padding:0;border:0;background:none;color:var(--brand-deep);font:inherit;font-weight:600;cursor:pointer;transition:color .15s ease}
 .ai-link:hover,.ai-link:focus-visible{color:var(--brand-ink)}
-.ai-form{display:grid;gap:18px;max-width:560px}
-.ai-form .with,.stor-change .with{display:flex;gap:8px}.ai-form .with input,.stor-change .with input{flex:1;min-width:0}
-.ai-form .hint{font-size:12px;font-weight:400;color:var(--dim)}
-.ai-form .hint a,.appsetup a{color:var(--brand-deep);font-weight:600}
-.ai-state{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.stor-change .with{display:flex;gap:8px}.stor-change .with input{flex:1;min-width:0}
+.appsetup a{color:var(--brand-deep);font-weight:600}
 .prof{display:flex;align-items:center;gap:14px;margin-bottom:18px}
 .prof-pic{width:52px;height:52px;font-size:20px;border-radius:50%;object-fit:cover;color:#fff}
 .prof b{display:block;font-size:16px;color:var(--brand-ink)}.prof span{font-size:13px;color:var(--dim)}
@@ -611,7 +583,6 @@ a.ai-link{text-decoration:none}
 .savebar>span{flex:1;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500}
 .savebar>span svg{width:16px;height:16px;color:var(--brand)}
 .savebar .btn.ghost{color:var(--frame-text)}
-
 /* ---------- videos and their clips */
 .job{border-top:1px solid var(--line-2);padding-top:20px;margin-bottom:36px}
 .job-head{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
@@ -638,7 +609,6 @@ a.ai-link{text-decoration:none}
 .making.bad{animation:none;color:var(--bad);background:var(--bad-soft)}
 .clip-body{padding:9px 0 0;display:flex;flex-direction:column;gap:3px;flex:1}
 .hook{font-weight:650;font-size:13px;line-height:1.35;color:var(--brand-ink)}
-.ttl{color:var(--dim);font-size:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .clip-foot{display:flex;gap:2px;align-items:center;margin-top:auto;padding-top:6px;min-width:0}
 .selck{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:var(--r);cursor:pointer;flex:none}
 .selck input{width:15px;height:15px;accent-color:var(--brand);cursor:pointer;margin:0}
@@ -650,7 +620,6 @@ a.ai-link{text-decoration:none}
 #selbar .btn{background:transparent;color:var(--frame-text);border-color:var(--frame-3)}
 #selbar .btn.primary{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
 #selbar .btn.danger{color:#FF9A8F;border-color:rgba(255,154,143,.4)}
-
 /* ---------- live: a dark monitor panel */
 .stream{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(250px,1fr);gap:16px;background:var(--frame);border-radius:var(--r-lg);padding:12px;margin-bottom:28px;color:var(--frame-text)}
 .stream .player{position:relative;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:#000}
@@ -724,7 +693,6 @@ a.ai-link{text-decoration:none}
 .said{font-size:13px;color:var(--frame-dim);height:76px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
 .said div:last-child{color:var(--frame-text)}
 .livecard .err{color:#FF9A9F}
-
 /* ---------- tables and logs */
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse}
@@ -742,7 +710,6 @@ td.num .sub{font-size:11px}
 .hbar-row .top span:last-child{color:var(--dim);font:400 11px var(--mono);white-space:nowrap}
 .hbar-row .track{height:6px;background:var(--line);border-radius:2px;overflow:hidden}
 .hbar-row .track i{display:block;height:100%;background:var(--brand)}
-
 /* ---------- dialogs, toasts, menus */
 dialog{border:1px solid var(--line-2);background:var(--bg);color:var(--text);border-radius:var(--r-lg);padding:0;max-width:calc(100vw - 32px)}
 .dlg{padding:22px;width:450px;max-width:100%;display:flex;flex-direction:column;gap:14px}
@@ -816,7 +783,6 @@ dialog{border:1px solid var(--line-2);background:var(--bg);color:var(--text);bor
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:2px;margin:8px 0 6px;cursor:pointer;background:linear-gradient(90deg,var(--brand) 0 var(--p,5%),var(--line) var(--p,5%) 100%)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;border:4px solid var(--brand)}
 input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:#fff;border:4px solid var(--brand)}
-
 @keyframes pulse{50%{opacity:.3}}
 .wait{pointer-events:none;cursor:progress;animation:pulse .9s .15s infinite}
 @keyframes rise{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
@@ -824,7 +790,6 @@ input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:50%;bac
 @keyframes shim{to{background-position:-220% 0}}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes fadein{from{opacity:0}}
-
 /* ---------- Live now: find a streamer, clip them 24/7 */
 .dz-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:26px}
 .dz-search{position:relative;display:block;flex:1;min-width:240px;max-width:520px}
@@ -872,41 +837,6 @@ input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:50%;bac
 .gta-sk .dz-sk{height:64px;margin-bottom:6px}
 @media (max-width:640px){.gta-th{width:84px}.gta-row{flex-wrap:wrap}.gta-row .btn{width:100%;justify-content:center}}
 .upd-card svg{width:14px;height:14px;flex:none;color:var(--dim)}
-.upd-page{max-width:860px}
-.upd-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:8px}
-.upd-head .k{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--brand-deep)}
-.upd-head h2{margin:4px 0 4px;font-size:24px;font-weight:800;color:var(--brand-ink)}
-.upd-head p{margin:0;font-size:14px;color:var(--dim);max-width:600px;line-height:1.55}
-.upd-list{display:flex;flex-direction:column}
-.upd-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:16px;align-items:start;padding:18px 0;border-bottom:1px solid var(--line)}
-.upd-row:last-child{border-bottom:0}
-.upd-ic{width:40px;height:40px;border-radius:var(--r);background:var(--brand-soft);color:var(--brand-deep);display:grid;place-items:center}
-.upd-ic svg{width:19px;height:19px}
-.upd-row h3{margin:0 0 4px;font-size:16px;font-weight:700;color:var(--brand-ink)}
-.upd-row h3 em{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--brand-deep);background:var(--brand-soft);border-radius:var(--r-sm);padding:2px 6px;margin-left:8px;vertical-align:2px}
-.upd-row p{margin:0;font-size:14px;line-height:1.6;color:var(--dim)}
-.upd-ba{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:10px 0 0}
-.upd-ba span{display:inline-flex;align-items:flex-start;gap:7px;max-width:100%;padding:5px 12px 5px 9px;border-radius:var(--r);font-size:13px;line-height:1.45;font-weight:500}
-.upd-ba span svg{flex:none;width:13px;height:13px;margin-top:2.5px}
-.upd-ba .was{background:var(--bad-soft);color:var(--bad)}
-.upd-ba .now{background:var(--good-soft);color:var(--good)}
-.upd-row ul{margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.6;color:var(--text)}
-.upd-res{text-align:right;min-width:96px}
-.upd-res strong{display:block;font-size:20px;font-weight:800;color:var(--brand-ink);white-space:nowrap}
-.upd-res span{font-size:12px;color:var(--faint)}
-.upd-dlg{width:760px;max-width:100%;padding:0;gap:0}
-.upd-dlg .upd-top{padding:24px 28px 18px;border-bottom:1px solid var(--line)}
-.upd-dlg .upd-top .k{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--brand-deep)}
-.upd-dlg .upd-top h2{margin:6px 0 4px;font-size:22px}
-.upd-dlg .upd-top p{margin:0;font-size:14px;color:var(--dim)}
-.upd-dlg .upd-body{padding:4px 28px;max-height:min(58vh,520px);overflow:auto}
-.upd-dlg .upd-row{padding:14px 0;grid-template-columns:36px minmax(0,1fr) auto}
-.upd-dlg .upd-ic{width:36px;height:36px}
-.upd-dlg .upd-row h3{font-size:15px}
-.upd-dlg .upd-row p{font-size:13.5px}
-.upd-dlg .dlg-foot{padding:14px 28px;border-top:1px solid var(--line);margin:0}
-@media (max-width:640px){.upd-row{grid-template-columns:36px minmax(0,1fr)}.upd-res{grid-column:2;text-align:left;display:flex;align-items:baseline;gap:6px}
-  .upd-dlg .upd-top,.upd-dlg .upd-body,.upd-dlg .dlg-foot{padding-left:18px;padding-right:18px}}
 .dz-head h3{display:flex;align-items:center;gap:9px;font-size:19px;font-weight:800;color:var(--brand-ink)}
 .dz-head p{font-size:13.5px;color:var(--dim);margin-top:2px}
 .dz-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -931,7 +861,6 @@ input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:50%;bac
 .fp-out{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3}
 /* nothing is ever laid over the player: Twitch pauses a covered player and shows its play screen instead. Its own
    controls work (sound, pause, full screen). */
-.fp-top{display:flex;align-items:center;gap:11px;min-width:0}
 .fp-av{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--live);background:var(--muted);display:grid;place-items:center;font-weight:800;color:var(--brand-ink)}
 .fp-who{flex:1;min-width:0}
 .fp-who b{display:block;font-size:17px;font-weight:800;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1043,7 +972,6 @@ input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:50%;bac
 .pick-head{margin:4px 10px 6px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--frame-dim)}
 @media (max-width:640px){.cp-grid{grid-template-columns:1fr}}
 /* ---------- Campaigns on Home, and a creator's Campaign tab */
-.cp-home{grid-template-columns:repeat(4,minmax(0,1fr))}
 .home-wrap{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:0 36px;align-items:start}
 .home-side{position:sticky;top:16px;padding-left:24px;border-left:1px solid var(--line)}
 .hs-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
@@ -1058,17 +986,12 @@ input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:50%;bac
 .hs-t b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hs-t span{font:11.5px var(--mono);color:var(--dim)}.hs-t em{font-style:normal;color:var(--text)}
 @media (max-width:1100px){.home-wrap{grid-template-columns:1fr}.home-side{position:static;padding:20px 0 0;border-left:0;border-top:1px solid var(--line);margin-top:24px}}
-.cp-home .cp-about{display:none}
 .cp-acts .cp-new{flex:1;min-width:0;justify-content:center}
-@media (max-width:1180px){.cp-home{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:640px){.cp-home{grid-template-columns:1fr}.cp-home .cp:nth-child(n+3),.cp-home .dz-sk:nth-child(n+3){display:none}}
-.cp-acts .cp-has{background:var(--muted);color:var(--dim);border-color:transparent;cursor:default}
-.cp-acts .cp-has svg{color:var(--good)}
 /* campaign colours: a solid for dots, a very light tint for backgrounds, a line for borders */
 .cc0{--cc:#FF8B33}.cc1{--cc:#1E9E8A}.cc2{--cc:#7C5CE0}.cc3{--cc:#E0527A}.cc4{--cc:#3B82D6}.cc5{--cc:#6B9A2F}
 /* each creator's tint is mixed from their colour and the page, so it works on light and dark themes */
 .cc0,.cc1,.cc2,.cc3,.cc4,.cc5{--cc-bg:color-mix(in srgb,var(--cc) 7%,var(--bg));--cc-line:color-mix(in srgb,var(--cc) 27%,var(--bg))}
-.cdot,.cchip i,.campbar .cb-l i{width:9px;height:9px;border-radius:50%;background:var(--cc,#CFC6C0);flex:none;display:inline-block}
+.cchip i,.campbar .cb-l i{width:9px;height:9px;border-radius:50%;background:var(--cc,#CFC6C0);flex:none;display:inline-block}
 .cchip{display:inline-block;height:22px;line-height:20px;padding:0 9px;margin-right:8px;border-radius:var(--r-sm);background:var(--bg);border:1px solid var(--cc-line);color:var(--text);font-size:12px;font-weight:600;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
 .cchip i{margin-right:6px}
 .lc-tags{display:flex;align-items:center;gap:8px;min-width:0}
@@ -1088,80 +1011,16 @@ input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:50%;bac
 .campbar .pick-btn svg:first-child{color:var(--cc,var(--brand));width:16px;height:16px}
 .campbar .tpc-btn .tpm{width:16px;border-radius:var(--r-sm)}
 .campbar .tpc-btn .pv small{font-size:11px}
-.campbar .cb-h{flex:1;min-width:140px}
 @media (max-width:640px){.campbar{gap:6px;font-size:13px}.campbar .pick-btn,.campbar .tpc-btn{height:36px;font-size:13px}}
 /* a creator's campaigns */
-.cmp-row{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--bg);overflow:clip;transition:border-color .15s ease}
-.cmp-row+.cmp-row{margin-top:10px}
-.cmp-row[open]{border-color:var(--cc-line)}
-.cmp-row summary{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;list-style:none;transition:background-color .15s ease}
-.cmp-row summary:hover{background:var(--muted)}
-.cmp-row[open] summary{background:var(--cc-bg)}
-.cmp-row summary::-webkit-details-marker{display:none}
 .cmp-badge{flex:none;width:38px;height:38px;border-radius:var(--r);background:var(--cc);display:grid;place-items:center;overflow:hidden;color:#fff;font-weight:700;font-size:15px}
 .cmp-badge img,.cmp-badge video{width:100%;height:100%;object-fit:cover}
-.cmp-id{flex:1;min-width:0}
-.cmp-id b{display:block;font-size:14.5px;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cmp-id span{display:block;font-size:12.5px;color:var(--dim);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cmp-use{flex:none;display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:999px;background:var(--cc-bg);border:1px solid var(--cc-line);font-size:12px;font-weight:700;color:var(--text)}
-.cmp-use i{width:7px;height:7px;border-radius:50%;background:var(--cc)}
-.cmp-caret{flex:none;display:grid;place-items:center;color:var(--faint)}
-.cmp-caret svg{width:14px;height:14px;transition:transform .15s ease}
-.cmp-row[open] .cmp-caret svg{transform:rotate(180deg)}
-.cmp-open{border-top:1px solid var(--cc-line)}
-.cmp-grid{display:grid;grid-template-columns:232px minmax(0,1fr);gap:28px;padding:20px}
 .cmp-side{position:sticky;top:88px;align-self:start;display:flex;flex-direction:column;align-items:center;gap:10px}
 .cmp-side small{font-size:12px;color:var(--faint);text-align:center;line-height:1.45}
-.cmp-sec+.cmp-sec{border-top:1px solid var(--line);margin-top:18px;padding-top:18px}
-.cmp-sec h4{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:13.5px;font-weight:700;color:var(--brand-ink)}
-.cmp-sec h4 svg{width:16px;height:16px;color:var(--cc)}
-.cmp-sec>p.help{margin:0 0 12px;font-size:12.5px}
-.cmp-text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.55;color:var(--text);margin:0;max-height:96px;overflow:auto;padding:10px 12px;background:var(--muted);border-radius:var(--r)}
-.cmp-text.none{color:var(--faint)}
-.cmp-line{font-size:12px;color:var(--dim);line-height:1.5;margin:8px 0 0}
-.cmp-line:empty{display:none}
-.cmp-look{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 18px;align-items:start}
-.cmp-logo{display:flex;align-items:center;gap:12px;grid-column:1/-1}
-.cmp-logo .cmp-prev{width:52px;height:52px;border-radius:var(--r);flex:none}
-.cmp-logo .row{gap:6px}
-.cmp-logo .btn img{width:18px;height:18px;border-radius:50%;object-fit:cover}
-.cmp-k{font-size:12px;font-weight:600;color:var(--dim);margin-bottom:7px;display:block}
-.posbox{position:relative;width:58px;height:103px;border-radius:var(--r);background:#1B1512;flex:none}
-.posbox button{position:absolute;width:16px;height:16px;border-radius:var(--r-sm);border:0;padding:0;background:#4A3F39;cursor:pointer;transition:background-color .15s ease}
-.posbox button:hover{background:#8A7A70}
-.posbox button.on{background:var(--cc)}
-.posbox .p-tl{left:6px;top:6px}.posbox .p-tc{left:21px;top:6px}.posbox .p-tr{right:6px;top:6px}
-.posbox .p-bl{left:6px;bottom:20px}.posbox .p-bc{left:21px;bottom:20px}.posbox .p-br{right:6px;bottom:20px}
-.posbox .p-full{left:6px;right:6px;top:30px;height:36px;width:auto;border-radius:var(--r-sm);font-size:9.5px;font-weight:700;color:#C9BCB3}
-.posbox .p-full.on{color:#fff}
-.cmp-lookf{display:flex;flex-direction:column;gap:12px;min-width:0}
 .segs{display:inline-flex;gap:2px;padding:3px;background:var(--muted);border-radius:var(--r)}
 .segs button{height:28px;padding:0 12px;border:0;border-radius:var(--r-sm);background:transparent;color:var(--dim);font-size:12.5px;font-weight:600;cursor:pointer;transition:background-color .15s ease,color .15s ease}
 .segs button:hover{color:var(--text)}
 .segs button.on{background:var(--bg);color:var(--brand-ink);outline:1px solid var(--line)}
-.cmp-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
-.cmp-rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}
-.rbox{display:flex;flex-direction:column;gap:4px;padding:9px 11px 8px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);transition:border-color .15s ease}
-.rbox:focus-within{border-color:var(--brand)}
-.rbox span{font-size:11.5px;color:var(--faint);font-weight:600}
-.rbox div{display:flex;align-items:baseline;gap:4px}
-.rbox input,.rbox input:focus{width:100%;min-width:0;height:26px;padding:0;border:0;outline:0;background:transparent;font-size:18px;font-weight:700;color:var(--brand-ink);-moz-appearance:textfield}
-.rbox input::-webkit-inner-spin-button{display:none}
-.rbox i{font-style:normal;font-size:12px;color:var(--faint)}
-.cmp-styles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.cmp-styles button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px 8px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);font-size:12px;font-weight:600;color:var(--dim);cursor:pointer;transition:border-color .15s ease,background-color .15s ease}
-.cmp-styles button:hover{background:var(--muted)}
-.cmp-styles button.on{border-color:var(--cc);background:var(--cc-bg);color:var(--text)}
-.cmp-styles .cap-prev{background:#1B1512;border-radius:var(--r-sm);padding:4px 8px;font-size:13px;color:#fff}
-textarea.cmp-focus{min-height:64px;resize:vertical;line-height:1.5}
-.cmp-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:12px 20px;border-top:1px solid var(--line);background:var(--bg)}
-.cmp-foot .grow{flex:1}
-.cmp-saved{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--good);margin-right:4px}
-.cmp-saved svg{width:14px;height:14px}
-.cmp-saved.busy{color:var(--faint)}
-.cmp-colors{display:inline-flex;gap:6px;align-items:center}
-.cmp-colors button{width:18px;height:18px;border-radius:50%;border:2px solid #fff;outline:1px solid var(--line);background:var(--cc);cursor:pointer;padding:0}
-.cmp-colors button.on{outline:2px solid var(--cc)}
 /* the preview: a 1080x1920 clip drawn to scale, so the logo, text and captions sit where the real clip puts them */
 .ph9{position:relative;width:100%;max-width:232px;aspect-ratio:9/16;border-radius:var(--r-lg);overflow:hidden;background:#0E0B0A;container-type:inline-size;outline:6px solid #1B1512;outline-offset:-1px;margin:6px}
 .ph9 .pv-fill{position:absolute;inset:0;background:radial-gradient(120% 60% at 50% 50%,#3A2E28 0%,#16110F 70%)}
@@ -1200,28 +1059,15 @@ textarea.cmp-focus{min-height:64px;resize:vertical;line-height:1.5}
 .dlg.start h3{font-size:12px;font-weight:700;color:var(--faint);text-transform:uppercase;letter-spacing:.04em;margin:6px 0 0}
 .st-change{background:none;border:0;padding:0;color:var(--brand-deep);font-weight:600;font-size:12.5px;cursor:pointer}
 .st-change:hover{color:var(--brand)}
-@media (max-width:900px){.cmp-grid{grid-template-columns:1fr;gap:20px;padding:16px}.cmp-side{position:static;display:grid;grid-template-columns:168px minmax(0,1fr);grid-auto-rows:min-content;column-gap:18px;row-gap:8px;align-items:start}.cmp-side .ph9{grid-row:1/span 3;margin:6px 0}.cmp-side .pv-post{max-width:none;margin-top:6px}.cmp-side small{text-align:left}}
-@media (max-width:480px){.cmp-side{display:flex;flex-direction:column;align-items:center}.cmp-side small{text-align:center}.ph9{max-width:200px}.cmp-look{gap:14px}.cmp-rules{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rbox{padding:8px 9px 7px}.rbox input{font-size:16px}.cmp-styles{grid-template-columns:repeat(3,minmax(0,1fr))}.cmp-foot{padding:12px 16px}.cmp-foot .grow{flex-basis:100%;order:2}.cmp-foot .primary{order:3;flex:1;justify-content:center}}
-.cmp-pickhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.cmp-pickhead h2{margin:0;font-size:15px;font-weight:600;color:var(--brand-ink)}
-.cmp-pickhead .help{margin:4px 0 0;max-width:560px}
-.cmp-pickhead .row{flex-wrap:nowrap}
-input.cmp-q{width:220px;height:34px}
-.cmp-all{display:flex;justify-content:center;margin-top:12px}
-.cpr-list{display:flex;flex-direction:column}
+@media (max-width:900px){.cmp-side{position:static;display:grid;grid-template-columns:168px minmax(0,1fr);grid-auto-rows:min-content;column-gap:18px;row-gap:8px;align-items:start}.cmp-side .ph9{grid-row:1/span 3;margin:6px 0}.cmp-side .pv-post{max-width:none;margin-top:6px}.cmp-side small{text-align:left}}
+@media (max-width:480px){.cmp-side{display:flex;flex-direction:column;align-items:center}.cmp-side small{text-align:center}.ph9{max-width:200px}}
 .cpr{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
 .cpr:first-child{border-top:0}
 .cpr img,.cpr-none{width:72px;aspect-ratio:16/9;object-fit:cover;border-radius:var(--r-sm);flex:none;background:var(--muted)}
-.cpr-id{flex:1;min-width:0}
-.cpr-id b{display:block;font-size:14px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cpr-id span{display:block;font-size:12.5px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
-.cpr .cp-has{background:var(--muted);color:var(--dim);border-color:transparent;cursor:default}
-.cpr .cp-has svg{color:var(--good)}
-.cpr-sk{height:46px;margin:6px 0;border-radius:var(--r)}
 .cp-acts .cp-new{flex:1;min-width:0;justify-content:center}
 .dlg.camp{width:560px}
 .dlg.camp textarea{min-height:150px;line-height:1.5}
-@media (max-width:640px){.cpr img,.cpr-none{width:56px}.cpr>a.btn{display:none}.cmp-pickhead .row{width:100%}input.cmp-q{flex:1;width:auto}.cmp-foot .grow{flex-basis:100%}.job.cct{padding:12px 12px 2px;border-radius:var(--r-lg)}}
+@media (max-width:640px){.cpr img,.cpr-none{width:56px}.cpr>a.btn{display:none}.job.cct{padding:12px 12px 2px;border-radius:var(--r-lg)}}
 /* ---------- a streamer in a popup, and the one question after adding them */
 .lp-set{margin:-2px 0 8px;padding:10px 12px 12px;background:var(--bg);border-radius:14px;--a:0%;--b:100%}
 .rg-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;color:var(--faint)}
@@ -1258,9 +1104,6 @@ input.cmp-q{width:220px;height:34px}
 .dlg.first label.sw input{margin-top:1px}
 @media (max-width:560px){.dlg.peek{padding:12px}.dlg.peek .fp-live b{display:none}}
 /* ---------- a creator's campaign: the logo that goes on every clip */
-.cmp-prev{flex:none;width:112px;height:112px;border-radius:var(--r-lg);border:1px dashed var(--line-2);background:var(--muted);display:grid;place-items:center;overflow:hidden;color:var(--faint)}
-.cmp-prev img,.cmp-prev video{max-width:100%;max-height:100%;display:block}
-.cmp-prev svg{width:22px;height:22px}
 /* ---------- a video where the AI found nothing: offer to clip it anyway */
 .noclips{display:flex;align-items:center;gap:14px;margin-top:12px;padding:14px 16px;border-radius:var(--r-lg);background:var(--brand-soft);border:1px solid var(--brand-line)}
 .noclips .nc-ic{flex:none;width:38px;height:38px;border-radius:var(--r);background:var(--bg);color:var(--brand-deep);display:grid;place-items:center}
@@ -1330,7 +1173,6 @@ tr:hover>td{background:var(--soft)}
 .stream .btn.danger:hover,.livecard .btn.danger:hover{background:rgba(255,120,130,.12)}
 .savebar .btn.ghost:hover{background:var(--frame-2)}
 .evbtn:hover,.evpick.open .evbtn{color:var(--brand)}
-
 /* ---------- guided tour: dims the page and cuts a hole around what each step is about */
 #tour{position:fixed;inset:0;z-index:200}
 .tr-block{position:absolute;inset:0}
@@ -1356,7 +1198,6 @@ tr:hover>td{background:var(--soft)}
 .tr-back:hover{background:var(--muted)}
 .tr-back[disabled]{opacity:0;pointer-events:none}
 @keyframes tr-in{from{opacity:0;transform:translateY(5px)}}
-
 /* ---------- smaller screens */
 @media (max-width:1100px){.tiles,.tiles.five{grid-template-columns:repeat(2,minmax(0,1fr))}.tile:nth-child(odd){border-left:0;padding-left:0}.tile:nth-child(n+3){border-top:1px solid var(--line)}
   .home-grid,.split{grid-template-columns:1fr}}
@@ -1673,11 +1514,6 @@ tr:hover>td{background:var(--soft)}
 .cf em{font-style:normal;font-size:11px;font-weight:700;color:var(--good)}.cf em.go{color:var(--brand-deep)}
 .cf li.done .cf-n{background:var(--good);color:#fff}.cf li.done b{color:var(--text)}
 .cf li.now{background:var(--brand-soft)}.cf li.now .cf-n{background:var(--brand);color:var(--on-brand)}.cf li.now b{color:var(--brand-ink)}
-.cmp-prog{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--cc-bg)}
-.cmp-prog>span:not(.grow){display:inline-flex;align-items:baseline;gap:5px;font-size:12px;color:var(--dim);background:var(--bg);border-radius:var(--r);padding:6px 10px}
-.cmp-prog b{font-size:15px;color:var(--text)}.cmp-prog .grow{flex:1}
-.cmp-cnt{font-size:11.5px;font-weight:600;color:var(--dim);white-space:nowrap}
-@media (max-width:600px){.cmp-cnt{display:none}}
 /* ---- Clip cards: what it is, where it went */
 .clip-body .ttl2{font-size:13.5px;font-weight:600;line-height:1.35;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:36px}
 .cw{display:flex;flex-direction:column;gap:3px;margin-top:4px}
@@ -1724,91 +1560,21 @@ a.cw-r:hover{background:var(--hover)}a.cw-r:hover>svg{color:var(--text)}
 /* ---- Clip editor */
 .editor.ce{grid-template-columns:minmax(220px,330px) minmax(320px,420px);height:min(720px,calc(100vh - 48px))}
 .ce .stage video{max-height:100%}
-.ce-p{padding:16px 18px!important;gap:12px!important}
-.ce-top{display:flex;align-items:flex-start;gap:10px}
-.ce-id{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-.ce-id b{font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.ce-id span{font-size:12px;color:var(--faint);display:flex;gap:5px;flex-wrap:wrap;align-items:center}
-.ce-id em{font-style:normal;font-weight:700;color:var(--dim)}.ce-id em.s-hi{color:var(--good)}.ce-id em.s-mid{color:var(--brand-deep)}
-.ce-id i{font-style:normal;font-weight:700;color:var(--cc)}
-.ce-tabs{width:100%}.ce-tabs button{flex:1;justify-content:center}
-.ce-s{display:flex;flex-direction:column;gap:10px}.ce-s[hidden]{display:none}
-.ce-l{font-size:11px;font-weight:700;color:var(--faint);text-transform:uppercase;letter-spacing:.05em;display:flex;gap:6px;align-items:baseline}.ce-l small{font-size:11px;text-transform:none;letter-spacing:0;color:var(--dim)}
-.ce-accs{display:flex;gap:6px;flex-wrap:wrap}
-.ce-when button{flex:1;justify-content:center}.ce-when{width:100%}
-.ce-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px}
-.ce-days button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0;border:1px solid var(--line-2);background:var(--bg);border-radius:var(--r);font:inherit;cursor:pointer;transition:border-color .15s ease,background-color .15s ease}
-.ce-days small{font-size:10px;color:var(--faint);font-weight:600}.ce-days b{font-size:14px}
-.ce-days button:hover{border-color:var(--line-3)}.ce-days button.on{border-color:var(--brand);background:var(--brand-soft)}
 .ce-go{width:100%;justify-content:center;height:42px;margin-top:2px}
 .ce-empty{display:flex;align-items:center;gap:8px;padding:12px;border-radius:10px;background:var(--muted);font-size:13px;color:var(--dim)}.ce-empty svg{width:16px;height:16px;flex:none}.ce-empty .btn{margin-left:auto}
-.ce-f{display:flex;flex-direction:column;gap:5px}
-.ce-f>span{font-size:11px;font-weight:700;color:var(--faint);text-transform:uppercase;letter-spacing:.05em;display:flex;justify-content:space-between;gap:8px}
-.ce-f>span small{font-size:11px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ce-f input,.ce-f textarea{height:auto;min-height:38px;padding:9px 11px;border-radius:var(--r);border:1px solid var(--line-2);background:var(--soft);font:inherit;font-size:13.5px;color:var(--text);resize:vertical;transition:border-color .15s ease,background-color .15s ease}
-.ce-f input:focus,.ce-f textarea:focus{background:var(--bg);border-color:var(--brand)}
-.ce-acts{display:flex;gap:8px;flex-wrap:wrap}.ce-acts .btn.primary{flex:1;justify-content:center}
-.ce-note{margin:-2px 0 0;font-size:11.5px;color:var(--faint)}
-.ce-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:6px}
-.ce-chips button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--bg);font:inherit;font-size:11px;font-weight:600;color:var(--dim);cursor:pointer;transition:border-color .15s ease,background-color .15s ease}
-.ce-chips button:hover{border-color:var(--line-3)}.ce-chips button.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-ink)}
-.ce-chips .cap-prev{font-size:12px;background:#17110E;color:#fff;border-radius:var(--r-sm);padding:3px 6px}
-.ce-lay{width:100%}.ce-lay button{flex:1;justify-content:center}
-.ce-trim{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.ce-step{display:grid;grid-template-columns:30px 1fr 30px;grid-template-rows:auto 34px;align-items:center;gap:2px 4px;border:1px solid var(--line-2);border-radius:var(--r);padding:5px;background:var(--soft)}
-.ce-step small{grid-column:1/-1;font-size:10.5px;font-weight:600;color:var(--faint);padding-left:4px}
-.ce-step button{height:30px;border:0;border-radius:var(--r-sm);background:var(--bg);font:inherit;font-size:16px;font-weight:700;color:var(--dim);cursor:pointer;transition:background-color .15s ease,color .15s ease}
-.ce-step button:hover{background:var(--brand-soft);color:var(--brand-deep)}
-.ce-step input{border:0;background:transparent;text-align:center;font:inherit;font-size:14px;font-weight:700;min-width:0;height:30px;padding:0;-moz-appearance:textfield}
-.ce-step input::-webkit-inner-spin-button{display:none}
-.ce-camp{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r);background:var(--cc-bg);border:1px solid var(--cc-line)}
-.ce-camp>i{width:10px;height:10px;border-radius:var(--r-sm);background:var(--cc);flex:none}.ce-camp div{flex:1;min-width:0;display:flex;flex-direction:column}
-.ce-camp b{font-size:13px}.ce-camp small{font-size:11.5px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ce-foot{display:flex;align-items:center;margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
 .ce #schtp .sch-tcol{height:120px}
-@media (max-width:760px){.editor.ce{grid-template-columns:1fr;height:auto;max-height:calc(100vh - 24px);overflow:auto}.ce .stage{max-height:46vh}.ce .stage video{max-height:46vh}.ce-p{overflow:visible!important}}
+@media (max-width:760px){.editor.ce{grid-template-columns:1fr;height:auto;max-height:calc(100vh - 24px);overflow:auto}.ce .stage{max-height:46vh}.ce .stage video{max-height:46vh}}
 /* ---- Clip editor, live */
 #clipdlg:has(.ce2){width:fit-content;max-width:calc(100vw - 24px);padding:0;overflow:hidden}
 #clipdlg video:focus,#clipdlg video:focus-visible{outline:none}
 .ce2{--ch:min(680px,calc(100vh - 32px));display:grid;grid-template-columns:calc(var(--ch) * 9 / 16) minmax(320px,380px);height:var(--ch)}
 .ce2-l{background:#17110E;padding:10px;display:flex;min-height:0}
 .ce2-box{height:100%;aspect-ratio:9/16;position:relative}
-.ce2-vid,.ce2-prev{position:absolute;inset:0}.ce2-vid[hidden],.ce2-prev[hidden]{display:none}
+.ce2-vid{position:absolute;inset:0}.ce2-vid[hidden]{display:none}
 .ce2-vid video{width:100%;height:100%;object-fit:contain;border-radius:var(--r);background:#000;display:block}
 .ce2-vid .making,.ce2-vid .err{position:absolute;inset:0;display:grid;place-items:center}
-.cp9{position:relative;width:100%;height:100%;border-radius:var(--r);overflow:hidden;background:#000;container-type:inline-size}
-.cp9-fill{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(18px) brightness(.55);transform:scale(1.15)}
-.cp9-band{position:absolute;left:0;right:0;overflow:hidden}.cp9-band img{position:absolute;left:50%;transform:translateX(-50%);height:auto}
-.cp9-hook{position:absolute;left:0;right:0;margin:0 auto;width:fit-content;max-width:86%;background:#fff;color:#111;border-radius:2cqw;padding:1.6cqw 3.2cqw;font:800 5.4cqw/1.2 'Archivo Black',Poppins,sans-serif;text-align:center;outline:none;cursor:text}
-.cp9-hook:hover,.cp9-hook:focus{box-shadow:0 0 0 2px var(--brand)}.cp9-hook:empty{display:none}
-.cp9-note{position:absolute;left:0;right:0;text-align:center;color:#fff;font:600 3.4cqw Poppins,sans-serif}
-.cp9-cap{position:absolute;left:4%;right:4%;text-align:center;color:#fff;font-size:8.5cqw;line-height:1.1;-webkit-text-stroke:.5cqw #000;paint-order:stroke fill}
-.cp9 .pv-logo{position:absolute;display:flex;align-items:center}.cp9 .pv-logo img,.cp9 .pv-logo video{max-width:100%;max-height:100%;object-fit:contain}
-.cp9 .pv-logo.full{inset:0}.cp9 .pv-logo.full img,.cp9 .pv-logo.full video{width:100%;height:100%;object-fit:cover}
-.cp9-tag{display:none}
 .ce2-r{display:flex;flex-direction:column;gap:10px;padding:12px 14px;overflow:auto;min-height:0;background:var(--bg);scrollbar-width:thin}
-.ce2-head{display:flex;gap:8px;align-items:flex-start}.ce2-head>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
-.ce2-head b{font-size:13.5px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ce2-head span{font-size:11px;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ce2-head em{font-style:normal;font-weight:700;color:var(--dim)}.ce2-head em.s-hi{color:var(--good)}.ce2-head i{font-style:normal;font-weight:700;color:var(--cc)}
-.ce2-card{border:1px solid var(--line);border-radius:var(--r);padding:10px;display:flex;flex-direction:column;gap:8px}
-.ce2-card h4{margin:0;font-size:11px;font-weight:700;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;display:flex;justify-content:space-between}
-.ce2-card h4 small{font-size:11px;font-weight:600;color:var(--good);text-transform:none;letter-spacing:0}
-.ce2-card .ce-f>span{display:none}
-.ce2-card .ce-f input,.ce2-card .ce-f textarea{min-height:34px;padding:7px 10px;font-size:13px}
-.ce2-row{display:flex;align-items:center;gap:8px}.ce2-row>span{width:52px;flex:none;font-size:11.5px;font-weight:600;color:var(--dim)}
-.ce2-chips{display:flex;gap:5px;flex:1}
-.ce2-chips button{flex:1;height:30px;border:1px solid var(--line-2);background:#17110E;border-radius:var(--r-sm);cursor:pointer;display:grid;place-items:center;transition:border-color .15s ease}
-.ce2-chips button:hover{border-color:var(--line-3)}.ce2-chips button.on{border-color:var(--brand);outline:2px solid var(--brand);outline-offset:-2px}
-.ce2-chips .cap-prev{height:auto;font-size:11px;color:#fff;background:none;padding:0;overflow:visible}
-.ce2-seg{flex:1}.ce2-seg button{flex:1;justify-content:center;font-size:12px;padding:5px 4px}
-.ce2-trim{display:flex;gap:5px;flex:1;align-items:center}
-.ce2-step{flex:1;display:flex;align-items:center;height:32px;border:1px solid var(--line-2);border-radius:var(--r-sm);overflow:hidden}
-.ce2-step button{width:26px;height:100%;border:0;background:none;color:var(--dim);font:700 15px inherit;cursor:pointer;transition:background-color .15s ease,color .15s ease}.ce2-step button:hover{background:var(--brand-soft);color:var(--brand-deep)}
-.ce2-step span{flex:1;display:flex;flex-direction:column;align-items:center;line-height:1.05}.ce2-step small{font-size:9px;color:var(--faint)}.ce2-step b{font-size:12px}
-#cdlen{font-style:normal;font-size:11.5px;font-weight:700;color:var(--dim);min-width:32px;text-align:right}
-.ce2-draft{position:sticky;bottom:0;display:flex;align-items:center;gap:5px;background:var(--brand-soft);border-radius:var(--r);padding:6px 6px 6px 10px;z-index:2}
-.ce2-draft[hidden]{display:none}.ce2-draft>span{flex:1;font-size:12px;font-weight:600;color:var(--brand-ink);min-width:0}
-.ce2-accs{display:flex;gap:6px;flex-wrap:wrap}
 .sch-acc.done{opacity:.75;cursor:default;background:var(--good-soft);border-color:var(--good-line)}.sch-acc.done>svg{width:13px;height:13px;color:var(--good)}
 .ltl{margin:12px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;gap:8px}
 .ltl-head{display:flex;align-items:center;gap:10px;font-size:13px}.ltl-head .seg button{padding:4px 10px;font-size:12px;white-space:nowrap}.ltl-len{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
@@ -1877,13 +1643,11 @@ a.cw-r:hover{background:var(--hover)}a.cw-r:hover>svg{color:var(--text)}
 .tt-dis{align-items:flex-start}.tt-dis span{display:flex;flex-direction:column}.tt-dis small{font-size:11.5px;color:var(--faint)}
 .ce2-when{width:100%}.ce2-when button{flex:1;justify-content:center}
 .ce2-note{margin:0;font-size:12px;color:var(--faint)}
-.ce2-camp{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:var(--r);border:1px solid var(--cc-line);background:var(--cc-bg);font:inherit;font-size:12px;font-weight:600;color:var(--text);cursor:pointer;text-align:left;transition:border-color .15s ease}
-.ce2-camp:hover{border-color:var(--cc)}.ce2-camp i{width:9px;height:9px;border-radius:var(--r-sm);background:var(--cc);flex:none}.ce2-camp span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ce2-camp svg{width:13px;height:13px;color:var(--faint)}
 .ce2 .ce-foot{padding-top:8px}
 .ce2 #schtp .sch-tcol{height:110px}
 @media (max-width:820px){.ce2{grid-template-columns:1fr;height:auto;max-height:calc(100vh - 16px);overflow:auto}.ce2-l{justify-content:center}.ce2-box{height:56vh}.ce2-r{overflow:visible}}
 #clipdlg #dposts:empty{display:none}
-@media (max-width:820px){.ce2{grid-template-columns:1fr;height:auto;max-height:calc(100vh - 16px);overflow:auto}.ce2-stage{height:52vh;flex:none}.ce2-r{overflow:visible}}
+@media (max-width:820px){.ce2{grid-template-columns:1fr;height:auto;max-height:calc(100vh - 16px);overflow:auto}.ce2-r{overflow:visible}}
 /* ---- Clip editor, simple */
 .ce3 .ce2-r{gap:12px;padding:16px 18px}
 .ce3-head{display:flex;gap:10px;align-items:flex-start}.ce3-head>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
@@ -1907,35 +1671,11 @@ a.cw-r:hover{background:var(--hover)}a.cw-r:hover>svg{color:var(--text)}
 .ce3 .ce-go{flex:none;height:44px;min-height:44px;font-size:14px;margin-top:4px}
 .ce3 .ce2-when{flex:none}
 .cmp-need{font-size:11.5px;font-weight:700;color:var(--brand-deep);background:var(--brand-soft);border-radius:var(--r-lg);padding:3px 10px;white-space:nowrap}
-.cmp-setup{margin:14px 16px 0;padding:14px;border-radius:var(--r-lg);background:var(--brand-soft);display:flex;flex-direction:column;gap:10px}
-.cmp-sh{display:flex;flex-direction:column;gap:2px}.cmp-sh b{font-size:14px;color:var(--brand-ink)}.cmp-sh span{font-size:12.5px;color:var(--dim)}
-.cmp-setup ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.cmp-setup li{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:var(--r);padding:8px 10px}
-.cmp-setup li div{flex:1;min-width:0;display:flex;flex-direction:column}.cmp-setup li b{font-size:13px}.cmp-setup li small{font-size:11.5px;color:var(--faint)}
-.cmp-sn{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;flex:none}
-.cmp-setup li.done .cmp-sn{background:var(--good);border-color:var(--good);color:#fff}.cmp-sn svg{width:13px;height:13px}
-.cmp-setup li.done b{color:var(--faint);text-decoration:line-through}
-.cmp-setup>.btn{align-self:flex-start}
 /* ---- My campaigns */
-.mc-tabs{margin-bottom:14px}.mc-tabs button{flex-direction:row;gap:7px;padding:8px 16px}.mc-tabs svg{width:15px;height:15px}
-.mc-tabs .n{font-size:11px;font-weight:700;background:rgba(0,0,0,.08);border-radius:var(--r-lg);padding:1px 7px}
 .mc-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.mc-top .help{margin:0}
-.mc-list{display:flex;flex-direction:column;gap:8px}
-.mc-row{display:grid;grid-template-columns:40px minmax(0,1.4fr) minmax(0,1fr) auto auto 20px;align-items:center;gap:14px;padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-lg);cursor:pointer;transition:border-color .15s ease}
-.mc-row:hover{border-color:var(--cc)}
-.mc-row .cmp-badge,.mcp .cmp-badge{width:40px;height:40px}
-.mc-id{display:flex;flex-direction:column;min-width:0}.mc-id b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mc-id small{font-size:12px;color:var(--faint)}
-.mc-use{display:flex;gap:4px;flex-wrap:wrap;min-width:0}.mc-use em{font-style:normal;font-size:11.5px;font-weight:600;background:var(--muted);border-radius:var(--r-lg);padding:2px 9px}.mc-use small{font-size:12px;color:var(--faint)}
-.mc-n{font-size:12px;color:var(--dim);white-space:nowrap}.mc-n b{color:var(--text)}
+.mcp .cmp-badge{width:40px;height:40px}
 .mc-ok{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:var(--good);white-space:nowrap}.mc-ok svg{width:13px;height:13px}
 .mc-go svg{width:16px;height:16px;color:var(--faint)}
-.mc-page .cmp-row>summary{display:none}.mc-page .cmp-row{border-radius:var(--r-lg)}.mc-page [data-act=campstart]{display:none}
-.mc-back{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:0;font:inherit;font-size:13px;font-weight:600;color:var(--dim);cursor:pointer;margin-bottom:12px;transition:color .15s ease}.mc-back:hover{color:var(--text)}.mc-back svg{width:14px;height:14px}
-.mc-used{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:12px;padding:14px 16px}
-.mc-used>div:first-child{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.mc-l{font-size:12px;font-weight:700;color:var(--faint);margin-right:4px}
-.mc-used small{font-size:12.5px;color:var(--faint)}
-.mc-chip{border:1px solid var(--line-2);background:var(--bg);border-radius:var(--r-lg);padding:4px 11px;font:inherit;font-size:12.5px;font-weight:600;color:var(--text);cursor:pointer;transition:border-color .15s ease}.mc-chip:hover{border-color:var(--brand)}
-.mc-stats{display:flex;gap:6px}.mc-stats span{display:flex;flex-direction:column;align-items:center;background:var(--muted);border-radius:var(--r);padding:6px 12px;font-size:11px;color:var(--faint)}.mc-stats b{font-size:15px;color:var(--text)}
 .mcp-list{display:flex;flex-direction:column;gap:6px;margin:12px 0}
 .mcp{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 12px;border:1px solid var(--line);border-radius:var(--r-lg);transition:border-color .15s ease,background-color .15s ease}
 .mcp.on{border-color:var(--brand);background:var(--brand-soft)}.mcp.off{background:var(--soft)}
@@ -1944,19 +1684,8 @@ a.cw-r:hover{background:var(--hover)}a.cw-r:hover>svg{color:var(--text)}
 .mcp .cmp-badge.none{background:var(--muted);color:var(--faint)}.mcp .cmp-badge.none svg{width:16px;height:16px}
 .mcp-t{display:flex;flex-direction:column;min-width:0}.mcp-t b{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mcp-t small{font-size:12px;color:var(--faint)}
 .mcp-foot{display:flex;gap:8px;flex-wrap:wrap}
-@media (max-width:820px){.mc-row{grid-template-columns:40px minmax(0,1fr) auto;row-gap:6px}.mc-use,.mc-n{grid-column:2/-1}.mc-go{display:none}.mc-used{flex-direction:column;align-items:flex-start}}
+@media (max-width:820px){.mc-go{display:none}}
 .cf{justify-content:center}.cp-note{text-align:center}
-.mc-page{max-width:1000px;margin:0 auto}
-.mc-hd{display:flex;align-items:center;gap:14px;margin-bottom:14px}
-.mc-hd .cmp-badge{width:52px;height:52px;border-radius:var(--r-lg);font-size:20px}
-.mc-ht{flex:1;min-width:0}.mc-ht h2{margin:0;font-size:20px;line-height:1.25}.mc-ht p{margin:3px 0 0;font-size:13px;color:var(--dim)}
-.mc-page .cmp-prog{display:none}
-.mc-page .cmp-open{border-top:0}
-.mc-page .cmp-setup{margin:16px 16px 0}
-.cmp-fold>summary{list-style:none;display:flex;align-items:baseline;gap:10px;cursor:pointer}.cmp-fold>summary::-webkit-details-marker{display:none}
-.cmp-fold>summary h4{margin:0}.cmp-fold>summary span{font-size:12px;color:var(--faint)}
-.cmp-fold>summary::after{content:"Show";margin-left:auto;font-size:12px;font-weight:600;color:var(--brand-deep)}.cmp-fold[open]>summary::after{content:"Hide"}
-.cmp-fold[open]>summary{margin-bottom:12px}
 .cf-card{margin:0 0 16px}
 .cp-tools{display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap}
 .cp-search{position:relative;flex:1;min-width:220px;max-width:460px}
@@ -2015,23 +1744,12 @@ textarea.cpg-in{height:auto;padding:8px 12px;resize:vertical}.cpg-in:focus{borde
 .cpg-num div{display:flex;align-items:center;border:1px solid var(--line-2);border-radius:var(--r);padding:0 8px;height:36px}
 .cpg-num input{border:0;width:100%;min-width:0;font:inherit;font-size:14px;font-weight:600;background:none;padding:0;outline:none}.cpg-num i{font-style:normal;font-size:11px;color:var(--faint)}
 .cpg-focus{align-items:flex-start}.cpg-focus>span{padding-top:9px}
-.cpg-saved{display:flex;align-items:center;gap:6px;margin:2px 0 0;font-size:12px;color:var(--faint)}.cpg-saved svg{width:13px;height:13px;color:var(--good)}
 @media (max-width:820px){.cpg-grid{grid-template-columns:1fr}.cpg-prev{position:static}.cpg-nums{grid-template-columns:repeat(3,minmax(0,1fr))}.cpg-row{flex-direction:column;align-items:flex-start;gap:6px}}
 .cpg-bar{position:sticky;bottom:12px;display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--brand);border-radius:var(--r-lg);padding:10px 12px 10px 16px;z-index:3}
 .cpg-bar[hidden]{display:none}.cpg-bar span{flex:1;font-size:13px;font-weight:600;color:var(--brand-ink)}
 .cpg-prev .ph9{border-radius:var(--r)}
-.cpg-vids{position:sticky;top:90px;max-height:calc(100vh - 110px);overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin}
-.cpg-vids h3{margin:0;font-size:14px;display:flex;align-items:center;gap:6px}.cpg-vids h3 span{font-size:11px;font-weight:700;background:var(--muted);border-radius:var(--r-lg);padding:1px 7px;color:var(--dim)}
 .cpg-none{margin:0;font-size:12.5px;color:var(--faint);line-height:1.5}
-.cpg-v{display:flex;flex-direction:column;gap:7px;padding-top:10px;border-top:1px solid var(--line)}
-.cpg-vh{display:flex;gap:9px;align-items:center;min-width:0}.cpg-vh img,.cpg-vt{width:52px;height:30px;border-radius:var(--r-sm);object-fit:cover;flex:none;background:var(--muted);display:grid;place-items:center;color:var(--faint)}.cpg-vt svg{width:14px;height:14px}
-.cpg-vh div{display:flex;flex-direction:column;min-width:0}.cpg-vh b{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cpg-vh small{font-size:11px;color:var(--faint)}
-.cpg-vc{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
-.cpg-c{position:relative;padding:0;border:0;border-radius:var(--r-sm);overflow:hidden;cursor:pointer;aspect-ratio:9/16;background:var(--muted);outline:2px solid transparent;outline-offset:-2px;transition:outline-color .15s ease}
-.cpg-c:hover{outline-color:var(--brand)}.cpg-c img{width:100%;height:100%;object-fit:cover;display:block}
-.cpg-c i{position:absolute;right:3px;top:3px;width:6px;height:6px;border-radius:50%;background:var(--good)}
-.cpg-cm{font-size:11px;font-weight:700;color:var(--faint);display:grid;place-items:center}
-@media (max-width:1200px){.cpg-grid{grid-template-columns:230px minmax(0,1fr)}.cpg-vids{grid-column:1/-1;position:static;max-height:none}}
+@media (max-width:1200px){.cpg-grid{grid-template-columns:230px minmax(0,1fr)}}
 .cpg-wrap{display:grid;grid-template-columns:190px minmax(0,1fr);gap:24px;align-items:start}.cpg-main{min-width:0}
 .cpg-nav{position:sticky;top:76px;padding-right:12px;border-right:1px solid var(--line);min-height:calc(100vh - 120px);display:flex;flex-direction:column;gap:2px}
 .cpg-nav button{display:flex;align-items:center;gap:9px;height:38px;padding:0 12px;border:0;border-radius:var(--r);background:none;font:inherit;font-size:13.5px;font-weight:600;color:var(--dim);cursor:pointer;text-align:left;transition:background-color .15s ease,color .15s ease}
@@ -2198,8 +1916,6 @@ textarea.cpg-in{height:auto;padding:8px 12px;resize:vertical}.cpg-in:focus{borde
 .composer-bar .chip-ic+.btn{margin-left:2px}
 /* ---- templates */
 .tp9{position:relative;width:100%;aspect-ratio:9/16;overflow:hidden;background:#15100D;container-type:inline-size;border-radius:inherit;user-select:none}
-.tp9.nopic .tp9-fill,.tp9.nopic .tp9-band{background:linear-gradient(160deg,#5B3B2C 0%,#2B1D17 55%,#3E2A21 100%)}
-.tp9.nopic .tp9-band{background:linear-gradient(135deg,#C26A3A 0%,#7A4129 50%,#3A5A6B 100%)}
 .tp9-fill{position:absolute;inset:0;overflow:hidden}.tp9-fill img{width:100%;height:100%;object-fit:cover;filter:blur(3cqw) brightness(.55);transform:scale(1.15)}
 .tp9-half{position:absolute;left:0;right:0;height:50%;overflow:hidden;box-sizing:border-box}
 .tp9-half.up{top:0;border-bottom:.35cqw solid #000}.tp9-half.low{bottom:0;border-top:.35cqw solid #000}
@@ -2316,7 +2032,7 @@ textarea.cpg-in{height:auto;padding:8px 12px;resize:vertical}.cpg-in:focus{borde
 /* the Edit clip button in the clip window */
 #cdedit:empty{display:none}#cdedit .btn{width:100%;justify-content:center}
 /* the Studio's webcam: the original video on the stage, its tools and the clip beside it */
-.stu-src{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;background:var(--muted);container-type:size}.stu-src[hidden]{display:none}
+.stu-orig{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;background:var(--muted);container-type:size}.stu-orig[hidden]{display:none}
 .stu-srcpic{position:relative;flex:none;aspect-ratio:var(--ar);width:min(100cqw - 24px,(100cqh - 76px) * var(--ar));overflow:hidden;background:#000;user-select:none}
 .stu-srcpic video,.stu-srcpic img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}.stu-srcpic [hidden]{display:none}.stu-srcpic .camf-box{background:none}
 .stu-srcnote{margin:0;font-size:12px;color:var(--dim);text-align:center}
@@ -2441,19 +2157,16 @@ textarea.cpg-in{height:auto;padding:8px 12px;resize:vertical}.cpg-in:focus{borde
   .composer-bar{flex-wrap:wrap}.composer-bar .btn.primary{width:100%;height:42px;margin-top:4px}.hint{display:none}
   .two{grid-template-columns:1fr}
 }
-
 /* ================ finish layer: shape, depth and motion (docs/DESIGN.md). Kept last so it wins. */
 body{letter-spacing:-.006em}
 h1,h2,h3{letter-spacing:-.022em}
 .du,.count,.vp-t,.tile b,.kpi b,.working,.stat b{font-variant-numeric:tabular-nums}
-
 /* one set of timings for everything you can touch */
 .btn,.nav-item,.chip,.step,.tabbtn,.icon-btn,label.ck,.set-link,.rv,.tile-o,.seg button,.pick-opt,.pop.menu button,.me-btn,.ai-card,.lk-sw,.upd-card,.shot{
   transition:background-color .18s var(--ease),border-color .18s var(--ease),color .18s var(--ease),box-shadow .22s var(--ease),transform .2s var(--ease)}
 .btn:active,.chip:active,.tile-o:active,.seg button:active,.upd-card:active{transform:scale(.97)}
 .icon-btn:active,.lk-sw:active,.vp-b:active{transform:scale(.9)}
 .nav-item:active,.rv:active,.step:active,.set-link:active,.pop.menu button:active,.pick-opt:active{transform:scale(.985)}
-
 /* buttons are filled, not outlined */
 .btn{background:var(--muted);border-color:transparent;font-weight:550}
 .btn:hover{background:var(--hover);border-color:transparent}
@@ -2461,7 +2174,6 @@ h1,h2,h3{letter-spacing:-.022em}
 .btn.ghost{background:transparent}
 .btn.danger{background:var(--bad-soft);border-color:transparent}.btn.danger:hover{background:var(--bad-line);border-color:transparent}
 .chip.on,.pick.open .chip{background:var(--hover)}
-
 /* fields: a soft ring shows where you are typing */
 :where(input:not([type=checkbox],[type=radio],[type=file],[type=range]),select,textarea){transition:border-color .18s var(--ease),box-shadow .18s var(--ease)}
 :where(input:not([type=checkbox],[type=radio],[type=file],[type=range]),select,textarea):focus{box-shadow:var(--ring)}
@@ -2471,19 +2183,16 @@ h1,h2,h3{letter-spacing:-.022em}
 .composer:has(#url:focus){box-shadow:var(--ring)}
 .composer-input input,.composer-input input:focus{border-radius:var(--r-xl) var(--r-xl) 0 0}
 .dz-search input{border-radius:980px}.dz-search input:focus{box-shadow:var(--ring)}
-
 /* switches */
 label.sw input{width:38px;height:23px;transition:background-color .22s var(--ease)}
 label.sw input::after{width:19px;height:19px;top:2px;left:2px;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:transform .25s var(--spring)}
 label.sw input:checked::after{transform:translateX(15px)}
-
 /* segmented controls: the chosen part is a raised white piece */
 .seg{background:var(--muted);border-color:transparent}
 .seg button{border-radius:calc(var(--r) - 3px)}
 .seg button:hover{background:var(--hover)}
 .seg button[aria-pressed=true],.seg button[aria-pressed=true]:hover{background:var(--raised);color:var(--text);box-shadow:var(--shadow-1)}
 .seg button[aria-pressed=true] small{color:var(--dim)}
-
 /* the sidebar is light (dark in dark themes): the rules that draw it read the frame colours, so they are swapped here */
 .side{--frame:var(--muted);--frame-2:var(--hover);--frame-3:var(--line-2);--frame-text:var(--text);--frame-dim:var(--dim);--frame-line:var(--line-2);border-right:1px solid var(--line)}
 .nav-item{margin:1px 8px;width:calc(100% - 16px);padding:0 10px;border-left:0;border-radius:var(--r)}
@@ -2498,19 +2207,16 @@ label.sw input:checked::after{transform:translateX(15px)}
 @keyframes hue{from{filter:hue-rotate(-20deg)}to{filter:hue-rotate(30deg)}}
 @keyframes flicker{30%{transform:scale(.94,1.08)}65%{transform:scale(1.04,.95)}}
 .lk-prev .r{background:var(--muted);border-right:1px solid var(--line)}.lk-prev .r i{background:var(--line-3)}
-
 /* bars that stay put are frosted glass */
 .topbar{background:var(--bg)}
 .set-nav{border-left:0;gap:2px}
 .set-link{border-left:0;margin:0;border-radius:var(--r)}
 .set-link:hover,.set-link.on{background:var(--muted)}
-
 /* notices and empty places: a soft fill, no outlines or side stripes */
 .vb,.note,.getvid,.soonbox{border:0;background:var(--muted);border-radius:var(--r-lg)}
 .vb.ok{background:var(--good-soft)}
 .empty{border:0;background:var(--muted)}
 .empty .btn:not(.primary),.note .btn:not(.primary),.vb .btn:not(.primary),.getvid .btn:not(.primary){background:var(--raised)}
-
 /* things you can open lift a little */
 .shot{border-radius:var(--r-lg)}
 .shot:hover{transform:translateY(-3px);box-shadow:var(--shadow-2)}
@@ -2520,7 +2226,6 @@ label.sw input:checked::after{transform:translateX(15px)}
 .jthumb{border-radius:var(--r)}
 .tile-o:enabled:hover{transform:translateY(-2px);box-shadow:var(--shadow-1)}
 .tabbtn{transition:color .18s var(--ease),border-color .25s var(--ease)}
-
 /* dialogs rise in and sink away; the page behind blurs */
 dialog{border-color:var(--line);border-radius:var(--r-xl);box-shadow:var(--shadow-3);opacity:0;transform:translateY(12px) scale(.96);
   transition:opacity .12s var(--ease),transform .14s var(--ease),overlay .12s allow-discrete,display .12s allow-discrete}
@@ -2531,21 +2236,18 @@ dialog[open]::backdrop{background:rgba(0,0,0,.4)}
 dialog:not([open]){pointer-events:none}
 dialog:not([open]):empty{box-shadow:none;border-color:transparent;background:transparent}
 .updbox{border-radius:var(--r-xl);box-shadow:var(--shadow-3)}
-
 /* menus and popovers */
 .pop{border-color:var(--line);box-shadow:var(--shadow-3);transform:translateY(8px) scale(.96);transform-origin:bottom left;transition:opacity .1s var(--ease),transform .14s var(--ease)}
 .pop.open{transform:none}
 .pick-menu{--frame:var(--raised);--frame-2:var(--hover);--frame-3:var(--line-2);--frame-text:var(--text);--frame-dim:var(--dim);border-color:var(--line-2);box-shadow:var(--shadow-2)}
 .pick-opt:hover,.pick-opt:focus-visible,.pick-opt[aria-selected=true]{color:var(--text)}
 .pick-new:hover,.pick-new:focus-visible{color:var(--brand)}
-
 /* toasts and floating bars */
 .toast{border-radius:var(--r-lg);box-shadow:var(--shadow-2);animation:rise .28s var(--spring);transition:opacity .2s var(--ease),transform .2s var(--ease)}
 .toast::before{width:8px;height:8px;align-self:center;border-radius:50%}
 .toast.out{opacity:0;transform:translateY(8px) scale(.96)}
 .ntoast{box-shadow:var(--shadow-2);border-color:var(--line)}
 .savebar,#selbar{border-radius:var(--r-lg);box-shadow:var(--shadow-2)}
-
 /* fits: the buttons stay inside their cards, and nothing pushes a phone sideways */
 .clip-foot .btn.icon{width:26px}.clip-foot .btn:not(.icon){margin-left:auto;padding:0 9px}.clip-foot .btn:not(.icon) svg{display:none}
 .btn.cp-new{gap:4px;padding:0 7px;font-size:12.5px}
@@ -2582,16 +2284,12 @@ dialog:not([open]):empty{box-shadow:none;border-color:transparent;background:tra
 @keyframes stuClap{0%,58%,100%{transform:rotate(0)}66%{transform:rotate(-24deg)}72%{transform:rotate(-24deg)}76%{transform:rotate(2deg)}80%{transform:rotate(0)}}
 @keyframes stuSpark{0%,75%{opacity:0;transform:scale(.3)}79%{opacity:1;transform:scale(1.25)}92%,100%{opacity:0;transform:scale(.6) translate(3px,-3px)}}
 @media (prefers-reduced-motion:reduce){.stu-ic .stu-clap{animation:stuClap 3.4s cubic-bezier(.5,0,.3,1) infinite!important}.stu-ic .stu-spark{animation:stuSpark 3.4s ease-out infinite!important}}
-.ce3-stu{display:flex;align-items:center;gap:8px;color:var(--brand-deep)}
-.ce3-stu .stu-ic{width:18px;height:18px;flex:none;color:var(--brand);--stu-cut:var(--brand-soft,var(--brand-soft))}
-.cd-stu .stu-ic{width:16px;height:16px;flex:none;color:var(--brand);--stu-cut:var(--bg);overflow:visible}
 .stu-in small .stu-ic{width:12px;height:12px;flex:none;color:var(--brand);--stu-cut:var(--bg)}.stu-it.on .stu-in small .stu-ic{--stu-cut:var(--brand-soft)}
-.cd-foot .cd-stu .stu-ic{width:16px;height:16px}.ce3-stu b{flex:1;min-width:0;font-size:13px;font-weight:600;color:var(--text)}.ce3-stu .btn{flex:none}
 @media (min-width:901px){.app.mini.studio{grid-template-columns:0px minmax(0,1fr)}.app.mini .nav-item.on .stu-ic{color:var(--brand-ink)}}
 .app.studio{grid-template-columns:0px minmax(0,1fr)}
 .app.studio .side{transform:translateX(-105%);opacity:0;pointer-events:none;overflow:hidden}
 .app.studio main{margin:8px}
-.app.studio .topbar,.app.studio #heroSlot,.app.studio #vbanner,.app.studio .upd-bar{display:none}
+.app.studio .topbar,.app.studio #vbanner{display:none}
 /* the Studio: a clean editor in PeakCut's colours. Top bar; tools down the left with their panel; the clip in the
    middle with its controls; the picked layer's settings on the right; the timeline across the bottom */
 .app.studio main{margin:8px;overflow:hidden;scrollbar-gutter:auto}
@@ -2607,7 +2305,6 @@ dialog:not([open]):empty{box-shadow:none;border-color:transparent;background:tra
 @keyframes stuIn{from{opacity:0;transform:translateY(10px) scale(.99)}}
 .stu.out{animation:stuLeave .26s cubic-bezier(.4,0,1,1) both}
 @keyframes stuLeave{to{opacity:0;transform:translateY(10px) scale(.99)}}
-.app.from-stu main .content>*,.app.from-stu .topbar{animation:fromStu .5s .34s cubic-bezier(.22,.8,.24,1) both}
 @keyframes fromStu{from{opacity:0;transform:translateY(10px)}}
 .stu-top{display:flex;align-items:center;gap:10px;height:52px;padding:0 10px 0 8px;border-bottom:1px solid var(--line2);flex:none}
 .stu-home{position:relative;width:34px;height:34px;flex:none;border:0;padding:0;background:var(--brand);border-radius:9px;overflow:hidden}
@@ -3617,7 +3314,6 @@ function dzFamCard(r) {
     <div class="fc-body">${dzAv(r, "fc-av")}<div class="fc-who"><b title="${esc(r.name)}">${esc(r.name)}</b><span>${r.followers ? `<em>${dzN(r.followers)}</em> followers · ` : ""}Offline</span></div>
       ${dzBtn(r)}</div></article>`;
 }
-const dzCard = r => r.live ? dzLiveCard(r) : dzFamCard(r);
 const dzStreamRow = r => ({...r, live: {platform: "twitch", viewers: r.viewers, game: r.game, title: r.title, thumb: r.thumb}});
 // who is live: famous streamers first, then the biggest streams on Twitch this minute (nobody twice)
 function dzTrending() {
@@ -3828,7 +3524,6 @@ function checkRelease() {
   d.onclose = () => { if (d.open) return; const v = d.returnValue; d.innerHTML = ""; if (v === "go") location.href = "/app/updates"; };
   d.returnValue = "later"; d.showModal();
 }
-const dzFamLive = () => Array.isArray(S.dz.fam) ? S.dz.fam.filter(r => r.live).length : 0;
 const dzSk = (n, cls) => `<div class="${cls}">${Array.from({length: n}, () => `<div class="dz-sk"></div>`).join("")}</div>`;
 
 // ---- the big player and the moving list beside it
@@ -4376,7 +4071,6 @@ function drawAdd(variant) {
     </div></div>`}</form>`;
   drawAtt(); hqNote();
 }
-const LAYOUT_SHORT = {blur:"Blurred fill", zoom:"Zoomed in", crop:"Fill screen", left:"Keep left", right:"Keep right", fit:"Black bars", split:"Split screen", gameplay:"Gameplay + facecam", podcast:"Podcast split"};
 /* The language spoken in the video picks which speech model writes the transcript. Languages other than English
    need their model downloaded once (Settings → Speech models). */
 const LANG_NATIVE = {ar:"العربية"};
@@ -4393,11 +4087,6 @@ function setLang(v) {   // when the creator is changed in the add bar, their lan
 }
 document.addEventListener("change", e => { if (e.target.id === "o_creator") setLang(S.creators.find(x => x.id === e.target.value)?.lang || "en"); });
 const CAP_LOOK = {bounce:{font:"'Archivo Black'", hl:"#FFFF00", up:true}, hype:{font:"Anton", hl:"#FF3C3C", up:true}, clean:{font:"Poppins", hl:"#6BD7FF", up:false, w:800}};
-function capPrev(k) {
-  const s = CAP_LOOK[k] || {font:"inherit", hl:"#FF8B33", up:true};
-  const t = s.up ? ["CLIP", "THIS"] : ["Clip", "this"];
-  return `<span class="cap-prev" style="font-family:${s.font},sans-serif;font-weight:${s.w || 400}">${t[0]}&nbsp;<b style="color:${s.hl}">${t[1]}</b></span>`;
-}
 function picker(id, aria, items, val) {
   if (!items.length) return "";                 // nothing to pick yet (templates still loading)
   const cur = items.find(x => String(x.v) === String(val)) || items[0];
@@ -4486,7 +4175,7 @@ const DRAFTS = {};
 const draftKey = () => creatorId() ? "c:" + creatorId() : S.view;
 const att = () => DRAFTS[draftKey()] ||= {files: [], links: [], note: null, busy: false, queued: false};
 const VIDEO_EXT = /\.(mp4|mov|mkv|webm|m4v|ts|flv)$/i;
-const fmtLen = s => { s = Math.round(s || 0); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, "0"); return h ? `${h}:${String(m).padStart(2, "0")}:${x}` : `${m}:${x}`; };
+const fmtLen = s => fmt(s || 0);
 const fmtSize = b => b >= 1e9 ? (b / 1e9).toFixed(1) + " GB" : Math.max(1, Math.round(b / 1e6)) + " MB";
 const isChannel = u => /^(https?:\/\/)?(www\.)?(twitch\.tv|kick\.com)\/[A-Za-z0-9_]+\/?$/.test(u) || /youtube\.com\/(@[^/]+|channel\/[^/]+)\/?(live|videos|streams)?\/?$/.test(u);
 const looksLink = u => (ONLY_YT ? /^https?:\/\/([\w-]+\.)*(youtube\.com|youtu\.be)\//i : /^https?:\/\/([\w-]+\.)*(youtube\.com|youtu\.be|twitch\.tv|kick\.com)\//i).test(u);
@@ -4876,13 +4565,6 @@ async function makeClipsRun() {
 
 /* ============================================================ clips + jobs */
 function scoreCls(s) { return s >= 80 ? "s-hi" : s >= 60 ? "s-mid" : ""; }
-function postPills(c) {
-  return Object.values(c.posts || {}).filter(p => p.status !== "cancelled").map(p => {
-    const cls = p.status === "posted" ? "ok" : p.status === "failed" ? "bad" : "warn";
-    const txt = `${esc(p.account_name)} · ${p.status === "scheduled" ? clock(p.due_at) : p.status}`;
-    return p.url ? `<a class="pill ${cls}" href="${esc(p.url)}" target="_blank" rel="noopener">${txt}</a>` : `<span class="pill ${cls}" title="${esc(p.error || "")}">${txt}</span>`;
-  }).join("");
-}
 const platOf = k => APPS_BAR[k] || PLAT_MORE[k];
 function accPick(accs, attr, on) {      // the accounts to post to: a row each, with Select all when there are several
   return `<div class="apk"><div class="apk-h"><span>Post to</span>${accs.length > 1 ? `<button type="button" data-apkall>${accs.every(on) ? "Clear" : "Select all"}</button>` : ""}</div>
@@ -5566,7 +5248,6 @@ async function loadMyCamps() {
 }
 const campOf = j => j?.campaign ? (S.mc?.list || []).find(e => e.key === j.campaign) || null : null;
 const campChip = e => e ? `<span class="cchip cc${e.color}" title="Clipped for ${esc(e.name)}"><i></i>${esc(e.name)}</span>` : "";
-const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const usd = n => "$" + (Number.isInteger(Number(n)) ? Number(n) : Number(n).toFixed(2));
 // Clips page: which campaign new clips are for
 function drawCampBar() {
@@ -5593,7 +5274,7 @@ function campMore(id) {       // one quiet line: what it pays, and how much more
   const pays = (d.payouts || []).filter(x => x.rate), same = pays.every(x => x.rate === pays[0].rate && x.max === pays[0].max);
   const pay = !pays.length ? "" : same ? `${pays.map(x => x.platform).join(", ")}: ${usd(pays[0].rate)} per 1K views${pays[0].max ? `, up to ${usd(pays[0].max)} a clip` : ""}.`
     : pays.map(x => `${x.platform} ${usd(x.rate)} per 1K`).join(", ") + ".";
-  const more = [d.rules && plural(d.rules, "content rule"), d.requirements && plural(d.requirements, "requirement"), d.files && plural(d.files, "reference file")].filter(Boolean);
+  const more = [d.rules && plural2(d.rules, "content rule"), d.requirements && plural2(d.requirements, "requirement"), d.files && plural2(d.files, "reference file")].filter(Boolean);
   return esc([pay, d.approval ? "You have to apply and be accepted first." : "",
     more.length ? `Also has ${more.join(", ").replace(/, ([^,]*)$/, " and $1")}, shown on ${d.source} after you join.` : ""].filter(Boolean).join(" "));
 }
@@ -5603,7 +5284,6 @@ async function loadCampDetail(id) {
   try { S.cpd[id] = await api("/api/campaigns/" + encodeURIComponent(id)); } catch (e) { S.cpd[id] = {err: e.message}; }
   $$(`[data-more="${id}"]`).forEach(el => put(el, campMore(id)));
 }
-const CAMP_POS = {tl:"Top left", tc:"Top centre", tr:"Top right", bl:"Bottom left", bc:"Bottom centre", br:"Bottom right", full:"Full frame"};
 const LOGO_BOX = {s:[220, 70], m:[320, 100], l:[420, 130]};     // the most room a logo gets on a 1080x1920 clip, as the renderer
 const campLogoUrl = (c, e) => `/api/my-campaigns/${e.key}/logo?v=${S.logoV || 0}`;
 const isMovie = f => /\.(mp4|mov|webm)$/i.test(f || "");
@@ -5646,68 +5326,6 @@ function campNeeds(e) {
     {k: "text", label: "Small text", need: /@|link in bio|mention|text on/.test(b), done: !!e.overlay_text, hint: "A handle or line shown under the big text."},
   ].filter(x => x.need || x.done);
 }
-function campSetup(c, e) {
-  const n = campNeeds(e), left = n.filter(x => !x.done).length;
-  return `<div class="cmp-setup"><div class="cmp-sh"><b>Set up this campaign</b><span>${left ? `${left} thing${left > 1 ? "s" : ""} left. Its clips only start once it's saved.` : "All set. Save it to start using it."}</span></div>
-    <ol>${n.map(x => `<li class="${x.done ? "done" : ""}"><span class="cmp-sn">${x.done ? ic("check") : ""}</span><div><b>${esc(x.label)}</b><small>${esc(x.hint)}</small></div>
-      ${x.done ? "" : `<button class="btn sm" data-act="campfix" data-key="${esc(e.key)}" data-f="${x.k}">${x.k === "logo" ? "Upload" : "Add"}</button>`}</li>`).join("")}</ol>
-    <button class="btn primary" data-act="campready" data-key="${esc(e.key)}"${left ? " disabled" : ""}>${ic("check")}Save and start using</button></div>`;
-}
-function campRow(c, e, open) {
-  const use = c.campaign_use === e.key, r = campRules(c, e), k = esc(e.key);
-  const brand = !e.logo && e.id && Array.isArray(S.cp.rows) ? S.cp.rows.find(x => x.id === e.id) : null;
-  const badge = e.logo && !isMovie(e.logo) ? `<img src="${campLogoUrl(c, e)}" alt="">` : esc(e.name.trim().slice(0, 1).toUpperCase());
-  const num = (f, label, unit, min, max) => `<label class="rbox"><span>${label}</span><div><input type="number" inputmode="numeric" min="${min}" max="${max}" data-ck="${k}" data-r="${f}" value="${r[f]}">${unit ? `<i>${unit}</i>` : ""}</div></label>`;
-  const posBtn = p => `<button type="button" class="p-${p}${(e.logo_pos || "tl") === p ? " on" : ""}" data-act="camplook" data-key="${k}" data-f="logo_pos" data-v="${p}" title="${CAMP_POS[p]}" aria-label="Logo ${CAMP_POS[p].toLowerCase()}" aria-pressed="${(e.logo_pos || "tl") === p}">${p === "full" ? "FULL" : ""}</button>`;
-  return `<details class="cmp-row cct cc${e.color}" data-key="${k}"${open ? " open" : ""}>
-    <summary><span class="cmp-badge">${badge}</span><span class="cmp-id"><b title="${esc(e.name)}">${esc(e.name)}</b>
-      <span>${e.rate ? `${usd(e.rate)} per 1K views` : e.id ? "Content Rewards" : "Added by hand"} · ${r.min_len}–${r.max_len} s clips</span></span>
-      ${(() => { const t = campStats(c, e); return t.made ? `<span class="cmp-cnt">${t.made} clips · ${t.posted} posted</span>` : ""; })()}${e.ready === false ? `<span class="cmp-need">Needs setup</span>` : use ? `<span class="cmp-use"><i></i>In use</span>` : ""}<span class="cmp-caret">${ic("caret")}</span></summary>
-    <div class="cmp-open">${e.ready === false ? campSetup(c, e) : ""}<div class="cmp-prog">${(() => { const t = campStats(c, e); return `<span><b>${t.made}</b>clips made</span><span><b>${t.planned}</b>planned</span><span><b>${t.posted}</b>posted</span>
-        <span class="grow"></span>${t.made ? `<button class="btn sm" data-act="go" data-v="schedule">${ic("cal")}Plan posts</button>` : ""}${e.url ? `<a class="btn sm" href="${esc(e.url)}" target="_blank" rel="noopener">Submit links ${ic("upright")}</a>` : ""}`; })()}</div><div class="cmp-grid">
-      <div class="cmp-side" data-prev="${k}">${campPreview(c, e)}</div>
-      <div class="cmp-main">
-        <section class="cmp-sec"><h4>${ic("bulb")}The brief</h4>
-          <p class="cmp-text${e.brief ? "" : " none"}">${esc(e.brief || "No brief yet. Press Edit and paste what the campaign asks for.")}</p>
-          ${e.id ? `<p class="cmp-line" data-more="${esc(e.id)}">${campMore(e.id)}</p>` : ""}</section>
-        <section class="cmp-sec"><h4>${ic("eye")}How its clips look</h4>
-          <div class="cmp-look">
-            <div class="cmp-logo"><div class="cmp-prev">${!e.logo ? ic("plus") : isMovie(e.logo) ? `<video src="${campLogoUrl(c, e)}" muted loop autoplay playsinline></video>` : `<img src="${campLogoUrl(c, e)}" alt="Logo of ${esc(e.name)}">`}</div>
-              <div><span class="cmp-k">Logo</span><div class="row"><button class="btn sm" data-act="logopick" data-key="${k}">${ic("up")}${e.logo ? "Replace" : "Upload"}</button>
-                ${e.logo ? `<button class="btn sm ghost" data-act="logoremove" data-key="${k}">Remove</button>` : ""}
-                ${brand?.logo ? `<button class="btn sm ghost" data-act="logobrand" data-key="${k}"><img src="${esc(brand.logo)}" alt="">Use ${esc(brand.brand || "the brand")}'s picture</button>` : ""}</div></div></div>
-            <div><span class="cmp-k">Where</span><div class="posbox" role="group" aria-label="Where the logo goes">${["tl", "tc", "tr", "full", "bl", "bc", "br"].map(posBtn).join("")}</div></div>
-            <div class="cmp-lookf">
-              <div><span class="cmp-k">Logo size</span><div class="segs" role="group" aria-label="Logo size">${[["s", "Small"], ["m", "Medium"], ["l", "Large"]].map(([v, l]) =>
-                `<button type="button" class="${(e.logo_size || "m") === v ? "on" : ""}" data-act="camplook" data-key="${k}" data-f="logo_size" data-v="${v}" aria-pressed="${(e.logo_size || "m") === v}"${e.logo_pos === "full" ? " disabled" : ""}>${l}</button>`).join("")}</div></div>
-              <label class="f">Small text under the heading<input data-ck="${k}" data-f="overlay_text" maxlength="60" value="${esc(e.overlay_text)}" placeholder="@fazeflank · link in bio"></label></div>
-          </div>
-          <div class="cmp-two" style="margin-top:12px"><label class="f">Hashtags on its posts<input data-ck="${k}" data-f="hashtags" value="${esc(e.hashtags.map(t => "#" + t).join(" "))}" placeholder="#TheWeeknd #ad"></label>
-            <div><span class="cmp-k">Colour on the Clips page</span><span class="cmp-colors" role="group" aria-label="Colour">${[0, 1, 2, 3, 4, 5].map(n => `<button class="cc${n}${n === e.color ? " on" : ""}" data-act="campcolor" data-key="${k}" data-n="${n}" title="Colour ${n + 1}" aria-label="Colour ${n + 1}"></button>`).join("")}</span></div></div></section>
-        <details class="cmp-sec cmp-fold" id="rules-${k}"><summary><h4>${ic("sliders")}Clip rules</h4><span>Length and score</span></summary>
-          <div class="cmp-rules">${num("min_len", "Shortest", "s", 5, 10800)}${num("max_len", "Longest", "s", 10, 10800)}${num("live_per_hour", "Per hour live", "clips", 1, 60)}${num("min_score", "Lowest score", "/100", 0, 100)}</div>
-          <label class="f" style="margin-top:14px">What to look for<textarea class="cmp-focus" data-ck="${k}" data-r="focus" maxlength="300" rows="2" placeholder="e.g. Moments where he talks about trading or reacts to a big win. Skip swearing.">${esc(r.focus)}</textarea></label></details>
-      </div></div>
-      <div class="cmp-foot">${e.url ? `<a class="btn sm ghost" href="${esc(e.url)}" target="_blank" rel="noopener">Open ${ic("upright")}</a>` : ""}
-        <button class="btn sm ghost" data-act="campedit" data-key="${k}">Edit</button><button class="btn sm ghost" data-act="campdrop" data-key="${k}">Remove</button>
-        <span class="grow"></span><span class="cmp-saved" data-saved="${k}">${ic("check")}All changes saved</span>
-        <button class="btn" data-act="campsave" data-key="${k}">Save</button>
-        ${e.ready === false ? `<button class="btn primary" data-act="campready" data-key="${k}"${campNeeds(e).some(x => !x.done) ? " disabled" : ""}>${ic("check")}Save and start using</button>` : `<button class="btn primary" data-act="campstart" data-key="${k}">${ic("scissors")}Start clipping</button>`}</div></div></details>`;
-}
-function campRedraw(c, key) {      // after one campaign changed: its row, without closing it or losing focus elsewhere
-  const e = camps(c).find(x => x.key === key), row = $(`.cmp-row[data-key="${key}"]`);
-  if (!e || !row) return;
-  const side = $(`[data-prev="${key}"]`, row); if (side) put(side, campPreview(c, e));
-  const sum = $("summary", row), tmp = document.createElement("div");
-  tmp.innerHTML = campRow(c, e, true);
-  sum.replaceWith($("summary", tmp));
-  $$("[data-act=camplook],[data-act=camprule],[data-act=campcolor]", row).forEach(b => {
-    const on = b.dataset.act === "campcolor" ? Number(b.dataset.n) === e.color : b.dataset.act === "camplook" ? (e[b.dataset.f] || (b.dataset.f === "logo_pos" ? "tl" : "m")) === b.dataset.v : campRules(c, e)[b.dataset.r] === b.dataset.v;
-    b.classList.toggle("on", on); if (b.hasAttribute("aria-pressed")) b.setAttribute("aria-pressed", String(on));
-    if (b.dataset.f === "logo_size") b.disabled = e.logo_pos === "full";
-  });
-  row.className = `cmp-row cct cc${e.color}`;
-}
 function syncAddOpts(c) {          // the composer's options follow the campaign in use
   const e = camps(c).find(x => x.key === c.campaign_use), r = campRules(c, e);
   [["#o_min", r.min_len], ["#o_maxlen", r.max_len]].forEach(([s, v]) => { const i = $(s); if (i) i.value = v; });
@@ -5715,46 +5333,9 @@ function syncAddOpts(c) {          // the composer's options follow the campaign
 async function campSave(c, key, body) {
   const out = await send(`/api/my-campaigns/${key}`, body, "PUT");
   if (out.campaigns) S.mc.list = out.campaigns;
-  campRedraw(LIBC, key);
   if (S.view === "campaigns" && S.cpv === key) drawCampView();
   if (c.campaign_use === key) syncAddOpts(c);
   return out;
-}
-// What pressing Start does, said before it happens: where the clips come from, what they will be like, what comes next.
-function campStartDlg(c, e) {
-  const r = campRules(c, e), live = liveOn(c).length > 0, rec = !!c.live_job, src = c.channel ? (live && !rec ? "live" : rec ? "link" : "wait") : "link";
-  const opt = (v, title, sub, extra = "", off = false) => `<label class="st-opt${off ? " off" : ""}"><input type="radio" name="st_src" value="${v}"${v === src ? " checked" : ""}${off ? " disabled" : ""}><span><b>${title}</b><small>${sub}</small>${extra}</span></label>`;
-  const pos = e.logo ? (e.logo_pos === "full" ? "Full-frame logo" : `Logo ${CAMP_POS[e.logo_pos || "tl"].toLowerCase()}`) : "No logo yet";
-  const d = $("#formdlg");
-  d.innerHTML = `<form method="dialog" class="dlg start"><h2>Start clipping for ${esc(e.name)}</h2>
-    
-    <h3>Clip from</h3><div class="st-opts">
-      ${c.channel ? opt("live", rec ? `${esc(c.name)} is already being recorded` : live ? `Record ${esc(c.name)}'s live stream now` : `${esc(c.name)} isn't live right now`,
-        rec ? "That recording keeps the campaign it started with. Clip a video below, or stop it and start again." : live ? `Clips are cut while the stream runs, up to ${r.live_per_hour} an hour.` : "Pick the next option to record as soon as they go live.", "", !live || rec) : ""}
-      ${c.channel && !live && !rec ? opt("wait", `Record as soon as ${esc(c.name)} goes live`, c.auto_watch ? "Auto-record is already on. It records this campaign whenever they go live." : "Turns on auto-record: PeakCut checks every few minutes and starts on its own.") : ""}
-      ${opt("link", "Clip a video", "A past stream or a video from YouTube, Twitch or Kick.", `<input class="st-url" id="st_url" type="url" placeholder="Paste the video link" autocomplete="off" aria-label="Video link">`)}</div>
-    <h3>What you'll get <button type="button" class="st-change" data-act="campgorules" data-key="${esc(e.key)}">Change</button></h3>
-    <div class="st-sum"><span>${r.min_len}–${r.max_len} s clips</span><span>Only the strong moments</span><span>Score ${r.min_score}+</span>
-<span>${pos}</span>${e.overlay_text ? `<span>“${esc(e.overlay_text)}”</span>` : ""}${e.hashtags.length ? `<span>${esc(e.hashtags.slice(0, 4).map(t => "#" + t).join(" "))}</span>` : ""}</div>
-    ${r.focus ? `<p class="st-focus">Looking for: ${esc(r.focus)}</p>` : ""}
-    <h3>Then</h3><ol class="st-next"><li>PeakCut listens to the stream or video and picks the moments that fit these rules.</li>
-      <li>Each clip gets a heading, captions, and this campaign's logo, text and hashtags.</li>
-      <li>Clips appear on ${esc(c.name)}'s Clips page in this campaign's colour. ${c.autopost ? "Clips scoring high enough post themselves to your accounts." : "Check them, download or post them."}</li>
-      ${e.id ? `<li>Submit your posted links on Content Rewards to get paid.</li>` : ""}</ol>
-    <div class="dlg-foot"><button class="btn" value="no" formnovalidate>Cancel</button><button class="btn primary" value="yes">${ic("scissors")}Start</button></div></form>`;
-  return new Promise(res => {
-    d.onclose = () => {
-      if (d.open) return;
-      const pick = d.returnValue === "yes" ? {src: $("input[name=st_src]:checked", d)?.value || "", url: ($("#st_url")?.value || "").trim()} : null;
-      d.innerHTML = ""; res(pick);
-    };
-    $("form", d).addEventListener("submit", ev => {
-      const s = $("input[name=st_src]:checked", d)?.value;
-      if (ev.submitter?.value === "yes" && s === "link" && !/^https?:\/\/\S+\.\S+/.test($("#st_url").value.trim())) { ev.preventDefault(); $("#st_url").focus(); toast("Paste the link of the video to clip."); }
-    });
-    $$("input[name=st_src]", d).forEach(i => i.addEventListener("change", () => { if (i.value === "link") setTimeout(() => $("#st_url")?.focus(), 0); }));
-    d.returnValue = "no"; d.showModal();
-  });
 }
 // How campaigns work, as five steps everyone can follow, with how far this user (or this campaign) got
 function campStats(c, e) {
@@ -5776,26 +5357,6 @@ function campFlow(c, e) {
   if (next < 0) return "";
   return `<ol class="cf">${steps.map(([icn, h, sub, got, done], i) => `<li class="${done ? "done" : i === next ? "now" : ""}" title="${esc(sub)}">
     <span class="cf-n">${done ? ic("check") : i + 1}</span><span class="cf-t"><b>${esc(h)}</b>${got ? `<em>${esc(got)}</em>` : i === next ? `<em class="go">Next</em>` : ""}</span></li>`).join("")}</ol>`;
-}
-function campMine(c) {
-  const list = camps(c);
-  return list.length ? `<div class="card"><h2>${esc(c.name)}'s campaigns</h2>
-    ${list.map(e => campRow(c, e, S.campOpen ? S.campOpen === e.key : list.length === 1)).join("")}</div>` : "";
-}
-function cpRow(r, has) {       // a campaign to add, as one slim line
-  return `<div class="cpr">${r.thumb ? `<img src="${esc(r.thumb)}" alt="" loading="lazy">` : `<span class="cpr-none"></span>`}
-    <div class="cpr-id"><b title="${esc(r.title)}">${esc(r.title)}</b><span>${esc(r.brand)} · ${r.pool ? `${cpMoney(r.budget)} prize pool` : `$${r.rate.toFixed(2).replace(/\.00$/, "")} per 1K views`} · ${cpMoney(r.left)} left${r.platforms.length ? " · " + esc(r.platforms.join(", ")) : ""}</span></div>
-    <a class="btn sm ghost" href="${esc(r.url)}" target="_blank" rel="noopener" title="Open on Content Rewards" aria-label="Open on Content Rewards">${ic("upright")}</a>
-    ${has ? `<span class="btn sm cp-has">${ic("check")}Added</span>` : `<button class="btn sm primary" data-act="campadd" data-id="${esc(r.id)}">${ic("plus")}Add</button>`}</div>`;
-}
-function campPick(c) {
-  const all = S.cp.rows;
-  if (!all) return S.cp.err ? `<div class="dz-empty">${esc(S.cp.err)}</div>` : `<div class="cpr-list">${Array.from({length: 5}, () => `<div class="dz-sk cpr-sk"></div>`).join("")}</div>`;
-  const q = (S.cp.cq || "").trim().toLowerCase(), have = new Set(camps(c).map(e => e.id).filter(Boolean));
-  const rows = all.filter(r => !q || (r.title + " " + r.brand + " " + r.category + " " + r.about).toLowerCase().includes(q));
-  const show = S.cp.call || q ? rows : rows.slice(0, 6);
-  return !rows.length ? `<div class="dz-empty">No campaign matches that search.</div>`
-    : `<div class="cpr-list">${show.map(r => cpRow(r, have.has(r.id))).join("")}</div>${show.length < rows.length ? `<div class="cmp-all"><button class="btn sm" data-act="campall">Show all ${rows.length} campaigns</button></div>` : ""}`;
 }
 function drawCampaignTab(c, box) {
   const list = S.mc.list, use = c.campaign_use || "";
@@ -5820,7 +5381,6 @@ async function campSend(method, tail, body, cid) {
     : await send(`/api/my-campaigns${tail}`, body, method);
   if (out.creator && c) Object.assign(c, out.creator);
   if (out.campaigns) S.mc.list = out.campaigns;
-  S.campOpen = method === "DELETE" ? null : out.campaign?.key;
   await loadMyCamps(); campRefresh();
   toast(method === "DELETE" ? `${out.campaign.name} removed from your campaigns.`
     : (method === "POST" ? `${out.campaign.name} added to your campaigns.` : "Saved.") + (out.tags?.length ? ` Hashtags from its brief: ${out.tags.map(t => "#" + t).join(" ")}` : ""), "ok");
@@ -5844,44 +5404,12 @@ function campDlg(e) {       // set a campaign up by hand, or change one
     d.returnValue = "no"; d.showModal();
   });
 }
-function campMark(key, busy) {     // the line beside Save: saving… / all changes saved
-  const m = $(`[data-saved="${key}"]`); if (!m) return;
-  m.classList.toggle("busy", busy); m.innerHTML = busy ? "Saving…" : `${ic("check")}All changes saved`;
-}
-const campTimers = {};
-document.addEventListener("input", e => {
-  const t = e.target;
-  if (t.dataset?.ck && (t.matches("input,textarea"))) {   // typing is saved a moment after it stops (and on leaving the field)
-    campMark(t.dataset.ck, true);
-    clearTimeout(campTimers[t.dataset.ck + (t.dataset.f || t.dataset.r)]);
-    campTimers[t.dataset.ck + (t.dataset.f || t.dataset.r)] = setTimeout(() => t.dispatchEvent(new Event("change", {bubbles: true})), 900);
-  }
-  if (t.dataset?.f === "overlay_text" && t.dataset.ck) {     // the preview follows the small text while it is typed
-    const n = $(`[data-prev="${t.dataset.ck}"] [data-pvnote]`); if (n) n.textContent = t.value; return;
-  }
-  if (e.target.id !== "cmp_q") return;
-  S.cp.cq = e.target.value; put($("#cmp_pick"), campPick(creator()));
-});
-document.addEventListener("toggle", e => { if (e.target.matches?.(".cmp-row") && e.target.open) S.campOpen = e.target.dataset.key; }, true);
 document.addEventListener("change", async e => {
-  const t = e.target, c = creator(); if (!c) return;
-  try {
-    if (t.id === "camp_use") {             // Clips page: the campaign new clips are for
-      Object.assign(c, await send(`/api/creators/${encodeURIComponent(c.id)}`, {campaign_use: t.value}, "PUT"));
-      const cur = camps(c).find(x => x.key === c.campaign_use);
-      drawCampBar(); syncAddOpts(c); toast(cur ? `New clips of ${c.name} are for ${cur.name}.` : `New clips of ${c.name} belong to no campaign.`, "ok");
-    } else if (t.dataset.ck) {             // a campaign's own look and rules: saved as soon as they are changed
-      clearTimeout(campTimers[t.dataset.ck + (t.dataset.f || t.dataset.r)]);
-      if (t.dataset.lastSaved === t.value) return campMark(t.dataset.ck, false);
-      campMark(t.dataset.ck, true);
-      const out = await campSave(c, t.dataset.ck, t.dataset.r ? {rules: {[t.dataset.r]: t.value}} : {[t.dataset.f]: t.value});
-      t.dataset.lastSaved = t.value;
-      campMark(t.dataset.ck, false);
-      if (t.dataset.f === "hashtags") t.value = out.campaign.hashtags.map(x => "#" + x).join(" ");
-      if (t.dataset.r && t.dataset.r !== "focus") t.value = out.campaign.rules[t.dataset.r];
-      if (t.dataset.r === "min_len" || t.dataset.r === "max_len") $$(`[data-ck="${t.dataset.ck}"][data-r$="_len"]`).forEach(i => i.value = out.campaign.rules[i.dataset.r]);
-      toast(t.dataset.r ? "Saved. New clips for this campaign follow it." : "Saved. It goes on this campaign's new clips.", "ok");
-    }
+  const t = e.target, c = creator(); if (!c || t.id !== "camp_use") return;
+  try {                                  // Clips page: the campaign new clips are for
+    Object.assign(c, await send(`/api/creators/${encodeURIComponent(c.id)}`, {campaign_use: t.value}, "PUT"));
+    const cur = camps(c).find(x => x.key === c.campaign_use);
+    drawCampBar(); syncAddOpts(c); toast(cur ? `New clips of ${c.name} are for ${cur.name}.` : `New clips of ${c.name} belong to no campaign.`, "ok");
   } catch (err) { toast(err.message, "bad"); }
 });
 const creatorForm = () => { const d = {}; $$("#cform [data-k]").forEach(i => { if (i.type === "radio") { if (i.checked) d[i.dataset.k] = i.value; } else d[i.dataset.k] = i.type === "checkbox" ? i.checked : i.dataset.json ? JSON.parse(i.value) : i.value; }); if (S.ctab !== "campaign") d.accounts = $$("#cform [data-acc]:checked").map(i => i.value); return d; };
@@ -6012,11 +5540,8 @@ const PLAT_MORE = {twitter: ["X", "#000", '<svg viewBox="0 0 24 24"><path fill="
   linkedin: ["LinkedIn", "#0A66C2", '<svg viewBox="0 0 24 24"><path fill="#fff" d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zm1.78 13.02H3.56V9h3.56v11.45z"/></svg>'],
   threads: ["Threads", "#000", '<svg viewBox="0 0 24 24"><text x="12" y="17.5" text-anchor="middle" font-size="17" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">@</text></svg>']};
 const schPlat = (k, big) => { const a = APPS_BAR[k] || PLAT_MORE[k]; return a ? `<span class="sch-plat${big ? " big" : ""}" style="background:${a[1]}" title="${esc(a[0])}">${a[2]}</span>` : ""; };
-const schShort = t => { const d = new Date(t * 1000), h = d.getHours(); return `${h % 12 || 12}${d.getMinutes() ? ":" + String(d.getMinutes()).padStart(2, "0") : ""}${h < 12 ? "a" : "p"}`; };
 const schStat = p => p.status === "posted" ? ["ok", "Posted"] : p.status === "failed" ? ["bad", "Failed"] : p.status === "cancelled" ? ["off", "Cancelled"]
   : p.status === "posting" ? ["run", "Posting now"] : p.error ? ["warn", "Retrying"] : p.at * 1000 < Date.now() - 60000 ? ["run", "Starting"] : ["wait", "Waiting"];
-const SCH_ST = {scheduled: ["Waiting", "warn"], posting: ["Posting now", "warn"], posted: ["Posted", "ok"], failed: ["Failed", "bad"], cancelled: ["Cancelled", ""]};
-const schPill = p => { const [k, l] = schStat(p); return `<span class="pill ${{ok: "ok", bad: "bad", warn: "warn", run: "warn", wait: ""}[k] || ""}">${esc(l)}</span>`; };
 // The planner, in the spirit of Meta's: a Week view (seven columns, posts stacked by time, nothing to scroll inside)
 // and a Month view (the whole month in one screen). On the right, the campaigns: what each has ready, planned, posted.
 const schMonth = (t = Date.now()) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), 1).getTime(); };
@@ -6044,6 +5569,7 @@ function schShown() {
     && (!s.camp || (s.camp === "-" ? !schCamp(p) : schCamp(p)?.key === s.camp)));
 }
 // Every campaign a creator has, with how far its clips got: made, waiting to post, planned, posted
+const schAt = a => schHl(a.h).replace(" ", `:${String(a.m).padStart(2, "0")} `);     // "3:05 PM"
 function schCampaigns() { return S.mc.list.map(e => ({e, c: null, use: false})); }
 function schCard(g) {       // one video at one time, with a badge per platform it goes to
   const RANK = {run: 5, bad: 4, warn: 3, wait: 2, ok: 1, off: 0}, p0 = g[0], cp = schCamp(p0);
@@ -6108,13 +5634,6 @@ function drawSchedule() {
   window.scrollTo(0, keep);
   clearTimeout(S.schFast);
   if ((d.posts || []).some(p => schStat(p)[0] === "run")) S.schFast = setTimeout(() => S.view === "schedule" && !document.hidden && !$("#schdlg").open && loadSchedule(), 3000);
-}
-function schActs(p, small) {
-  const b = small ? "btn sm" : "btn";      // type=button: inside the post's dialog they must not close it before acting
-  if (p.status === "scheduled") return `<button type="button" class="${b}" data-act="schmove" data-id="${esc(p.id)}">${ic("clock")}Change time</button><button type="button" class="${b}" data-act="schnow" data-id="${esc(p.id)}">${ic("send")}Post now</button><button type="button" class="${b}" data-act="schfirst" data-id="${esc(p.id)}" title="Takes the next free time on this account, ahead of everything else waiting">${ic("bolt")}Post next</button><button type="button" class="${b}" data-act="schcancel" data-id="${esc(p.id)}">Cancel</button>`;
-  if (p.status === "failed" || p.status === "cancelled") return `<button type="button" class="${b}" data-act="schretry" data-id="${esc(p.id)}">${ic("send")}${p.status === "failed" ? "Retry" : "Post again"}</button>`;
-  if (p.status === "posted" && p.url) return `<a class="${b}" href="${esc(p.url)}" target="_blank" rel="noopener">${ic("upright")}Open post</a>`;
-  return "";
 }
 // Add a video to a day: on the left every finished clip, narrowed by streamer, video or campaign and sorted;
 // on the right the picked clip, where it goes and when.
@@ -6183,9 +5702,9 @@ function schTp() {     // time picker: quick picks, then an hour column and a mi
   box.innerHTML = `<div class="sch-tq">${quick.map(([h, m, l]) => `<button type="button" class="sch-tb${a.h === h && a.m === m ? " on" : ""}" data-act="schtm" data-h="${h}" data-m="${m}"${gone(h, m) ? " hidden" : ""}>${l}<small>${schHl(h)}</small></button>`).join("")}</div>
     <div class="sch-tcols"><div class="sch-tcol" id="schth">${Array.from({length: 24}, (_, h) => `<button type="button" class="${a.h === h ? "on" : ""}" data-act="schtm" data-h="${h}" data-m="${gone(h, a.m) ? Math.ceil((nowMin % 60 + 1) / 5) * 5 % 60 : a.m}"${gone(h, 59) ? " hidden" : ""}>${schHl(h)}</button>`).join("")}</div>
     <div class="sch-tcol" id="schtm">${Array.from({length: 12}, (_, i) => i * 5).map(m => `<button type="button" class="${a.m === m ? "on" : ""}" data-act="schtm" data-h="${a.h}" data-m="${m}"${gone(a.h, m) ? " hidden" : ""}>:${String(m).padStart(2, "0")}</button>`).join("")}</div>
-    <div class="sch-tsum"><b>${schHl(a.h).replace(" ", `:${String(a.m).padStart(2, "0")} `)}</b><small>${esc(Intl.DateTimeFormat().resolvedOptions().timeZone || "")}</small></div></div>`;
+    <div class="sch-tsum"><b>${schAt(a)}</b><small>${esc(Intl.DateTimeFormat().resolvedOptions().timeZone || "")}</small></div></div>`;
   cdLabel();
-  const go = $("#schdlg [data-act=schaddgo]"); if (go) go.innerHTML = `${ic("plus")}Add for ${schHl(a.h).replace(" ", `:${String(a.m).padStart(2, "0")} `)}`;
+  const go = $("#schdlg [data-act=schaddgo]"); if (go) go.innerHTML = `${ic("plus")}Add for ${schAt(a)}`;
   ["#schth", "#schtm"].forEach(q => { const c = $(q), on = c?.querySelector(".on"); if (on) c.scrollTop = on.offsetTop - c.offsetTop - c.clientHeight / 2 + on.offsetHeight / 2; });
 }
 async function schAddGo() {
@@ -6291,13 +5810,10 @@ document.addEventListener("change", e => {
   }
   if (e.target.dataset?.sf && S.schAdd) { S.schAdd.f[e.target.dataset.sf] = e.target.value; return schPick(); }
   const k = e.target.dataset?.sch; if (!k) return;
-  if (k === "limit") return send("/api/settings", {day_limit: +e.target.value}, "PUT").then(loadSchedule, er => toast(er.message, "bad"));
   schState()[k] = e.target.value; drawSchedule();
 });
 document.addEventListener("input", e => {
-  if (e.target.dataset?.live === "hook") return cdEdit("hook", e.target.textContent.slice(0, 60));
-  if (e.target.matches?.("#clipdlg [data-hk]")) return cdEdit("hook", e.target.value);
-  if (e.target.dataset?.tx) return cdSave("text");
+  if (e.target.dataset?.tx) return cdSave();
   if (e.target.id !== "schq" || !S.schAdd) return;
   S.schAdd.f.q = e.target.value; schPick();
 });
@@ -6499,7 +6015,6 @@ S.tpl ||= {builtin: [], own: [], default: "b-bounce", fonts: {}, em: {}, anims: 
 async function loadTpls() { try { S.tpl = await api("/api/templates"); tplFonts(); } catch {} }
 const tplAll = () => [...S.tpl.own, ...S.tpl.builtin];
 const tplOf = id => tplAll().find(t => t.id === id) || null;
-const tplItems = () => tplAll().map(t => ({v: t.id, label: t.name + (t.id === S.tpl.default ? " (default)" : ""), prev: tplPrev(t.look, {mini: true})}));
 function tplFonts() {            // the caption fonts, so previews use the same letters as the clips
   if ($("#tplfonts") || !Object.keys(S.tpl.fonts || {}).length) return;
   const st = document.createElement("style"); st.id = "tplfonts";
@@ -6520,9 +6035,8 @@ function tplGeo(look) {
 const CAM_ART = `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="24" r="11" fill="currentColor"/><path d="M10 60c2-13 11-20 22-20s20 7 22 20z" fill="currentColor"/></svg>`;
 const TPL_STEP = .34;
 const tplSrc = n => `/api/templates/sample.${n}?v=${S.tpl.sample_v || 0}`;
-const tplFrame = () => tplSrc("jpg");
 (function presetDrift() {
-  $$(".tpe-pre").forEach(el => {
+  [...document.getElementsByClassName("tpe-pre")].forEach(el => {      // a live list: no search of the page each frame
     const max = el.scrollWidth - el.clientWidth;
     if (max <= 2 || el.matches(":hover") || el.contains(document.activeElement)) { el._x = el.scrollLeft; return; }
     el._dir ||= 1; el._x ??= el.scrollLeft;
@@ -7109,7 +6623,7 @@ async function tplAct(a, d) {
   if (a === "tpldef") { S.tpl = await send(`/api/templates/${d.id}/default`, {}); drawTplTab(); return toast(`${tplOf(d.id).name} is now your default style.`, "ok"); }
   if (a === "tpldel") {
     const t = tplOf(d.id), users = S.creators.filter(c => c.template === d.id);
-    if (!await ask(`Delete ${t.name}?`, users.length ? `${plural(users.length, "streamer")} use${users.length === 1 ? "s" : ""} it and will go back to your default style. Clips already made keep their look.` : "Clips already made keep their look.", "Delete style", true)) return;
+    if (!await ask(`Delete ${t.name}?`, users.length ? `${plural2(users.length, "streamer")} use${users.length === 1 ? "s" : ""} it and will go back to your default style. Clips already made keep their look.` : "Clips already made keep their look.", "Delete style", true)) return;
     S.tpl = await send(`/api/templates/${d.id}`, {}, "DELETE"); users.forEach(c => c.template = "");
     drawTplTab(); return toast(`${t.name} deleted.`, "ok");
   }
@@ -7361,7 +6875,6 @@ document.addEventListener("input", e => {
 });
 // the picker sends many "input" events while dragging; redraw the swatches once it is let go
 document.addEventListener("change", e => { if (e.target.id === "lk_pick" || e.target.id === "lk_hex") lookSet({}); });
-async function saveSettings() { const d = {}; $$("#sform [data-s]").forEach(i => d[i.dataset.s] = i.value); await send("/api/settings", d, "PUT"); }
 
 /* ============================================================ clip editor */
 function openClip(jid, cid) { D.jid = jid; D.cid = cid; D.sig = ""; drawClipDlg(true); $("#clipdlg").showModal(); }
@@ -7388,10 +6901,8 @@ function drawClipDlg(full) {
     : c.status === "error" ? `<div class="err" style="padding:20px;text-align:center">${esc(c.error || "Could not make this clip.")}</div>`
     : `<span class="making">${c.status === "rendering" ? "Making this clip…" : "Waiting its turn…"}</span>`;
   if (full) {
-    // The clip editor. Left: the clip, and a live preview drawn in the browser while you change the big text, captions,
-    // layout or trim (nothing is made on the server until you press Update video). Right: posting and the post text,
-    // which save by themselves as you type.
-    D.draft = {...(c.draft || {})}; D.when = "now"; D.view = Object.keys(D.draft).length ? "preview" : "video";
+    // The clip window. Left: the clip. Right: posting and the post text, which save by themselves as you type.
+    D.when = "now";
     const cr = S.creators.find(x => x.id === j.creator), cp = campOf(j), accs = S.accounts || [];
     const done = Object.values(c.posts || {}).filter(p => ["posted", "scheduled", "posting"].includes(p.status));
     const gone = a => done.some(p => p.account ? p.account === a.id : p.account_name === a.name && p.platform === a.platform);
@@ -7439,60 +6950,13 @@ function drawClipDlg(full) {
   D.sig = sig;
   put($("#dposts"), c.status === "done" ? clipWhere(c, true) : "");
 }
-// The clip as it will look with the changes, drawn over its own cover frame: the video band where the layout puts it,
-// the big text, the captions in their style, and the campaign's logo. Same geometry the server draws with.
-function cdVal(c, k) { return D.draft[k] ?? c[k]; }
-function cdPaint() {
-  const j = jobOf(D.jid), c = j?.clips.find(x => x.id === D.cid); if (!c || !$("#cdprev")) return;
-  const cr = S.creators.find(x => x.id === j.creator), e = campOf(j), m = `/media/${j.id}/`;
-  const lay = cdVal(c, "layout"), sty = cdVal(c, "style"), g = campGeo(lay), o = campGeo(c.layout), look = CAP_LOOK[sty] || CAP_LOOK.bounce;
-  const y = v => (v / 19.2).toFixed(2) + "%", k = g.h / o.h;
-  const words = (c.title || c.hook || "wait for it").replace(/[^\p{L}\p{N}' ]/gu, "").split(/\s+/).filter(Boolean).slice(0, 3);
-  const cap = (look.up ? words.map(w => w.toUpperCase()) : words);
-  const cover = `${m}${esc(c.cover)}?v=${c.version}`;
-  let logo = "";
-  if (e?.logo && cr) {
-    const src = campLogoUrl(cr, e), media = isMovie(e.logo) ? `<video src="${src}" muted loop autoplay playsinline></video>` : `<img src="${src}" alt="">`;
-    if (e.logo_pos === "full") logo = `<div class="pv-logo full">${media}</div>`;
-    else { const [bw, bh] = LOGO_BOX[e.logo_size] || LOGO_BOX.m, p = e.logo_pos || "tl";
-      logo = `<div class="pv-logo" style="${p[1] === "l" ? "left:4.07%" : p[1] === "r" ? "right:4.07%" : `left:${((1080 - bw) / 21.6).toFixed(2)}%`};${p[0] === "t" ? "top:2.92%" : "bottom:15.63%"};width:${(bw / 10.8).toFixed(2)}%;height:${(bh / 19.2).toFixed(2)}%;justify-content:${p[1] === "l" ? "flex-start" : p[1] === "r" ? "flex-end" : "center"}">${media}</div>`; }
-  }
-  put($("#cdprev"), `<div class="cp9">
-    <img class="cp9-fill" src="${cover}" alt="">
-    <div class="cp9-band" style="top:${y(g.top)};height:${y(g.h)}"><img src="${cover}" alt="" style="width:${(k * 100).toFixed(1)}%;top:${(-o.top / o.h * 100).toFixed(2)}%"></div>
-    <div class="cp9-hook" style="top:${y(g.hook)}" contenteditable="plaintext-only" spellcheck="false" data-live="hook" title="Click to change the big text">${esc(cdVal(c, "hook") || "")}</div>
-    ${e?.overlay_text ? `<div class="cp9-note" style="top:${y(g.hook + 120)}">${esc(e.overlay_text)}</div>` : ""}
-    <div class="cp9-cap" style="top:${y(g.cap)};font-family:${look.font},sans-serif;font-weight:${look.w || 400}">${cap.slice(0, -1).map(esc).join(" ")} <span style="color:${look.hl}">${esc(cap.at(-1) || "")}</span></div>
-    ${logo}</div>`);
-  cdSync();
-}
-function cdSync() {        // the controls and the draft bar follow the draft
-  const j = jobOf(D.jid), c = j?.clips.find(x => x.id === D.cid); if (!c) return;
-  ["style", "layout"].forEach(f => $$(`#clipdlg [data-pick="${f}"] button`).forEach(b => { const on = b.dataset.v === cdVal(c, f); b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); }));
-  ["start", "end"].forEach(k => { const el = $(`#clipdlg [data-trim="${k}"]`); if (el) el.textContent = fmt(cdVal(c, k)) + (String(cdVal(c, k)).includes(".") ? "." + String(cdVal(c, k)).split(".")[1].slice(0, 1) : ""); });
-  const l = $("#cdlen"); if (l) l.textContent = fmt(Math.max(0, cdVal(c, "end") - cdVal(c, "start")));
-  const changed = ["hook", "style", "layout", "start", "end"].some(k => k in D.draft && String(D.draft[k]) !== String(c[k]));
-  const bar = $("#cddraft"); if (bar) bar.hidden = !changed;
-  if (!changed && D.view === "preview") cdView("video");
-}
-function cdSave(kind) {    // saved a moment after the last change: the post text, or the draft of the look
-  clearTimeout(D["t" + kind]);
-  D["t" + kind] = setTimeout(async () => {
-    const body = kind === "text" ? Object.fromEntries($$("#clipdlg [data-tx]").map(i => [i.dataset.tx, i.value])) : {draft: D.draft};
-    try { await send(`/api/jobs/${D.jid}/clips/${D.cid}`, body, "PATCH"); const sv = $("#cdsaved"); if (sv && kind === "text") { sv.textContent = "Saved"; setTimeout(() => sv.textContent = "", 1500); } }
+function cdSave() {      // the post text, saved a moment after the last change
+  clearTimeout(D.ttext);
+  D.ttext = setTimeout(async () => {
+    const body = Object.fromEntries($$("#clipdlg [data-tx]").map(i => [i.dataset.tx, i.value]));
+    try { await send(`/api/jobs/${D.jid}/clips/${D.cid}`, body, "PATCH"); const sv = $("#cdsaved"); if (sv) { sv.textContent = "Saved"; setTimeout(() => sv.textContent = "", 1500); } }
     catch (e) { toast(e.message, "bad"); }
   }, 600);
-}
-function cdEdit(k, v) {
-  const j = jobOf(D.jid), c = j?.clips.find(x => x.id === D.cid); if (!c) return;
-  if (String(v) === String(c[k])) delete D.draft[k]; else D.draft[k] = v;
-  if (D.view !== "preview") cdView("preview");
-  if (k !== "hook") cdPaint(); else { const h = $("#cdprev [data-live=hook]"); if (h && document.activeElement !== h) h.textContent = v; const i = $("#clipdlg [data-hk]"); if (i && document.activeElement !== i) i.value = v; cdSync(); }
-  cdSave("draft");
-}
-function cdView(k) {
-  D.view = k; $("#stage").hidden = k === "preview"; $("#cdprev").hidden = k !== "preview";
-  const v = $("#stage video"); if (v && k === "preview") v.pause();
 }
 // The clip's own player: a big play button in the middle, and one thin bar: play, seek, time, sound, full screen.
 const VP = {play: '<svg viewBox="0 0 24 24"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.2-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6Z" fill="currentColor"/></svg>',
@@ -7555,7 +7019,7 @@ function edInit(j, c) {
     parts: {get: () => S.stu.d.cam, set: v => { S.stu.d.cam = v; }}, hide: {get: () => S.stu.d.hide, set: v => { S.stu.d.hide = v; }},
     t: {get: () => { const x = stuNowX(); return x == null || x < lead ? S.stu.d.start : x - lead + S.stu.d.start; }}});
   const ed = ED;
-  api(`${url}words`).then(r => { if (ED === ed) { ed.raw = r.words; ed.words = edGroups(r.words); ed.capKey = null; } }).catch(() => {});      // without them the preview has no captions, nothing more
+  api(`${url}words`).then(r => { if (ED === ed) { ed.raw = r.words; ed.words = stuGroups(r.words, ED.look?.cap?.per || 3).map(g => g.ws); ed.capKey = null; } }).catch(() => {});      // without them the preview has no captions, nothing more
   if (ED.cam && !b.usual && !c.cam_parts && !S.stu.found?.[c.id + ":" + c.version]) edAct("all", true);      // made before its webcam was kept on the clip: looked for now
 }
 // The clip given a new start or end: everything on it moved along with its moment, as the server does it
@@ -7588,7 +7052,7 @@ function stuRetime(c, D0, start, end) {
 // the start or end asked for, kept inside the video there is, 3 to 180 seconds apart
 const stuLimit = (side, t, D) => Math.round((side === "start" ? Math.max(ED.lo, D.end - 180, Math.min(D.end - 3, t)) : Math.min(ED.hi, D.start + 180, Math.max(D.start + 3, t))) * 100) / 100;
 const stuLost = lost => { if (lost.length) toast(`The new length removes ${lost.join(", ")}. Undo brings it back.`); };
-function stuAfter() { ED.i = -1; const pr = $("#stuprops"); if (pr) pr.dataset.k = ""; stuProps(); stuSide(); stuChanged(); }
+function stuAfter() { ED.i = -1; stuRepaint(); stuSide(); stuChanged(); }
 function stuTrim(side) {          // Start here and End here: at the playhead
   const [, c] = stuCur(), D = S.stu.d, t = ED.t;
   if (side === "start" ? D.end - t < 3 : t - D.start < 3) return toast(side === "start" ? "Move the playhead at least 3 seconds before the clip's end, then press Start here." : "Move the playhead at least 3 seconds after the clip's start, then press End here.");
@@ -7598,21 +7062,14 @@ function stuTrim(side) {          // Start here and End here: at the playhead
 const edClipParts = (parts, a, b) => (parts || []).map(x => ({s: Math.round(Math.max(x.s, a) * 100) / 100, e: Math.round(Math.min(x.e, b) * 100) / 100, box: x.box})).filter(x => x.e - x.s >= .05);
 const stuStudio = D => JSON.stringify({...D, cid: 0, start: 0, end: 0, cam: 0, hide: 0, splits: 0});     // the draft without what only a re-make changes
 const stuSavedAt = (c, D) => D.start === c.start && D.end === c.end ? stuSaved(c) : stuRetime(c, stuSaved(c), D.start, D.end).D;
-function stuRemake(c) {     // what Save has to make the clip again for: its new length or webcam (null: nothing)
+function stuRemake(c, sv) {     // what Save has to make the clip again for: its new length or webcam (null: nothing)
   const D = S.stu.d; if (!D || D.start == null) return null;
-  const sv = stuSaved(c), cam = !!c.look?.cam, longer = D.start !== c.start || D.end !== c.end, parts = edClipParts(D.cam, D.start, D.end);
+  sv ||= stuSaved(c);
+  const cam = !!c.look?.cam, longer = D.start !== c.start || D.end !== c.end, parts = edClipParts(D.cam, D.start, D.end);
   const moved = cam && (JSON.stringify(parts) !== JSON.stringify(edClipParts(sv.cam, D.start, D.end)) || D.hide !== sv.hide);
   return longer || moved ? {...(longer ? {start: D.start, end: D.end} : {}), ...(cam ? {cam_parts: parts, cam_hide: D.hide} : {})} : null;
 }
 const edIdx = () => { const t = ED.t, i = ED.parts.findIndex(p => t < p.e - .001); return i < 0 ? ED.parts.length - 1 : i; };
-function edGroups(words) {     // the captions' groups of words, split as the clip splits them (render._groups)
-  const per = ED.look?.cap?.per || 3, out = []; let cur = [];
-  for (const w of words) {
-    if (cur.length && (cur.length >= per || cur.reduce((n, x) => n + x.w.length, 0) + w.w.length > 16 || w.s - cur.at(-1).e > .45 || /[.?!]$/.test(cur.at(-1).w))) { out.push(cur); cur = []; }
-    cur.push(w);
-  }
-  return cur.length ? [...out, cur] : out;
-}
 // The clip as it will look: the style's own preview (tplPrev), with this video, heading and captions in it. A close
 // picture of it, drawn here while you edit. shortcut: a campaign's logo and the two-person split are not drawn exactly.
 function edClipMake() {
@@ -7635,6 +7092,8 @@ function edClip(b = ED.parts[edIdx()].box) {       // one picture of the clip at
   const v = $(ED.still ? "#stusrcw img" : "#stusrc"); if (!v) return;
   const W = v.videoWidth || v.naturalWidth, H = v.videoHeight || v.naturalHeight, L = ED.look;
   if (!ED.cv || !W || (!ED.still && v.readyState < 2)) return;
+  const same = v.seeking ? NaN : [ED.t, v.currentTime, v.src, JSON.stringify(b), ED.hide, ED.words.length].join("|");     // NaN: still moving, so draw
+  if (same === ED.cv.same) return; ED.cv.same = same;
   // part x..h of the picture, filling a canvas (or the y0..y1 of it), cut at its sides like the clip
   const put = (cv, r, ax = .5, y0 = 0, y1 = cv.height) => { const ch = y1 - y0, k = Math.min(r.w * W / cv.width, r.h * H / ch), w = cv.width * k, h = ch * k; cv.getContext("2d").drawImage(v, r.x * W + (r.w * W - w) * ax, r.y * H + (r.h * H - h) / 2, w, h, 0, y0, cv.width, ch); };
   const game = L.game_src || {x: 0, y: 0, w: 1, h: 1}, {band, fill, cam} = ED.cv, half = x => ({x, y: 0, w: .5, h: 1});
@@ -7805,7 +7264,7 @@ function cdLabel() {        // the post button says what will happen
   const why = cdTtBlock(); b.disabled = !!why; b.title = why;
   const n = $$("#clipdlg [data-pacc]:checked").length, a = S.schAdd, dt = new Date(a.t); dt.setHours(a.h, a.m, 0, 0);
   const who = n ? ` to ${n} account${n > 1 ? "s" : ""}` : "";
-  b.innerHTML = D.when === "now" ? `${ic("send")}Post now${who}` : D.when === "queue" ? `${ic("cal")}Add to queue${who}` : `${ic("cal")}Schedule · ${esc(dt.toLocaleDateString([], {weekday: "short", day: "numeric"}))}, ${esc(schHl(a.h).replace(" ", `:${String(a.m).padStart(2, "0")} `))}`;
+  b.innerHTML = D.when === "now" ? `${ic("send")}Post now${who}` : D.when === "queue" ? `${ic("cal")}Add to queue${who}` : `${ic("cal")}Schedule · ${esc(dt.toLocaleDateString([], {weekday: "short", day: "numeric"}))}, ${esc(schAt(a))}`;
 }
 function postText() {   // the post text as it is in the clip editor right now
   const v = k => $(`#clipdlg [data-tx="${k}"]`)?.value || "";
@@ -7826,7 +7285,6 @@ const HK_IN = {fade: [[0, 1, 0, 0, 1, 1, 1, 0]], pop: [[0, .65, 0, 0, .3, 1.1, 1
   bounce: [[0, .55, -220, 0, 1, 1, 1, 0], [.55, .77, 0, -38, 1, 1, 0, 0], [.77, 1, -38, 0, 1, 1, 0, 0]]};
 const HK_OUT = {fade: [[0, 1, 0, 0, 1, 1, 0, 1]], pop: [[0, .35, 0, 0, 1, 1.1, 0, 0], [.35, 1, 0, 0, 1.1, .3, 0, 1]], zoom: [[0, 1, 0, 0, 1, 1.4, 0, 1]],
   up: [[0, 1, 0, -120, 1, 1, 0, 1]], down: [[0, 1, 0, 120, 1, 1, 0, 1]]};
-const hookMoves = h => !!h && ((h.in || "fade") !== "fade" && (h.in || "fade") !== "none" || (h.out || "none") !== "none");
 function hookAt(h, t, dur = 10, nw = 4) {
   const base = HK_SPEED[h.speed] || HK_SPEED.quick, kind = h.in || "fade";
   const tin = kind === "none" ? 0 : kind === "bounce" ? base * 1.5 : kind === "words" ? Math.max(base, nw * base * .4) : base;
@@ -7839,12 +7297,6 @@ function hookAt(h, t, dur = 10, nw = 4) {
   else if (t < tin && kind === "words") r = {dy: 0, s: 1, op: 1, box: Math.min(1, t / (tin * .4)), words: t / (tin / nw)};
   else if (t < tin && HK_IN[kind]) r = step(HK_IN[kind], t / tin);
   return r;
-}
-// the preview shows it over and over: comes in, stays a while (or until it goes), goes out, a short wait
-function hookLoop(h, nw) {
-  const base = HK_SPEED[h.speed] || HK_SPEED.quick, kind = h.in || "fade";
-  const tin = kind === "none" ? 0 : kind === "bounce" ? base * 1.5 : kind === "words" ? Math.max(base, nw * base * .4) : base;
-  return (h.out || "none") !== "none" ? Math.max(Number(h.after ?? 4), tin + .3) + base + 1 : tin + 2.2;
 }
 function hookPlace(h) {
   const side = h.align === "left" || h.align === "right";
@@ -7913,8 +7365,8 @@ function stuDraft(c) {
     const m = stuMap(c, D), kept = x => m.pieces.some(q => x >= q.a - 0.01 && x < q.b);
     D.words = over ? st.words.map(w => ({...w})) : L.words.filter(w => kept(w.s)).map(w => ({...w, s: +stuOut(m, w.s).toFixed(3), e: +stuOut(m, w.e, true).toFixed(3)}));
     D.hook = over ? st.hook?.text || "" : c.hook || "";
-    D.hook_at = over ? st.hook?.at || 0 : +stuOut(m, L.hook_edit?.at || 0).toFixed(2);
-    D.hook_after = over ? st.hook?.after ?? 4 : L.hook_edit?.after ?? lk?.hook?.after ?? 4;
+    D.hook_at = over ? st.hook?.at || 0 : +stuOut(m, 0).toFixed(2);
+    D.hook_after = over ? st.hook?.after ?? 4 : lk?.hook?.after ?? 4;
     if (!over) {     // the campaign's logo and line: layers here too
       const cp = L.campaign || {};
       if (cp.logo) D.images.push(stuCampLogo(cp.logo, m.total));
@@ -7924,13 +7376,11 @@ function stuDraft(c) {
   }
   return D;
 }
-// the campaign's logo where the clip has it (its corner and size), and its line under the heading
-const STU_LOGO_BOX = {s: [220, 70], m: [320, 100], l: [420, 130]};
 function stuCampLogo(lg, total) {
   const dur = +Math.max(0.5, total).toFixed(2);
   if (lg.box) return {file: "campaign", camp: true, at: 0, dur, x: lg.box.x, y: lg.box.y, w: lg.box.w};     // placed by hand on the campaign
   if (lg.pos === "full") return {file: "campaign", camp: true, at: 0, dur, x: 50, y: 50, w: 100};
-  const [bw, bh] = STU_LOGO_BOX[lg.size] || STU_LOGO_BOX.m, q = lg.pos || "tl";
+  const [bw, bh] = LOGO_BOX[lg.size] || LOGO_BOX.m, q = lg.pos || "tl";
   const x = q[1] === "l" ? 44 + bw / 2 : q[1] === "r" ? 1080 - 44 - bw / 2 : 540, y = q[0] === "t" ? 56 + bh / 2 : 1920 - 300 - bh / 2;
   return {file: "campaign", camp: true, at: 0, dur, x: +(x / 10.8).toFixed(2), y: +(y / 19.2).toFixed(2), w: +(bw / 10.8).toFixed(2)};
 }
@@ -7979,19 +7429,12 @@ function stuListen(url, btn) {
   btn.classList.add("on"); btn.innerHTML = ic("pause");
   stuHear.onended = () => { btn.classList.remove("on"); btn.innerHTML = ic("play"); stuHear = null; };
 }
-const stuLocked = () => false;
-function stuLockPage() {}
-function stuLockOpen() {}
-// Studio: everyone can come in. Without the Pro plan clips can be looked at but not edited: no layers are made for them.
-const stuViewOnly = () => false;
 function drawStudio(full) {
   const box = $("#stu"); if (!box) return;
-  box.classList.remove("stu-locked"); box.querySelector(".stu-lockbar")?.remove();
   const [, c] = stuCur();
   $("#app").classList.toggle("studio", !!c);           // an open clip: the sidebar slides away, the editor fills the screen
   if (!c) return stuGallery(box);
-  if (stuViewOnly()) return stuPreview(box);
-  box.dataset.gal = ""; box.dataset.pv = "";
+  box.dataset.gal = "";
   drawStudioReal(full);
 }
 const stuHome = () => { const back = esc(S.stuFrom && S.stuFrom !== "studio" ? S.stuFrom : "overview");
@@ -8001,7 +7444,7 @@ function stuGallery(box) {
   stuStop();
   const g = S.stu.gf || (S.stu.gf = {cr: "", camp: ""}), list = stuClips();
   if (box.dataset.gal !== "1") {
-    box.dataset.gal = "1"; box.dataset.pv = ""; box.dataset.sig = "";
+    box.dataset.gal = "1"; box.dataset.sig = "";
     box.innerHTML = `<div class="stu"><header class="stu-top">${stuHome()}<div class="stu-tt"><b>Studio</b></div></header>
       <div class="sg"><div class="sg-bar"><label class="sg-q">${ic("search")}<input placeholder="Find a clip" value="${esc(S.stu.q || "")}" data-stugq aria-label="Find a clip"></label>
         <select data-stugf="cr" aria-label="Creator"></select><select data-stugf="camp" aria-label="Campaign"></select></div>
@@ -8031,24 +7474,18 @@ function stuGalPaint(list = stuClips()) {
   const pk = $("#sgpick"), it = sel[0] && list.find(([j, c]) => j.id === sel[0] && c.id === sel[1]);
   if (!pk) return;
   pk.hidden = !it;
-  if (it) { const h = `<span class="sg-pt">${esc(it[1].title || it[1].hook || "Untitled clip")}</span><button type="button" class="btn primary" data-act="stuopen">${ic("arrowr")}${stuViewOnly() ? "Open this clip" : "Edit this clip"}</button>`;
+  if (it) { const h = `<span class="sg-pt">${esc(it[1].title || it[1].hook || "Untitled clip")}</span><button type="button" class="btn primary" data-act="stuopen">${ic("arrowr")}Edit this clip</button>`;
     if (pk.dataset.h !== h) { pk.dataset.h = h; pk.innerHTML = h; } }
 }
-// a clip opened without the plan: it plays, and the editing side says what unlocks it
-function stuPreview(box) {}
 function drawStudioReal(full) {
   const box = $("#stu"); if (!box) return;
   const list = stuClips();
-  const [j, c] = stuCur();
-  if (c && !S.stu.d) S.stu.d = stuDraft(c);
-  const back = esc(S.stuFrom && S.stuFrom !== "studio" ? S.stuFrom : "overview");
-  const home = `<button class="stu-home" data-act="go" data-v="${back}" aria-label="Back" title="Back"><img src="/brand/favicon.svg?v=2" alt=""><span>${ic("arrowr")}</span></button>`;
-  if (!c && !list.length) { box.dataset.sig = ""; box.innerHTML = `<div class="stu"><header class="stu-top">${home}<div class="stu-tt"><b>Studio</b></div></header>
-    <div class="stu-nothing">${ic("film")}<b>No clips yet</b><span>Make clips from a video or a stream, then edit them here.</span></div></div>`; return; }
+  const [j, c] = stuCur(); if (!c) return;
+  if (!S.stu.d) S.stu.d = stuDraft(c);
   if (!S.stu.lib) stuLib().then(() => { if (S.view === "studio") { stuSide(); stuTl(); } });
   if (!$("#stu .stu-body")) {                 // the frame, once: it comes in with the sidebar going out
     box.innerHTML = `<div class="stu">
-      <header class="stu-top">${home}<button type="button" class="stu-ib stu-galb" data-act="stugal" title="All clips" aria-label="All clips">${ic("film")}</button><div class="stu-tt"><b id="stutitle"></b></div><span class="stu-chip" id="stuchip"></span>
+      <header class="stu-top">${stuHome()}<button type="button" class="stu-ib stu-galb" data-act="stugal" title="All clips" aria-label="All clips">${ic("film")}</button><div class="stu-tt"><b id="stutitle"></b></div><span class="stu-chip" id="stuchip"></span>
         <div class="stu-ur"><button type="button" class="stu-ib" data-act="stuundo" id="stuundo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 10h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="stu-ib" data-act="sturedo" id="sturedo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 7 5 5-5 5M20 12H9a5 5 0 0 0 0 10h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
         <span class="grow"></span><span class="stu-state" id="stustate"></span>
         <button class="btn" data-act="stuexport" data-dl="1" id="stuexpdl" title="Save, then download the finished clip">${ic("down")}Export</button>
@@ -8068,20 +7505,6 @@ function drawStudioReal(full) {
         <button type="button" class="stu-scrim" data-act="stusheet" aria-label="Close the panel" tabindex="-1"></button>
       </div></div>`;
     box.dataset.sig = "";
-  }
-  if (!c) {                                   // nothing picked yet: the Studio as it is, the first step on its empty canvas
-    stuStop(); box.dataset.sig = ""; S.stu.tool = "clips";
-    $$(".stu-tool").forEach(x => x.classList.toggle("on", x.dataset.k === "clips"));
-    const sd = $("#stuside"); sd.dataset.tool = "clips";
-    sd.innerHTML = `<div class="stu-ph"><b>Clips</b></div><input class="stu-q" placeholder="Find a clip" value="${esc(S.stu.q || "")}" data-stuq><div id="stulist" class="stu-scroll"></div>`;
-    stuListPaint(list);
-    $("#stutitle").textContent = "Studio"; $("#stuchip").innerHTML = ""; $("#stulen").textContent = "0:00.0"; $("#stutc").textContent = "0:00.0";
-    $("#stustage").innerHTML = `<div class="stu-first"><span>1</span><b>Pick a clip to start</b><small>Choose one from the Clips list. Its video, captions, heading and the rest open here, each on its own layer.</small></div>`;
-    $("#stuprops").innerHTML = `<div class="stu-ph"><b>Clip</b></div><div class="stu-scroll"><p class="stu-note">Pick a clip first. Its settings show here.</p></div>`;
-    $("#stutime").innerHTML = `<div class="stu-tprep"><span>The clip's layers show here once it's picked.</span></div>`;
-    ["#stuexp", "#stuexpdl", "#stuundo", "#sturedo"].forEach(q => { const b = $(q); if (b) b.disabled = true; });
-    const ss = $("#stustate"); if (ss) ss.textContent = "";
-    return;
   }
   ["#stuexp", "#stuexpdl"].forEach(q => { const b = $(q); if (b) b.disabled = false; });
   const sig = [j.id, c.id, c.status, c.version, c.studio?.music_file, c.studio?.music_lib, JSON.stringify(stuSaved(c)), c.template].join("|");
@@ -8108,7 +7531,7 @@ function drawStudioReal(full) {
     stuStop();
     st.dataset.song = song;
     st.innerHTML = `<div class="stu-frame" id="stuframe"><div class="stu-inr" id="stuin"><video id="stuv" data-src="${src}" src="${src}" poster="${m}${esc(c.cover)}?v=${c.version}" playsinline preload="auto"></video>
-      ${lay ? `<div class="stu-ov" id="stuov"><div class="stu-cap" id="stucap"></div><div id="stuhk"></div><div id="stutx"></div></div>` : ""}<div class="stu-ims" id="stuim"></div></div><i class="stu-flash" id="stuflash"></i><div class="stu-guides" id="stuguides"></div><div class="stu-selb" id="stusel" hidden><i data-rz="1" title="Drag to resize"></i></div></div>${ED?.cid === c.id ? `<div class="stu-src" id="stusrcw" hidden><div class="stu-srcpic" style="--ar:${(j.width || 16) / (j.height || 9)}"><video id="stusrc" src="${ED.url}source.mp4?o=${ED.off}" preload="auto" playsinline></video><img alt="The original video at the playhead" hidden><div id="edbox"></div></div><p class="stu-srcnote" id="srcnote"></p></div><span class="stu-busy stu-pend" id="stupend" hidden></span>` : ""}${song ? `<audio id="stua" src="${song}" preload="auto"></audio>` : ""}`;
+      ${lay ? `<div class="stu-ov" id="stuov"><div class="stu-cap" id="stucap"></div><div id="stuhk"></div><div id="stutx"></div></div>` : ""}<div class="stu-ims" id="stuim"></div></div><i class="stu-flash" id="stuflash"></i><div class="stu-guides" id="stuguides"></div><div class="stu-selb" id="stusel" hidden><i data-rz="1" title="Drag to resize"></i></div></div>${ED?.cid === c.id ? `<div class="stu-orig" id="stusrcw" hidden><div class="stu-srcpic" style="--ar:${(j.width || 16) / (j.height || 9)}"><video id="stusrc" src="${ED.url}source.mp4?o=${ED.off}" preload="auto" playsinline></video><img alt="The original video at the playhead" hidden><div id="edbox"></div></div><p class="stu-srcnote" id="srcnote"></p></div><span class="stu-busy stu-pend" id="stupend" hidden></span>` : ""}${song ? `<audio id="stua" src="${song}" preload="auto"></audio>` : ""}`;
     $("#stupp").innerHTML = ic("play");
     stuWire();
   }
@@ -8147,10 +7570,12 @@ async function stuLayers(j, c) {
   } else if (r.state === "making") { stuBusyChip("Getting the layers ready", r.p ?? 0.02, r.step); stuTlProg(r.p ?? 0.02, r.step); setTimeout(() => S.view === "studio" && stuLayers(j, c), 1000); }
   else { stuBusyChip(""); $("#stustage")?.classList.remove("prep"); stuTl(); }     // no layers to be had: the clip as it is
 }
+const STU_PREP = '[data-act="stufromclip"],[data-act="stupick"]';
 document.addEventListener("pointerover", e => {
-  const b = e.target.closest?.('[data-act="stufromclip"],[data-act="stupick"]'); if (!b || b._pre) return; b._pre = 1;
-  stuPrep(b.dataset.j, b.dataset.c);
+  const b = e.target.closest?.(STU_PREP); if (!b || b._pre || b._wait) return;
+  b._wait = setTimeout(() => { b._wait = 0; b._pre = 1; stuPrep(b.dataset.j, b.dataset.c); }, 200);
 });
+document.addEventListener("pointerout", e => { const b = e.target.closest?.(STU_PREP); if (b?._wait && !b.contains(e.relatedTarget)) { clearTimeout(b._wait); b._wait = 0; } });
 const stuBar = (t, p, step) => `<b>${esc(t)}</b><span class="stu-bar0"><i style="width:${Math.round(Math.max(0.02, Math.min(1, p)) * 100)}%"></i></span><small>${Math.round(Math.max(0, Math.min(1, p)) * 100)}%${step ? ` · ${esc(step)}` : ""}</small>`;
 function stuBusyChip(t, p = 0, step = "") {
   const st = $("#stustage"); if (!st) return;
@@ -8163,6 +7588,7 @@ function stuTlProg(p) {      // the timeline's note while the layers are got rea
   const b = $("#stutime .stu-wait b"); if (b) b.textContent = Math.round(Math.max(0, Math.min(1, p)) * 100) + "%";
 }
 // caption groups: the words shown together, as the clip draws them (a few at a time, a new group after a pause)
+const stuCapGroups = c => stuGroups(S.stu.d.words, Math.max(1, Math.min(stuLookD(c)?.cap?.per || 3, 5)));     // the draft's lines, as they are now
 function stuGroups(words, per) {     // as the clip groups them: a few words, at most 16 letters, a new one after a pause or a sentence
   const out = []; let g = [];
   for (const w of words || []) {
@@ -8283,7 +7709,7 @@ function stuSide() {
   if (t[3]) { el.innerHTML = `${head()}<div class="stu-soon">${ic(t[1])}<b>Coming next</b><span>Emoji and stickers, placed and timed on the clip.</span></div>`; return; }
   if (t[0] === "text") {
     if (!stuLayOk(c)) { el.innerHTML = `${head()}<div class="stu-scroll"><div class="stu-loading"><span class="tpv-spin"></span>Getting the captions ready…</div></div>`; return; }
-    const D = S.stu.d, gs = stuGroups(D.words || [], Math.max(1, Math.min(stuLook(c)?.cap?.per || 3, 5)));
+    const D = S.stu.d, gs = stuCapGroups(c);
     if (el.dataset.k === S.stu.cid + ":" + gs.length && el.querySelector(":focus")) return;   // typing: leave it be
     el.dataset.k = S.stu.cid + ":" + gs.length;
     el.innerHTML = `${head()}<div class="stu-scroll"><h5 class="stu-h5">Add text</h5><p class="stu-note">Pick a look: the text goes in at the playhead for 3 seconds.</p>
@@ -8379,6 +7805,7 @@ function stuStyleSet(w, k, v) {
   if (["bg", "anim"].includes(k)) stuProps();        // what's shown depends on it
 }
 // the panel on the right: the settings of what's picked on the timeline
+function stuRepaint() { const pr = $("#stuprops"); if (pr) pr.dataset.k = ""; stuProps(); }
 function stuProps() {
   const el = $("#stuprops"), [j, c] = stuCur(); if (!el || !c) return;
   if (!S.tpl?.builtin && !S.stu.tplAsked) { S.stu.tplAsked = true; loadTpls().then(() => S.view === "studio" && stuProps()); }
@@ -8407,7 +7834,7 @@ function stuProps() {
     return;
   }
   if ((sel === "caps" || sel.startsWith("cap:")) && D.words) {
-    const gs = stuGroups(D.words, Math.max(1, Math.min((D.capst || stuLook(c)?.cap)?.per || 3, 5)));
+    const gs = stuCapGroups(c);
     const tab = S.stu.ctab || "text";
     if (el.dataset.k === "caps:" + tab + ":" + gs.length && el.querySelector(":focus")) return;     // typing: leave it be
     el.dataset.k = "caps:" + tab + ":" + gs.length;
@@ -8581,9 +8008,9 @@ function stuTicks(L) {
 }
 function stuState() {
   const [, c] = stuCur(), b = $("#stuexp"), bd = $("#stuexpdl"), t = $("#stustate"); if (!c || !b) return;
-  const busy = c.status === "queued" || c.status === "rendering", again = stuRemake(c), dirty = c.status === "done" ? stuDirty(c) : !!again;
+  const busy = c.status === "queued" || c.status === "rendering", sv = S.stu.d && stuSaved(c), again = stuRemake(c, sv), dirty = c.status === "done" ? stuCmp(S.stu.d) !== stuCmp(sv) : !!again;
   const chip = $("#stuchip"), long = `${ic("clock")}${fmt(stuLen(c))}`; if (chip && chip.dataset.h !== long) { chip.dataset.h = long; chip.innerHTML = long; }
-  const pend = $("#stupend"); if (pend) { pend.hidden = busy || !again?.cam_parts || S.stu.sel === "cam" || JSON.stringify(again.cam_parts) === JSON.stringify(edClipParts(stuSaved(c).cam, S.stu.d.start, S.stu.d.end)); pend.textContent = "Your webcam change shows here after Save"; }
+  const pend = $("#stupend"); if (pend) { pend.hidden = busy || !again?.cam_parts || S.stu.sel === "cam" || JSON.stringify(again.cam_parts) === JSON.stringify(edClipParts(sv.cam, S.stu.d.start, S.stu.d.end)); pend.textContent = "Your webcam change shows here after Save"; }
   b.disabled = busy || !dirty;
   b.innerHTML = busy && !S.stu.dl ? `<span class="tpv-spin"></span>Saving…` : `${ic("check")}Save`;
   if (bd) { bd.disabled = busy; bd.innerHTML = busy && S.stu.dl ? `<span class="tpv-spin"></span>Exporting…` : `${ic("down")}Export`; }
@@ -8623,7 +8050,7 @@ document.addEventListener("pointerdown", e => {
 document.addEventListener("pointerdown", e => {
   const tb = e.target.closest("#stucapl .stu-ct"); if (!tb || !S.stu.d?.words) return;
   const [, c] = stuCur(); if (!c) return;
-  const i = +tb.dataset.k.slice(4), gs = stuGroups(S.stu.d.words, Math.max(1, Math.min((S.stu.d.capst || stuLook(c)?.cap)?.per || 3, 5))), g = gs[i]; if (!g) return;
+  const i = +tb.dataset.k.slice(4), gs = stuCapGroups(c), g = gs[i]; if (!g) return;
   const lo = i ? gs[i - 1].e + 0.02 : 0, hi = (gs[i + 1]?.s ?? stuSpan(c, stuMap(c))) - (g.e - g.s) - 0.02, s0 = g.s, x0 = e.clientX; let moved = false;
   const orig = g.ws.map(w => [w.s, w.e]); tb.setPointerCapture(e.pointerId);
   const mv = ev => {
@@ -8726,7 +8153,7 @@ document.addEventListener("pointerdown", e => {
   };
   const up = () => { fr.removeEventListener("pointermove", mv); fr.removeEventListener("pointerup", up); const gd = $("#stuguides"); if (gd) gd.innerHTML = "";
     if (!moved && hit !== "video" && stuNarrow()) stuSheet("props");
-    if (moved) { S.stu.dragAt = Date.now(); stuChanged(); if (S.stu.tool === "crop" && hit === "video") stuSide(); if (obj) { const pr = $("#stuprops"); if (pr) pr.dataset.k = ""; stuProps(); } } };
+    if (moved) { S.stu.dragAt = Date.now(); stuChanged(); if (S.stu.tool === "crop" && hit === "video") stuSide(); if (obj) { stuRepaint(); } } };
   fr.addEventListener("pointermove", mv); fr.addEventListener("pointerup", up);
 });
 // the wheel over the video zooms it (a crop), around the middle; back to 100% shows all of it
@@ -8869,7 +8296,8 @@ function stuOverlay(c, D, tOut, t) {          // tOut: the finished clip's clock
       else if (cap.anim === "pop" && said) { const u = t - b; sc = (p - .05) + (1 - (p - .05)) * Math.min(1, u / .09); }
       if (cap.anim === "fill" && (now || said)) col = cap.hi;
       if (cap.anim === "box" && now) bg = `background:#${cap.hi};`;
-      sp.style.cssText = `color:#${col};display:inline-block;transform:scale(${sc.toFixed(3)});${sp.dataset.m ? `margin-right:${sp.dataset.m};` : ""}${bg}${cap.anim === "box" ? `padding:0 ${tplPx(18)};border-radius:${tplPx(16)};` : ""}`;
+      const css = `color:#${col};display:inline-block;transform:scale(${sc.toFixed(3)});${sp.dataset.m ? `margin-right:${sp.dataset.m};` : ""}${bg}${cap.anim === "box" ? `padding:0 ${tplPx(18)};border-radius:${tplPx(16)};` : ""}`;
+      if (sp._css !== css) sp.style.cssText = sp._css = css;
     });
   }
   // the heading: its text, from when it starts, with its style's animation
@@ -8902,6 +8330,7 @@ function stuOverlay(c, D, tOut, t) {          // tOut: the finished clip's clock
 const stuFit = () => { const b = $("#stu .stu-body"), st = $("#stustage"); if (!b || !st) return;
   const w = Math.round(Math.max(220, (st.clientHeight - 24) * 9 / 16) + 24); if (b._vw !== w) { b._vw = w; b.style.setProperty("--vw", w + "px"); } };
 addEventListener("resize", () => S.view === "studio" && stuFit());
+const stuSay = (el, text) => { if (el && el.textContent !== text) el.textContent = text; };
 function stuWire() {
   const v = $("#stuv"), [, c] = stuCur(); if (!v || !c) return;
   v.onclick = () => { if (Date.now() - (S.stu.dragAt || 0) < 250) return; stuPlay(); };
@@ -8950,8 +8379,7 @@ function stuWire() {
     if (ln && S.stu.playing && (S.stu.zoom || 1) > 1 && h) {         // zoomed in and playing: the timeline keeps the playhead in view
       const hx = h.offsetLeft - ln.scrollLeft; if (hx > ln.clientWidth - 60 || hx < 90) { ln.scrollLeft = h.offsetLeft - 120; S.stu.scroll = ln.scrollLeft; }
     }
-    const tc = $("#stutc"); if (tc) tc.textContent = stuTc(t);
-    const tl = $("#stulen"); if (tl) tl.textContent = stuTc(rg[1] - rg[0]);
+    stuSay($("#stutc"), stuTc(t)); stuSay($("#stulen"), stuTc(rg[1] - rg[0]));
     // the effects, as the clip will have them (on the finished clip's clock)
     let z = 1, sx = 0, sy = 0, fl = 0;
     for (const e of D.effects) {
@@ -9089,7 +8517,7 @@ document.addEventListener("pointerdown", e => {
     let moved = false; e.preventDefault();
     const m = ev => { if (stuTouch.size > 1) return; if (!moved && Math.abs(ev.clientX - e.clientX) < 3) return; moved = true; shown = null; mv(ev); line(shown); };
     const up = () => { removeEventListener("pointermove", m); removeEventListener("pointerup", up); line(null);
-      if (moved) { S.stu.moved = Date.now(); if (key) S.stu.sel = key; const pr = $("#stuprops"); if (pr) pr.dataset.k = ""; if (ED) ED.i = -1; stuProps(); stuChanged(); done?.(); } };
+      if (moved) { S.stu.moved = Date.now(); if (key) S.stu.sel = key; if (ED) ED.i = -1; stuRepaint(); stuChanged(); done?.(); } };
     addEventListener("pointermove", m); addEventListener("pointerup", up);
   };
   const len = e.target.closest("[data-len]"), lead = c.lead || 0;
@@ -9307,7 +8735,7 @@ const stuSpoken = D => JSON.stringify([D.words, D.hook, D.hook_at, D.hook_after]
 // a caption's words changed: the new words share the moment the old ones were said over
 function stuCapText(i, text) {
   const [, c] = stuCur(), D = S.stu.d; if (!D.words) return;
-  const gs = stuGroups(D.words, Math.max(1, Math.min(stuLook(c)?.cap?.per || 3, 5))), g = gs[i]; if (!g) return;
+  const gs = stuCapGroups(c), g = gs[i]; if (!g) return;
   const words = String(text).split(/\s+/).filter(Boolean).slice(0, 12), n = words.length;
   const at = D.words.indexOf(g.ws[0]), span = Math.max(0.1, g.e - g.s);
   const fresh = words.map((w, k) => ({w, s: +(g.s + span * k / n).toFixed(3), e: +(g.s + span * (k + 1) / n - 0.02).toFixed(3)}));
@@ -9365,7 +8793,7 @@ async function stuAct(a, d, b) {
   if (a === "stugsrc") { S.stu.d.game_src = d.k === "part" ? (S.stu.d.game_src || {x: 0.15, y: 0.1, w: 0.7, h: 0.8}) : null; stuSide(); return stuChanged(); }
   if (a === "stucapgo" && c) {
     if (Date.now() - (S.stu.ctDrag || 0) < 250) return;           // the end of dragging its time, not a click
-    const g = stuGroups(S.stu.d.words, Math.max(1, Math.min((S.stu.d.capst || stuLook(c)?.cap)?.per || 3, 5)))[+d.k.slice(4)]; if (!g || !v) return;
+    const g = stuCapGroups(c)[+d.k.slice(4)]; if (!g || !v) return;
     S.stu.capi = +d.k.slice(4);
     stuSeek(Math.max(0, g.s - 0.1)); stuPlay(true); clearTimeout(S.stu.capT); S.stu.capT = setTimeout(() => stuPlay(false), (g.e - g.s + 0.5) * 1000);
     if (S.stu.sel !== "caps") { S.stu.sel = "caps"; stuProps(); stuTl(); } return;
@@ -9374,16 +8802,16 @@ async function stuAct(a, d, b) {
     const D = S.stu.d, t = Math.round(stuNow() * 20) / 20; if (!D.words) return;
     const end = t + 1.2, w = {w: "New", s: t, e: +(end - 0.02).toFixed(3)};
     const at = D.words.findIndex(x => x.s > t); D.words.splice(at < 0 ? D.words.length : at, 0, w);
-    const gi = stuGroups(D.words, Math.max(1, Math.min((D.capst || stuLook(c)?.cap)?.per || 3, 5))).findIndex(g => g.ws.includes(w));
-    S.stu.capi = gi; const pr = $("#stuprops"); if (pr) pr.dataset.k = ""; stuProps(); stuChanged();
+    const gi = stuCapGroups(c).findIndex(g => g.ws.includes(w));
+    S.stu.capi = gi; stuRepaint(); stuChanged();
     setTimeout(() => { const i = $(`#stucapl [data-ci="${gi}"] input`); if (i) { i.focus(); i.select(); i.scrollIntoView({block: "nearest"}); } }, 30);
     return;
   }
-  if (a === "stuwm") { const x = S.stu.d.texts?.[+d.i]; if (!x?.wm) return; x.wm = {...x.wm, [d.k]: d.v}; const pr = $("#stuprops"); if (pr) pr.dataset.k = ""; stuProps(); return stuChanged(); }
+  if (a === "stuwm") { const x = S.stu.d.texts?.[+d.i]; if (!x?.wm) return; x.wm = {...x.wm, [d.k]: d.v}; stuRepaint(); return stuChanged(); }
   if (a === "stuctab") { S.stu.ctab = d.k; const pr = $("#stuprops"); if (pr) pr.dataset.k = ""; return stuProps(); }
   if (a === "stucapdel" && c) {
-    const g = stuGroups(S.stu.d.words, Math.max(1, Math.min(stuLook(c)?.cap?.per || 3, 5)))[+d.k.slice(4)]; if (!g) return;
-    S.stu.d.words.splice(S.stu.d.words.indexOf(g.ws[0]), g.ws.length); S.stu.sel = "caps"; const pr = $("#stuprops"); if (pr) pr.dataset.k = ""; stuSide(); stuProps(); return stuChanged();
+    const g = stuCapGroups(c)[+d.k.slice(4)]; if (!g) return;
+    S.stu.d.words.splice(S.stu.d.words.indexOf(g.ws[0]), g.ws.length); S.stu.sel = "caps"; stuSide(); stuRepaint(); return stuChanged();
   }
   if (a === "sturedo") return stuStep(false);
   if (a === "stusel") { if (Date.now() - (S.stu.moved || 0) < 300) return; S.stu.sel = d.k; stuProps(); stuTl(); stuState(); if (stuNarrow()) stuSheet("props"); return; }
@@ -9635,7 +9063,7 @@ document.addEventListener("click", async e => {
       return aiPickDraw();
     }
     if (a === "aitype") { S.aiF.typing = d.v === "1"; aiPickDraw(); if (S.aiF.typing) $("#ai_model_type")?.focus(); return; }
-    if (a === "aisave" || a === "aitest") {
+    if (a === "aisave") {
       b.disabled = true;
       try {
         if (a === "aisave") await send("/api/ai", {provider: $("#ai_provider").value, models: $("#ai_model").value, base_url: $("#ai_base").value, key: $("#ai_key").value}, "PUT");
@@ -9799,13 +9227,6 @@ document.addEventListener("click", async e => {
     if (a === "campready") {
       const c = creator(); await campSend("PUT", "/" + d.key, {ready: true}); toast("Campaign ready. New clips for it carry its logo and hashtags.", "ok"); return;
     }
-    if (a === "campfix") {       // jump to the field that's missing
-      const row = $(`.cmp-row[data-key="${d.key}"]`); if (row) row.open = true;
-      if (d.f === "logo") return $(`[data-act=logopick][data-key="${d.key}"]`)?.click();
-      const el = d.f === "tags" ? $(`[data-ck="${d.key}"][data-f="hashtags"]`) : $(`[data-ck="${d.key}"][data-f="overlay_text"]`);
-      el?.scrollIntoView({block: "center"}); el?.focus(); return;
-    }
-    if (a === "campadd") { b.disabled = true; try { await campSend("POST", "", {id: d.id}); } finally { b.disabled = false; } return; }
     if (a === "campnew") { const f = await campDlg(); if (!f) return; const out = await send("/api/my-campaigns", f); await loadMyCamps(); return go("campaigns", out.campaign.key); }
     if (a === "campedit") {
       const e = S.mc.list.find(x => x.key === d.key); if (!e) return;
@@ -9816,18 +9237,6 @@ document.addEventListener("click", async e => {
       const u = (S.mc.usage || {})[e.key] || {videos: 0, clips: 0};
       if (!await ask(`Remove ${e.name}?`, `It comes off every streamer that uses it.${u.videos ? ` Its ${plural2(u.videos, "video")} and ${plural2(u.clips, "clip")} are not deleted.` : ""}`, "Remove campaign", true)) return;
       await campSend("DELETE", "/" + e.key); return go("campaigns", "mine");
-    }
-    if (a === "campcolor") { const c = LIBC; await campSave(c, d.key, {color: Number(d.n)}); drawCampBar(); drawJobs(); return; }
-    if (a === "campall") { S.cp.call = true; return put($("#cmp_pick"), campPick(creator())); }
-    if (a === "campsave") {
-      const c = LIBC;
-      const row = $(`.cmp-row[data-key="${d.key}"]`), body = {rules: {}};
-      $$(`[data-ck="${d.key}"]`, row).forEach(i => { if (i.dataset.r) body.rules[i.dataset.r] = i.value; else if (i.dataset.f) body[i.dataset.f] = i.value; });
-      campMark(d.key, true);
-      const out = await campSave(c, d.key, body);
-      const h = $(`[data-ck="${d.key}"][data-f="hashtags"]`, row); if (h) h.value = out.campaign.hashtags.map(x => "#" + x).join(" ");
-      campMark(d.key, false);
-      return toast("Saved. New clips for this campaign use it.", "ok");
     }
     if ((a === "camplook" || a === "camprule") && $(".cpg")) {     // on a campaign's page: kept until Save
       cpgDraft(d.key, a === "camprule" ? {rules: {[d.r]: d.v}} : {[d.f]: d.v});
@@ -9840,37 +9249,10 @@ document.addEventListener("click", async e => {
       await campSave(LIBC, d.key, body); delete S.cpg[d.key]; drawCampView(); return toast("Changes saved", "ok");
     }
     if (a === "cpgundo") { delete S.cpg[d.key]; drawCampView(); return toast("Changes discarded"); }
-    if (a === "camplook" || a === "camprule") {      // logo place and size, caption style and layout: one click, saved
-      const c = LIBC;
-      await campSave(c, d.key, a === "camprule" ? {rules: {[d.r]: d.v}} : {[d.f]: d.v});
-      return;
-    }
-    if (a === "campgorules") {
-      $("#formdlg").close();
-      const row = $(`.cmp-row[data-key="${d.key}"]`); if (row) { row.open = true; $(`#rules-${d.key}`)?.scrollIntoView({behavior: "smooth", block: "center"}); }
-      return;
-    }
-    if (a === "campstart") {       // say what will happen, then start: record now, record when they go live, or clip a video
-      const c = creator(), e = camps(c).find(x => x.key === d.key); if (!e) return;
-      const pick = await campStartDlg(c, e); if (!pick) return;
-      if (c.campaign_use !== e.key) { Object.assign(c, await send(`/api/creators/${encodeURIComponent(c.id)}`, {campaign_use: e.key}, "PUT")); syncAddOpts(c); }
-      if (pick.src === "live") {
-        const j = await send(`/api/creators/${encodeURIComponent(c.id)}/live`, {});
-        if (j?.id) { c.live_job = j.id; if (!jobOf(j.id)) S.jobs.unshift(j); }
-        setTab("clips"); render(); toast(`Recording ${c.name} for ${e.name}. Clips appear here as they're made.`, "ok"); return tick();
-      }
-      if (pick.src === "wait") {
-        if (!c.auto_watch) Object.assign(c, await send(`/api/creators/${encodeURIComponent(c.id)}`, {auto_watch: true}, "PUT"));
-        campRefresh(); return toast(`Ready. ${c.name} is recorded for ${e.name} as soon as they go live.`, "ok");
-      }
-      const j = await send("/api/jobs", {url: pick.url, creator: c.id, options: {campaign: e.key}});
-      if (j?.id && !jobOf(j.id)) S.jobs.unshift(j);
-      setTab("clips"); render(); toast(`Clipping that video for ${e.name}. It shows below while it's worked on.`, "ok"); return tick();
-    }
     if (a === "logobrand") {
       b.disabled = true;
       try {
-        await send(`/api/my-campaigns/${d.key}/logo/brand`, {}); await loadMyCamps(); S.logoV = Date.now(); S.campOpen = d.key;
+        await send(`/api/my-campaigns/${d.key}/logo/brand`, {}); await loadMyCamps(); S.logoV = Date.now();
         campRefresh(); toast("Brand picture added as the logo. It goes on this campaign's new clips.", "ok");
       } finally { b.disabled = false; }
       return;
@@ -9964,7 +9346,6 @@ document.addEventListener("click", async e => {
       b.disabled = false; return;
     }
     if (a === "tour") return startTour();
-    if (a === "whatsnew") return go("updates");
     if (a.startsWith("tpl") || a === "gotpls" || a === "cbopts" || a === "cbsave") return tplAct(a, d);
     if (a === "cdrate") { const c = jobOf(D.jid)?.clips.find(x => x.id === D.cid), v = Number(d.v); return await cdRate(c?.rating === v ? 0 : v, v === -1 ? $("#clipdlg [data-rnote]")?.value.trim() : ""); }
     if (a === "cdwhy") { const t = $("#clipdlg [data-rnote]"); if (t && !t.value.includes(d.v)) t.value = (t.value.trim() ? t.value.trim() + ", " : "") + d.v; return; }
@@ -10052,7 +9433,7 @@ document.addEventListener("click", async e => {
         b.disabled = true;
         try {
           await api(`/api/my-campaigns/${key}/logo`, {method: "POST", body: fd});
-          await loadMyCamps(); S.logoV = Date.now(); S.campOpen = key;
+          await loadMyCamps(); S.logoV = Date.now();
           campRefresh(); toast("Logo added. It goes on this campaign's new clips.", "ok");
         } catch (e2) { b.disabled = false; toast(e2.message, "bad"); }
       };
@@ -10060,7 +9441,7 @@ document.addEventListener("click", async e => {
     }
     if (a === "logoremove") {
       await api(`/api/my-campaigns/${d.key}/logo`, {method: "DELETE"});
-      await loadMyCamps(); S.logoV = Date.now(); S.campOpen = d.key;
+      await loadMyCamps(); S.logoV = Date.now();
       campRefresh(); return toast("Logo removed", "ok");
     }
     if (a === "cdiscard") { drawCreatorForm(); return toast("Changes discarded"); }
@@ -10075,8 +9456,6 @@ document.addEventListener("click", async e => {
       st.data && (st.data = {...st.data, posts: []}); drawSchedule(); return loadSchedule(); }
     if (a === "schmode") { const st = schState(); if (st.mode === d.m) return; const ref = Date.now() >= schGrid(st.start)[0] && Date.now() < schAdd(...schGrid(st.start)) ? Date.now() : st.start;
       st.mode = d.m; st.start = d.m === "month" ? schMonth(ref) : schMonday(ref); try { localStorage.setItem("schView", d.m); } catch {} st.data = null; put($("#sched"), ""); return loadSchedule(); }
-    if (a === "schcamp") { const st = schState(); st.camp = st.camp === d.k ? "" : d.k; return drawSchedule(); }
-    if (a === "schcampadd") { const t = new Date(); t.setHours(0, 0, 0, 0); schAddOpen(t.getTime()); S.schAdd.f.camp = d.k; return schPick(); }
     if (a === "schday") { const st = schState(); st.mode = "week"; st.start = schMonday(+d.t); try { localStorage.setItem("schView", "week"); } catch {} st.data = null; return loadSchedule(); }
     if (a === "schpause") { await send("/api/settings", {paused: !schState().data?.paused}, "PUT"); return loadSchedule(); }
     if (a === "schopen") return schOpen(d.id);
@@ -10106,47 +9485,16 @@ document.addEventListener("click", async e => {
     }
     if (a === "pause") { await send("/api/settings", {paused:!S.overview.paused}, "PUT"); return loadOverview(); }
     if (a === "pcancel" || a === "pretry") { await api(`/api/posts/${d.id}/${a === "pcancel" ? "cancel" : "retry"}`, {method:"POST"}); return S.view === "schedule" ? loadSchedule() : loadOverview(); }
-    if (a === "ssave") { await saveSettings(); toast("Saved", "ok"); return drawSettings(); }
-    if (a === "plansave") {
-      const p = {}; $$("#sform [data-plan]").forEach(i => { (p[i.dataset.plan] ??= {})[i.dataset.f] = Number(i.value); });
-      await send("/api/settings", {plans:p}, "PUT"); S.status = await api("/api/status"); toast("Plans saved", "ok"); return drawSettings();
-    }
-    if (a === "testalert") { await saveSettings(); await api("/api/alerts/test", {method:"POST"}); return toast("Test message sent. Check your phone.", "ok"); }
     if (a === "accremove") {
       if (!await ask("Disconnect this account?", "Posts still waiting for it will fail.", "Disconnect", true)) return;
       await api(`/api/accounts/${d.id}`, {method:"DELETE"}); await tick(); return drawSettings();
     }
-    if (a === "cdview") return cdView(d.k);
-    if (a === "cdset") return cdEdit(d.f, d.v);
-    if (a === "cdnudge") { const j = jobOf(D.jid), c = j?.clips.find(x => x.id === D.cid); return cdEdit(d.k, Math.max(0, Math.round((Number(cdVal(c, d.k)) + Number(d.d)) * 10) / 10)); }
-    if (a === "cddiscard") { D.draft = {}; const i = $("#clipdlg [data-hk]"); const c0 = jobOf(D.jid)?.clips.find(x => x.id === D.cid); if (i && c0) i.value = c0.hook; cdPaint(); cdSave("draft"); return cdView("video"); }
-    if (a === "cdupdate" || a === "cdcopy") {
-      const j = jobOf(D.jid), c = j?.clips.find(x => x.id === D.cid), body = {};
-      ["hook", "style", "layout", "start", "end"].forEach(k => body[k] = cdVal(c, k));
-      if (a === "cdupdate") { await send(`/api/jobs/${D.jid}/clips/${D.cid}/render`, body); toast("Updating the video. Posts wait for the new version.", "ok"); D.draft = {}; await tick(); return drawClipDlg(true); }
-      const r = await send(`/api/jobs/${D.jid}/clips/${D.cid}/copy`, body); D.draft = {}; await send(`/api/jobs/${D.jid}/clips/${D.cid}`, {draft: {}}, "PATCH");
-      toast("Making a new clip. This one stays as it is.", "ok"); await tick(); if (r?.clip) { D.cid = r.clip; drawClipDlg(true); } return;
-    }
     if (a === "cpnow") { await send(`/api/posts/${d.id}/${Object.values(jobOf(D.jid)?.clips.find(x => x.id === D.cid)?.posts || {}).length && (jobOf(D.jid).clips.find(x => x.id === D.cid).posts[d.id] || {}).status === "failed" ? "retry" : "now"}`, {}); toast("Trying again now", "ok"); return tick(); }
     if (a === "cpstop") { if (!await ask("Cancel this post?", "It won't be tried again.", "Cancel post", true)) return; await send(`/api/posts/${d.id}/cancel`, {}); toast("Post cancelled", "ok"); return tick(); }
-    if (a === "cdtab") { D.tab = d.k; $$("#clipdlg [data-pane]").forEach(x => x.hidden = x.dataset.pane !== d.k); $$("#clipdlg .ce-tabs button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.k === d.k))); return; }
     if (a === "cdttmode") { ttState().mode = d.k; cdTt(true); return cdLabel(); }
     if (a === "cdwhen") { D.when = d.k; $("#cdlater").hidden = d.k !== "later"; $$("#clipdlg [data-act=cdwhen]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.k === d.k))); if (d.k === "later") schTp(); return cdLabel(); }
     if (a === "cdday") { S.schAdd.t = +d.t; cdCal(); return schTp(); }
     if (a === "cdcalm") { const x = new Date(D.cal); D.cal = new Date(x.getFullYear(), x.getMonth() + +d.n, 1).getTime(); return cdCal(); }
-    if (a === "cdpick") { $(`#clipdlg input[data-f="${d.f}"]`).value = d.v; $$(`#clipdlg [data-pick="${d.f}"] button`).forEach(x => { const on = x.dataset.v === d.v; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); }); return; }
-    if (a === "cdstep") { const i = $(`#clipdlg input[data-f="${d.k}"]`); i.value = Math.max(0, Math.round((Number(i.value) + Number(d.d)) * 10) / 10);
-      const l = Number($('#clipdlg input[data-f="end"]').value) - Number($('#clipdlg input[data-f="start"]').value); $("#cdlen").textContent = fmt(Math.max(0, l)); return; }
-    if (a === "cdcamp") { $("#clipdlg").close(); S.campOpen = d.k; return go("c:" + d.c, "campaign"); }
-    if (a === "cdtext") {
-      const body = {}; $$("#clipdlg [data-t]").forEach(i => body[i.dataset.f] = i.value);
-      await send(`/api/jobs/${D.jid}/clips/${D.cid}`, body, "PATCH"); toast("Text saved", "ok"); return tick();
-    }
-    if (a === "cdcopy") {
-      const body = {}; $$("#clipdlg [data-f]").forEach(i => body[i.dataset.f] = i.type === "number" ? Number(i.value) : i.value);
-      const r = await send(`/api/jobs/${D.jid}/clips/${D.cid}/copy`, body); toast("Making a new clip. This one stays as it is.", "ok");
-      await tick(); if (r?.clip) { D.cid = r.clip; D.tab = "post"; drawClipDlg(true); } return;
-    }
     if (a === "cdgo") {
       const accs = $$("#clipdlg [data-pacc]:checked").map(i => i.value);
       if (!accs.length) return toast("Pick where to post it.", "bad");
@@ -10166,40 +9514,15 @@ document.addEventListener("click", async e => {
       }
       return tick();
     }
-    if (a === "remake") {
-      const body = {}; $$("#clipdlg [data-f]").forEach(i => {
-        body[i.dataset.f] = i.type === "checkbox" ? i.checked : i.type === "number" ? Number(i.value) : i.value;
-      });
-      await send(`/api/jobs/${D.jid}/clips/${D.cid}/render`, body); toast("Re-making the clip…", "ok"); return tick();
-    }
     if (a === "writetext") {
       b.disabled = true; const was = b.textContent; b.textContent = "Writing…";
       try {
         const t = await send(`/api/jobs/${D.jid}/clips/${D.cid}/write`, {});
         const f = k => $(`#clipdlg [data-tx="${k}"]`);
         f("title").value = t.title; f("description").value = t.description; f("hashtags").value = (t.hashtags || []).map(h => "#" + h).join(" ");
-        cdSave("text");
+        cdSave();
         return toast("New post text written. Read it over: it is saved as it is.", "ok");
       } finally { b.disabled = false; b.textContent = was; }
-    }
-    if (a === "postat") {
-      const accs = $$("#clipdlg [data-pacc]:checked").map(i => i.value);
-      if (!accs.length) return toast("Tick at least one account first.", "bad");
-      const at = await pickTime("Schedule this clip", `It goes to ${accs.length} account${accs.length > 1 ? "s" : ""} at the time you pick.`, null, "Schedule");
-      if (!at) return;
-      const r = await send("/api/posts", {job:D.jid, clip:D.cid, accounts:accs, at});
-      S.status.waiting_posts = (S.status.waiting_posts || 0) + (r?.queued || 0); drawShell();
-      toast(r?.paused ? `Scheduled for ${when(at)}, but posting is paused. Resume it on the Schedule page.` : `Scheduled for ${when(at)}. See it on the Schedule page.`, r?.paused ? "" : "ok");
-      return tick();
-    }
-    if (a === "postnow" || a === "postqueue") {
-      const accs = $$("#clipdlg [data-pacc]:checked").map(i => i.value);
-      if (!accs.length) return toast("Tick at least one account first.", "bad");
-      if (a === "postnow" && !await ask("Post now?", `This clip goes to ${accs.length} account${accs.length > 1 ? "s" : ""} straight away.`, "Post now")) return;
-      const r = await send("/api/posts", {job:D.jid, clip:D.cid, accounts:accs, now:a === "postnow"});
-      toast(a === "postnow" ? "Posting now. It shows as Posted on the clip once it's up."
-        : r?.paused ? "Added to the queue, but posting is paused. It goes out once you press Resume posting on Home." : "Added to the queue", r?.paused && a !== "postnow" ? "" : "ok");
-      return tick();
     }
   } catch (err) { b.disabled = false; toast(err.message, "bad"); }
 });

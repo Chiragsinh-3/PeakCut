@@ -177,7 +177,12 @@ def clean(raw, clip, dur=None) -> dict:
 SETTINGS = ("music", "sounds", "effects", "look", "cuts", "frame", "own", "texts", "gaps", "range", "over", "words", "hook", "images")
 
 
-def shift(clip, d, dur) -> dict:
+def replaced(clip, raw, dur=None) -> dict:
+    """The clip's Studio work with new settings, keeping what isn't a setting (the uploaded song)."""
+    return {**{k: v for k, v in (clip.get("studio") or {}).items() if k not in SETTINGS}, **clean(raw, clip, dur)}
+
+
+def shift(clip, d, dur, old=None, said=None) -> dict:
     """The Studio's work kept when the clip gets a new start or end in the clip window: a start d seconds later
     moves everything d seconds earlier (what was before the new start goes), and nothing runs past the new end. The
     peak shown first (clip["lead"] seconds) stays where it is, with what is on it."""
@@ -202,7 +207,7 @@ def shift(clip, d, dur) -> dict:
         raw[k] = [span(x) for x in raw.get(k) or [] if mv(x["at"]) + x.get("dur", 0) > floor(x["at"]) + 0.3 and mv(x["at"]) < end]
     raw["sounds"] = [dict(x, at=mv(x["at"])) for x in raw.get("sounds") or [] if floor(x["at"]) <= mv(x["at"]) < end]
     raw["words"] = [dict(w, s=max(floor(w["s"]), mv(w["s"])), e=w["e"] - d if w["s"] >= lead else w["e"])
-                    for w in raw.get("words") or [] if w["s"] < lead or w["e"] - d > lead + 0.05]
+                    for w in raw.get("words") or [] if w["s"] < lead or (w["e"] - d > lead + 0.05 and mv(w["s"]) < end)]
     if raw.get("hook"):
         raw["hook"] = dict(raw["hook"], at=max(floor(raw["hook"].get("at", 0)), mv(raw["hook"].get("at", 0))))
     raw["cuts"] = [[max(floor(a), mv(a)), mv(b)] for a, b in raw.get("cuts") or [] if mv(b) > max(floor(a), mv(a))]
@@ -210,9 +215,11 @@ def shift(clip, d, dur) -> dict:
     if raw.get("range"):
         a, b = max(floor(raw["range"][0]), mv(raw["range"][0])), min(end, mv(raw["range"][1]))
         raw["range"] = [a, b] if b - a >= 1 else None
-    for k in SETTINGS:
-        st.pop(k, None)
-    st.update(clean(raw, clip, dur))
+    st = replaced(clip, raw, dur)
+    if said and st.get("over") and st.get("words"):     # the Studio draws the captions: the added seconds need theirs
+        a, b, (was_a, was_b) = clip["start"], clip["end"], old     # said(): the video's words, on the video's clock
+        st["words"] = sorted(st["words"] + [{"w": w["w"], "s": round(w["s"] - a + lead, 3), "e": round(min(w["e"], b) - a + lead, 3)}
+                                            for w in said() if a <= w["s"] < b and not was_a <= w["s"] < was_b], key=lambda w: w["s"])
     return st
 
 
@@ -290,16 +297,7 @@ def drop_music(job, clip):
 
 def has_work(clip) -> bool:
     st = clip.get("studio") or {}
-    return bool(st.get("music") or st.get("sounds") or st.get("effects") or st.get("look") or st.get("cuts") or st.get("frame") or st.get("own") or st.get("texts")
-                or st.get("gaps") or st.get("range") or st.get("over") or st.get("images"))
-
-
-def _dur(f: Path, fallback):
-    try:
-        return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(f)],
-                                    capture_output=True, text=True, timeout=30, creationflags=media.NO_WINDOW).stdout.strip())
-    except (ValueError, subprocess.SubprocessError, OSError):
-        return fallback
+    return any(st.get(k) for k in SETTINGS if k not in ("words", "hook"))
 
 
 def timeline(effects, dur, cuts=(), gaps=()):
@@ -339,22 +337,6 @@ def timeline(effects, dur, cuts=(), gaps=()):
         if kb > t + 0.01:
             segs.append((t, kb, 1.0))
     return segs or [(0.0, dur, 1.0)]
-
-
-def out_time(segs, x):
-    """A moment on the plain clip's clock, on the finished clip's (after cuts, slow motion and speed-ups): a moment
-    in a cut-out stretch lands where the clip goes on."""
-    o = 0.0
-    for a, b, k in segs:
-        if a is None:
-            o += b
-            continue
-        if x < a:
-            return o
-        if x <= b:
-            return o + (x - a) / k
-        o += (b - a) / k
-    return o
 
 
 def kept(segs, x) -> bool:
@@ -484,7 +466,7 @@ def apply(job, clip, fresh=False):
     if st.get("over") and not over_on:
         raise RuntimeError("The clip's picture for the Studio isn't ready yet. Try again in a moment.")
     b = d / lay if over_on else b                 # (over) the plain picture: no captions, heading or logo on it
-    dur = _dur(b, clip["end"] - clip["start"])
+    dur = media.duration(b, clip["end"] - clip["start"])
     segs = timeline(st.get("effects"), dur, st.get("cuts"), st.get("gaps"))
     rg = st.get("range")
     if rg and rg[1] > length(segs) + 0.05:          # the part exported runs past the last piece: the background after it
@@ -521,12 +503,9 @@ def apply(job, clip, fresh=False):
         a0, b0 = 0.0, total
     tmp = out.with_name(out.stem + ".studio.mp4")
     from . import render
-    for _card, _read, write in render.video_ways(20):
-        r = subprocess.run(["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex", fc, "-map", "[vout]", "-map", "[aout]", *write,
-                            "-c:a", "aac", "-b:a", "160k", "-ss", f"{a0:.3f}", "-t", f"{b0 - a0:.3f}", "-movflags", "+faststart", str(tmp)],
-                           capture_output=True, text=True, timeout=1200, creationflags=media.NO_WINDOW, cwd=str(d))
-        if r.returncode == 0:
-            break
+    r = render.encode(["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex", fc, "-map", "[vout]", "-map", "[aout]"],
+                      ["-c:a", "aac", "-b:a", "160k", "-ss", f"{a0:.3f}", "-t", f"{b0 - a0:.3f}", "-movflags", "+faststart", str(tmp)],
+                      crf=20, timeout=1200, cwd=str(d))
     if ta:
         (d / ta[0]).unlink(missing_ok=True)
     for f in made:

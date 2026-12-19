@@ -500,11 +500,7 @@ def sample() -> tuple:
 
     ok, key = False, "colours"
     for src in cands:
-        try:      # how long this file really is (a recording's piece is much shorter than the recording)
-            dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", src],
-                                       capture_output=True, text=True, timeout=30, creationflags=media.NO_WINDOW).stdout.strip() or 0)
-        except (ValueError, subprocess.SubprocessError, OSError):
-            continue
+        dur = media.duration(src)      # how long this file really is (a recording's piece is much shorter than the recording)
         if dur < 3:
             continue
         start = max(0.0, min(dur * 0.3, dur - SAMPLE_SECONDS - 1)) if dur > SAMPLE_SECONDS + 2 else 0.0

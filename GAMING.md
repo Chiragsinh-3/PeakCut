@@ -55,8 +55,8 @@ The chat reader now keeps the names as well as the count
 (`studio/live.py`, `_chat`), and the two places that ask "did the chat react?"
 use people instead of messages:
 
-- the spike watcher (`_chat_spike`): a message jump now has to be backed by more
-  different people than usual, or it is not a spike;
+- the spike watcher (`_watch_spikes`): a jump in chat is counted in people talking,
+  not in messages;
 - the reaction judge (`judge_signals`): it is shown how many *people* were
   talking in each slice, so a bot storm does not look like a crowd.
 

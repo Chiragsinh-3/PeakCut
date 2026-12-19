@@ -943,13 +943,13 @@ def sync(v: str = ""):
     if v == token:
         return _sync_unchanged(v) or {"v": token}
     from . import notices
-    return {"v": token, "jobs": [jobs.public(j) for j in jobs.list_jobs()], "creators": _creator_rows(),
-            "accounts": accounts.list_accounts(), "ai": usage.brief(), "unread": notices.unread()}
+    return JSONResponse({"v": token, "jobs": [jobs.public(j) for j in jobs.list_jobs()], "creators": _creator_rows(),
+                         "accounts": accounts.list_accounts(), "ai": usage.brief(), "unread": notices.unread()})
 
 
 @app.get("/api/jobs")
 def list_jobs():
-    return [jobs.public(j) for j in jobs.list_jobs()]
+    return JSONResponse([jobs.public(j) for j in jobs.list_jobs()])
 
 
 @app.get("/api/jobs/{jid}")
@@ -1307,11 +1307,7 @@ def job_said(jid: str, a: float = 0, b: float = 0):
     """What was said between a and b (seconds) of a video, for the part marked on its timeline."""
     job = _job_or_404(jid)
     a, b = max(0.0, a), min(max(a, b), a + 300)
-    try:
-        words = json.loads((Path(job["dir"]) / "words.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {"text": ""}
-    return {"text": " ".join(w["w"] for w in words if a <= w["s"] < b)[:3000]}
+    return {"text": " ".join(w["w"] for w in jobs.saved_words(job["dir"]) if a <= w["s"] < b)[:3000]}
 
 
 @app.get("/api/jobs/{jid}/sb/{i}.jpg")
@@ -1385,18 +1381,20 @@ def read_transcript(jid: str):
 
 @app.post("/api/jobs/{jid}/clips/{cid}/render")
 def rerender(jid: str, cid: str, body: dict = Body(...)):
-    job = _job_or_404(jid)
-    clip = next((c for c in job["clips"] if c["id"] == cid), None)
-    if not clip:
-        raise HTTPException(404, "No such clip")
-    if job["status"] in ("queued", "running") or clip.get("status") in ("queued", "rendering"):
-        raise HTTPException(409, "This clip is still being made. Try again when it has finished.")
-    _throttle("render:" + ctx.uid(), 20, 600, "That's a lot of re-makes in a short time. Wait a few minutes.")
+    job, clip = _clip_or_404(jid, cid)
+    _remake_gate(job, clip)
     try:
         jobs.request_render(jid, cid, body)
     except (ValueError, TypeError) as e:
         raise HTTPException(400, str(e))
     return jobs.public(job)
+
+
+def _remake_gate(job, clip):
+    """Before a clip is made again (or a copy of it): not while it's being made, and not over and over."""
+    if job["status"] in ("queued", "running") or clip.get("status") in ("queued", "rendering"):
+        raise HTTPException(409, "This clip is still being made. Try again when it has finished.")
+    _throttle("render:" + ctx.uid(), 20, 600, "That's a lot of re-makes in a short time. Wait a few minutes.")
 
 
 def _clip_or_404(jid: str, cid: str):
@@ -1479,9 +1477,7 @@ def clip_write(jid: str, cid: str):
 
 @app.patch("/api/jobs/{jid}/clips/{cid}")
 def edit_clip_text(jid: str, cid: str, body: dict = Body(...)):
-    job = _job_or_404(jid)
-    if not any(c["id"] == cid for c in job["clips"]):
-        raise HTTPException(404, "No such clip")
+    job, _ = _clip_or_404(jid, cid)
     jobs.update_text(jid, cid, body)
     return jobs.public(job)
 
@@ -1494,13 +1490,8 @@ def my_taste():
 
 @app.post("/api/jobs/{jid}/clips/{cid}/copy")
 def copy_clip(jid: str, cid: str, body: dict = Body(...)):
-    job = _job_or_404(jid)
-    clip = next((c for c in job["clips"] if c["id"] == cid), None)
-    if not clip:
-        raise HTTPException(404, "No such clip")
-    if job["status"] in ("queued", "running") or clip.get("status") in ("queued", "rendering"):
-        raise HTTPException(409, "This clip is still being made. Try again when it has finished.")
-    _throttle("render:" + ctx.uid(), 20, 600, "That's a lot of re-makes in a short time. Wait a few minutes.")
+    job, clip = _clip_or_404(jid, cid)
+    _remake_gate(job, clip)
     try:
         new = jobs.copy_clip(jid, cid, body)
     except (ValueError, TypeError) as e:
@@ -1588,14 +1579,6 @@ def delete_my_account(request: Request, body: dict = Body(...)):
     resp = JSONResponse({"ok": True})
     resp.delete_cookie(auth.cookie_args("x")["key"], path="/")
     return resp
-
-
-def _clip_or_404(jid, cid):
-    job = _job_or_404(jid)
-    clip = next((c for c in job["clips"] if c["id"] == cid), None)
-    if not clip:
-        raise HTTPException(404, "No such clip")
-    return job, clip
 
 
 async def _studio_upload(job, file: UploadFile, max_mb: int, too_big: str) -> Path:
@@ -2477,12 +2460,7 @@ def edit_creator(cid: str, body: dict = Body(...)):
 def go_live(cid: str, body: dict = Body(default={})):
     _need_verified()
     _need_ai()
-    try:
-        c = creators.get(cid)
-    except ValueError:
-        c = None
-    if not c:
-        raise HTTPException(404, "No such streamer")
+    c = _creator_or_404(cid)
     # the stream the user is watching, else where they are live right now, else the channel chosen in Setup
     on_air = [p["channel"] for k, p in (c.get("profiles") or {}).items() if p.get("live") and c["channels"].get(k) == p.get("channel")]
     asked = str((body or {}).get("channel") or "")
@@ -2516,15 +2494,27 @@ def stop_live(jid: str, body: dict = Body(default={})):
     return {"ok": True}
 
 
-@app.post("/api/live/{jid}/mark")
-def clip_live_range(jid: str, body: dict = Body(...)):
-    """A clip of the part marked on the live timeline (start and end on the recording's clock, in seconds)."""
+def _live_or_404(jid: str):
+    """The recording still going on."""
     s = live.mine(jid)
     if not s or s.ended:
         raise HTTPException(404, "This recording has already ended")
-    _throttle("clipnow:" + ctx.uid(), 6, 60, "Give it a moment: your last clips are still being made.")
+    return s
+
+
+def _manual_room(s):
+    """A clip asked for by hand: not many at once."""
+    busy = "Give it a moment: your last clips are still being made."
+    _throttle("clipnow:" + ctx.uid(), 6, 60, busy)
     if len(s.manual) >= 3:
-        raise HTTPException(429, "Give it a moment: your last clips are still being made.")
+        raise HTTPException(429, busy)
+
+
+@app.post("/api/live/{jid}/mark")
+def clip_live_range(jid: str, body: dict = Body(...)):
+    """A clip of the part marked on the live timeline (start and end on the recording's clock, in seconds)."""
+    s = _live_or_404(jid)
+    _manual_room(s)
     try:
         s.clip_range(body.get("start"), body.get("end"), str(body.get("hook") or "")[:80])
     except (TypeError, ValueError) as e:
@@ -2535,21 +2525,15 @@ def clip_live_range(jid: str, body: dict = Body(...)):
 @app.post("/api/live/{jid}/pause")
 def pause_live_ai(jid: str, body: dict = Body(default={})):
     """Pause AI on a recording ({"on": true}), or carry on ({"on": false}). The recording itself goes on."""
-    s = live.mine(jid)
-    if not s or s.ended:
-        raise HTTPException(404, "This recording has already ended")
+    s = _live_or_404(jid)
     s.set_ai_paused(bool((body or {}).get("on", True)))
     return jobs.public(s.job)
 
 
 @app.post("/api/live/{jid}/clip")
 def clip_now(jid: str, body: dict = Body(...)):
-    s = live.mine(jid)
-    if not s or s.ended:
-        raise HTTPException(404, "This recording has already ended")
-    _throttle("clipnow:" + ctx.uid(), 6, 60, "Give it a moment: your last clips are still being made.")
-    if len(s.manual) >= 3:
-        raise HTTPException(429, "Give it a moment: your last clips are still being made.")
+    s = _live_or_404(jid)
+    _manual_room(s)
     try:
         s.clip_last(max(5, min(180, float(body.get("seconds", 30)))))
     except (ValueError, TypeError) as e:
@@ -2565,8 +2549,6 @@ def ai_usage():
 
 # ---------------------------------------------------------------- the AI key and model, set from the dashboard
 # Only the owner (or an admin, when accounts are on) reaches these. The key is never sent back to the page.
-def _ai_error(e) -> str:
-    return safe.friendly(e, 300).replace(ai.key() or "\0", "<key>")
 
 
 @app.get("/api/ai")

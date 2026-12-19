@@ -287,7 +287,6 @@ LINKEDIN_VERSION = (env("PEAKCUT_LINKEDIN_VERSION") or "202611").strip()
 
 
 # ---------------------------------------------------------------- video
-MAX_SOURCE_HEIGHT = 1080
 OUT_W, OUT_H, OUT_FPS = 1080, 1920, 30
 
 

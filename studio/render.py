@@ -302,11 +302,6 @@ def _hook_events(hook, dur, y, info=None, look=None):
     rad = (look or {}).get("r")
     x0, y0, r = mx - bw / 2, y - bh / 2, min(HOOK["radius"] if rad is None else rad, bh / 2)
     x1, y1 = x0 + bw, y0 + bh
-    n = lambda v: f"{v:.0f}"                                                         # noqa: E731
-    box = (f"m {n(x0 + r)} {n(y0)} l {n(x1 - r)} {n(y0)} b {n(x1)} {n(y0)} {n(x1)} {n(y0)} {n(x1)} {n(y0 + r)} "
-           f"l {n(x1)} {n(y1 - r)} b {n(x1)} {n(y1)} {n(x1)} {n(y1)} {n(x1 - r)} {n(y1)} "
-           f"l {n(x0 + r)} {n(y1)} b {n(x0)} {n(y1)} {n(x0)} {n(y1)} {n(x0)} {n(y1 - r)} "
-           f"l {n(x0)} {n(y0 + r)} b {n(x0)} {n(y0)} {n(x0)} {n(y0)} {n(x0 + r)} {n(y0)}")
     edge = look.get("outline", 0 if boxed else 6) if look else 0          # a black edge round the letters
     txt = (f"\\fn{font}\\c&H{ink}&" + (f"\\bord{edge}\\3c&H000000&" if edge else "")) if look else ""
     n_words = max(1, len(words))
@@ -314,8 +309,7 @@ def _hook_events(hook, dur, y, info=None, look=None):
     kind_in = (look or {}).get("in", "fade")
     kind_out = (look or {}).get("out", "none")
     # the box, drawn from its own corner so it can grow and shrink about its middle
-    rbox = (f"m {n(r)} 0 l {n(bw - r)} 0 b {n(bw)} 0 {n(bw)} 0 {n(bw)} {n(r)} l {n(bw)} {n(bh - r)} b {n(bw)} {n(bh)} {n(bw)} {n(bh)} "
-            f"{n(bw - r)} {n(bh)} l {n(r)} {n(bh)} b 0 {n(bh)} 0 {n(bh)} 0 {n(bh - r)} l 0 {n(r)} b 0 0 0 0 {n(r)} 0")
+    rbox = _round_box(0, 0, bw, bh, r)
     parts = []                          # (layer, kind, how it's drawn, x off the middle, y off the middle)
     if boxed:
         parts.append((3, "box", f"\\c&H{boxc}&\\p1}}{rbox}{{\\p0", 0, 0))
@@ -670,10 +664,6 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     return head + "\n".join(ev) + "\n"
 
 
-PIP_W = 380            # how wide the facecam is in the 1080-wide frame
-PIP_MARGIN = 26
-
-
 PIP_W = 380            # how wide the facecam is in the 1080-wide frame (the gameplay layout)
 PIP_MARGIN = 26
 # The sound takes the same step as the picture (see _filter): after a seek both streams can still carry a
@@ -1018,6 +1008,17 @@ def video_ways(crf: int = 21) -> list:
     return ways
 
 
+def encode(cmd: list, tail: list, src=None, crf: int = 21, **run_kw):
+    """Run ffmpeg writing the video, with each of video_ways() in turn until one works; returns the last answer.
+    cmd: up to the video options; tail: what follows them; src: the input that card should also read."""
+    for _card, read, write in video_ways(crf):
+        p = subprocess.run((reading(cmd, src, read) if src else cmd) + write + tail, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", creationflags=NO_WINDOW, **run_kw)
+        if p.returncode == 0:
+            break
+    return p
+
+
 def reading(cmd: list, src, opts: list) -> list:
     """cmd with `opts` in front of every "-i <src>"."""
     out = []
@@ -1180,11 +1181,7 @@ def cut_clip(full: Path, out_dir: Path, name: str, a: float, b: float, meta=None
         for k, v in (meta or {}).items():
             if v:
                 cmd += ["-metadata", f"{k}={v}"]
-        for _card, read, write in video_ways():
-            p = subprocess.run(reading(cmd, full, read) + write + ["-movflags", "+faststart", f"{name}.mp4"], cwd=work, capture_output=True,
-                               text=True, encoding="utf-8", errors="replace", creationflags=NO_WINDOW, timeout=RENDER_SECONDS)
-            if p.returncode == 0:
-                break
+        p = encode(cmd, ["-movflags", "+faststart", f"{name}.mp4"], src=full, cwd=work, timeout=RENDER_SECONDS)
         if p.returncode != 0:
             raise RuntimeError(f"Cutting the clip failed: {p.stderr[-600:]}")
         run(["ffmpeg", "-y", "-v", "error", "-ss", f"{min(1.2, (b - a) / 2):.2f}", "-i", f"{name}.mp4", "-frames:v", "1",
@@ -1247,7 +1244,7 @@ def _pieces(work, src, name, start, dur, more, fc_of, k, meta):
         cmd = ["ffmpeg", "-y", "-v", "error", "-filter_threads", "2", "-filter_complex_threads", "2",
                "-ss", f"{start:.2f}", "-t", f"{dur:.2f}", "-i", str(src), *more,
                "-filter_complex", fc_of(n0 / fps, n0, n1), "-map", "[vz]", "-an", "-frames:v", str(n1 - n0),
-               "-pix_fmt", "yuv420p", "-c:v", "libx264", "-crf", "21", "-preset", "veryfast", "-threads", str(PIECE_THREADS),
+               *video_ways()[-1][2], "-threads", str(PIECE_THREADS),      # pieces are drawn on the processor
                f"{name}.p{i}.mp4"]
         r = subprocess.run(cmd, cwd=work, capture_output=True, text=True, encoding="utf-8", errors="replace",
                            creationflags=NO_WINDOW, timeout=RENDER_SECONDS)
@@ -1334,7 +1331,7 @@ def _render_in(work: Path, src: Path, out_dir: Path, name: str, start, end, layo
             base += ["-metadata", f"{k}={v}"]
     base += ["-movflags", "+faststart"]
     ways = video_ways()
-    err, ok = None, False
+    ok = False
     head = f"fps={config.OUT_FPS},"
     # In pieces only with the encoder every piece can share (the hardware one is tried once first), a graph of the
     # usual shape, no moving picture, and a clip long enough to be worth it.
@@ -1364,15 +1361,10 @@ def _render_in(work: Path, src: Path, out_dir: Path, name: str, start, end, layo
         finally:
             with _pieces_lock:
                 _pieces_out -= k
-    for _card, read, write in ([] if ok else ways):
-        p = subprocess.run(reading(base, src, read) + write + [f"{name}.mp4"], cwd=work, capture_output=True, text=True,
-                           encoding="utf-8", errors="replace", creationflags=NO_WINDOW, timeout=RENDER_SECONDS)
-        if p.returncode == 0:
-            ok = True
-            break
-        err = p.stderr[-1200:]
     if not ok:
-        raise RuntimeError(f"Render failed: {err}")
+        p = encode(base, [f"{name}.mp4"], src=src, cwd=work, timeout=RENDER_SECONDS)
+        if p.returncode != 0:
+            raise RuntimeError(f"Render failed: {p.stderr[-1200:]}")
     cover_t = min(1.2, (end - start) / 2)
     run(["ffmpeg", "-y", "-v", "error", "-ss", f"{cover_t:.2f}", "-i", f"{name}.mp4", "-frames:v", "1",
          "-q:v", "3", f"{name}.jpg"], cwd=work)

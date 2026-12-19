@@ -732,11 +732,6 @@ def _instagram_save(token: str) -> dict:
     return acc
 
 
-def instagram_add(token: str) -> dict:
-    """An account added with a token pasted from the Meta app dashboard (older way; Connect is the normal one)."""
-    return _instagram_save(token.strip())
-
-
 def _ig_host(acc) -> str:
     return FB if acc.get("api") == "facebook" else IG
 
@@ -905,24 +900,8 @@ def tiktok_upload(acc, path: Path, caption: str, privacy: str = "public"):
             raise
         level, note = "SELF_ONLY", "Posted as private: this server's TikTok app hasn't passed TikTok's review yet."
         box = init(level)
-    with path.open("rb") as f:
-        for n in range(count):
-            first = n * chunk
-            last = size - 1 if n == count - 1 else first + chunk - 1
-            part = f.read(last - first + 1)
-            r = httpx.put(box["upload_url"], content=part, timeout=900, headers={
-                "Content-Type": "video/mp4", "Content-Length": str(len(part)), "Content-Range": f"bytes {first}-{last}/{size}"})
-            if r.status_code not in (200, 201, 206):
-                raise RuntimeError(f"Uploading to TikTok failed ({r.status_code}): {r.text[:200]}")
-    for _ in range(120):
-        st = _tt_post(acc, "/post/publish/status/fetch/", {"publish_id": box["publish_id"]}, "Checking the TikTok post")
-        if st.get("status") == "PUBLISH_COMPLETE":
-            break
-        if st.get("status") == "FAILED":
-            raise RuntimeError(f"TikTok did not publish the video: {st.get('fail_reason') or 'no reason given'}")
-        time.sleep(5)
-    else:
-        raise RuntimeError("TikTok took too long to publish the video.")
+    _tt_send(box, path, size, chunk, count)
+    st = _tt_wait(acc, box["publish_id"], ("PUBLISH_COMPLETE",), "TikTok took too long to publish the video.")
     ids = st.get("publicaly_available_post_id") or st.get("publicly_available_post_id") or []
     user = info.get("creator_username") or ""
     url = f"https://www.tiktok.com/@{user}/video/{ids[0]}" if ids and user else ""
@@ -980,7 +959,7 @@ def _tt_send(box: dict, path: Path, size: int, chunk: int, count: int):
                 raise RuntimeError(f"Uploading to TikTok failed ({r.status_code}): {r.text[:200]}")
 
 
-def _tt_wait(acc, publish_id: str, done: tuple) -> dict:
+def _tt_wait(acc, publish_id: str, done: tuple, slow: str = "TikTok took too long with the video.") -> dict:
     for _ in range(120):
         st = _tt_post(acc, "/post/publish/status/fetch/", {"publish_id": publish_id}, "Checking the TikTok post")
         if st.get("status") in done:
@@ -988,7 +967,7 @@ def _tt_wait(acc, publish_id: str, done: tuple) -> dict:
         if st.get("status") == "FAILED":
             raise RuntimeError(f"TikTok did not publish the video: {st.get('fail_reason') or 'no reason given'}")
         time.sleep(5)
-    raise RuntimeError("TikTok took too long with the video.")
+    raise RuntimeError(slow)
 
 
 def tiktok_draft(acc, path: Path):

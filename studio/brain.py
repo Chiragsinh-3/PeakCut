@@ -1,6 +1,5 @@
 """Picks clip-worthy moments. The AI reads the timestamped transcript plus loudness marks."""
 import difflib
-import json
 import math
 import re
 import time
@@ -49,11 +48,6 @@ There is no number to reach: return every moment that is truly worth a clip and 
 none, one or two. Never more than {n}.
 """
 
-LIVE_NOTE = """
-This is a LIVE stream and the transcript is only the last few minutes, ending at {now:.0f} seconds.
-If a moment is still unfolding at the very end, leave it out; you will see it again in the next check.
-Most checks should return []. Only return a moment you would stop scrolling for.
-"""
 
 FIELDS = """- score: 0-100, how likely a stranger who has never heard of this channel watches to the end. Be honest:
   90+ only for a moment people would send to friends; 75-89 a clearly strong moment with a real payoff; 65-74 good
@@ -720,25 +714,6 @@ def watch_clips(url, duration, title="", uploader="", max_clips=6, min_len=15, m
         return clips
     meta = {"model": model, "tokens": tokens}
     return _asked(found, best, meta) if _clean_ask(ask) else (best(found), meta)
-
-
-def find_live_clips(words, z, now, chat=None, title="", uploader="", min_len=15, max_len=60, existing=(), game=None):
-    """One live check over the recent transcript. Returns (clips, tokens_used)."""
-    lines = make_lines(words, z, chat)
-    if len(lines) < 3:
-        return [], 0
-    prompt = (HEAD.format(title=_safe(title) or "unknown", uploader=_safe(uploader) or "unknown", n=2)
-              + _game_rules(game)
-              + LIVE_NOTE.format(now=now)
-              + _rules(min_len, max_len, _fmt(lines)))
-    out, _model, spent = ask_ai(prompt, purpose="Live check")
-    clips = []
-    for c in sorted(_items(out), key=lambda c: -_num(c.get("score"))):
-        s, e = _snap(c, lines, words, min_len, max_len, now)
-        if e - s < min_len - 1 or _overlaps(s, e, list(existing) + clips):
-            continue
-        clips.append(_tidy(c, s, e, game, words))
-    return clips, spent
 
 
 def _items(out) -> list:

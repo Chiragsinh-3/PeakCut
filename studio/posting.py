@@ -7,6 +7,7 @@ from pathlib import Path
 import json
 
 from . import accounts, alerts, config, creators, ctx, jobs, live
+from .usage import _day
 
 _lock = threading.RLock()
 _FILE = config.DATA_DIR / "posts.json"
@@ -37,10 +38,6 @@ def forget(uid: str):
                 p["status"] = "deleted"          # the posting loop may be holding this one already: it then skips it
         _posts[:] = [p for p in _posts if p.get("user") != uid]
         _save()
-
-
-def _day(t):
-    return time.strftime("%Y-%m-%d", time.localtime(t))
 
 
 def _mirror(p):

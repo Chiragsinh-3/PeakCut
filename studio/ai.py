@@ -277,11 +277,6 @@ def _rank(model_id: str):
     return (unfinished, cheap, [-n for n in nums], low)
 
 
-def recommended(found: list) -> str:
-    """The model to suggest from a service's list: the first one in the order above."""
-    return found[0] if found else ""
-
-
 def test() -> dict:
     """One tiny request with the settings in use, to prove the key, the address and the model all work."""
     ms = models()

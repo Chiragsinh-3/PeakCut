@@ -21,9 +21,6 @@ SESSIONS: dict = {}
 SEG_SEC = 6           # length of each buffer piece
 STALL_SEC = 90        # sound arriving but no picture for this long: start the recorder again
 PAD = 14              # seconds kept either side of a clip so it can be re-trimmed later
-CHECK_EVERY = 180     # look at the stream every 3 minutes...
-QUIET_MAX = 600       # ...but only ask the AI when something happened, or at most every 10 minutes when calm
-WINDOW = 240          # seconds of transcript shown to the AI per check
 CHAT_KEEP = 600       # seconds of chat names kept: only the last few minutes are ever read
 SR = 16000
 # Buffered quality review (a creator's setting, off by default)
@@ -689,25 +686,6 @@ class Session:
             except Exception:  # noqa: BLE001 - Kick refused or is down: try again in a while, recording carries on
                 wait = 30
 
-    def _chat_spike(self, s, e):
-        """True if chat was at least 3x busier than usual during (and just after) these seconds.
-
-        The crowd is counted as people, not messages: ten people saying "GG" is a reaction, one
-        person saying "GG" ten times is a bot."""
-        elapsed = self.samples / SR
-        if not self.chat_total or elapsed < 60:
-            return False
-        avg = self.chat_total / elapsed
-        a, b = int(s), int(e) + 6
-        rate = sum(self.chat.get(t, 0) for t in range(a, b + 1)) / (b - a + 1)
-        if rate <= max(3 * avg, 1.0):
-            return False
-        people = self.chat_people()
-        if not people:
-            return True
-        p_avg = sum(len(v) for v in people.values()) / max(1, len(people))
-        p_rate = sum(len(people.get(t, ())) for t in range(a, b + 1)) / (b - a + 1)
-        return p_rate >= max(2.0, 1.5 * p_avg)
 
     def chat_people(self):
         """Second -> how many different people were talking, where that is known.

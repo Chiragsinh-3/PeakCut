@@ -16,16 +16,13 @@ from collections import defaultdict
 import sqlalchemy as sa
 
 from . import config, db
+from .usage import _day
 
 class Refused(ValueError):
     """Something an admin asked for that is not allowed. `status` is the HTTP status to answer with."""
     def __init__(self, msg, status=400):
         super().__init__(msg)
         self.status = status
-
-
-def _day(t):
-    return time.strftime("%Y-%m-%d", time.localtime(t))
 
 
 def _log(c, admin_id: str, action: str, target_id: str = None, detail: str = ""):

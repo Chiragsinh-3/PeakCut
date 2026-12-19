@@ -87,7 +87,7 @@ check("the seconds of the peak shown first are known", clip["status"] == "done" 
 jobs._draw_layer(job, clip)
 w = clip["layers"]["words"]
 check("the Studio's words play the peak's first, then the clip's", w and w[0]["s"] < 1 and any(abs(x["s"] - lead) < 1.5 for x in w) and max(x["e"] for x in w) <= length() + 0.5, (lead, w[:3], w[-1:]))
-check("its plain picture has the peak first too", abs(clipstudio._dur(root / "clips" / clip["layers"]["file"], 0) - plain - clip["lead"]) < 0.4, (plain, lead, clip["lead"]))
+check("its plain picture has the peak first too", abs(clipstudio.media.duration(root / "clips" / clip["layers"]["file"], 0) - plain - clip["lead"]) < 0.4, (plain, lead, clip["lead"]))
 st = clipstudio.shift(dict(clip, studio={"sounds": [{"id": s_, "at": t, "vol": 100} for s_ in [clipstudio.library()["sounds"][0]["id"]] for t in (1.0, lead + 0.5, lead + 5)]}), 2, plain + lead - 2)
 check("a new start moves what is on the clip, not what is on its peak", [x["at"] for x in st["sounds"]] == [1.0, round(lead + 3, 2)], st.get("sounds"))
 

@@ -612,8 +612,7 @@ def request_render(jid, cid, changes: dict):
         from . import clipstudio
         body = dict(changes["studio"])
         lay = body.pop("layers", None)
-        kept = {k: v for k, v in (clip.get("studio") or {}).items() if k not in clipstudio.SETTINGS}
-        new["studio"] = {**kept, **clipstudio.clean(body, new)}      # the page has moved it to the new start and end
+        new["studio"] = clipstudio.replaced(new, body)      # the page has moved it to the new start and end
         if lay:
             studio_look(new, lay)
     if new.get("style") not in render.STYLES:
@@ -628,12 +627,8 @@ def request_render(jid, cid, changes: dict):
     clip.pop("draft", None)
     if clip.get("studio") and not isinstance(changes.get("studio"), dict) and (old_start != clip["start"] or old_end != clip["end"]):
         from . import clipstudio                   # the Studio's work kept: everything moved for the new start
-        clip["studio"] = clipstudio.shift(clip, clip["start"] - old_start, clip["end"] - clip["start"] + (clip.get("lead") or 0))
-        if clip["studio"].get("over") and clip["studio"].get("words"):     # the Studio draws the captions: added seconds need theirs
-            a, b, lead = clip["start"], clip["end"], clip.get("lead") or 0
-            clip["studio"]["words"] = sorted(clip["studio"]["words"] + [
-                {"w": w["w"], "s": round(w["s"] - a + lead, 3), "e": round(min(w["e"], b) - a + lead, 3)}
-                for w in clip_words(job, clip) if a <= w["s"] < b and not old_start <= w["s"] < old_end], key=lambda w: w["s"])
+        clip["studio"] = clipstudio.shift(clip, clip["start"] - old_start, clip["end"] - clip["start"] + (clip.get("lead") or 0),
+                                          old=(old_start, old_end), said=lambda: clip_words(job, clip))
     clip.pop("studio_error", None)
     st = clip.get("studio") or {}
     if "hook" in changes and st.get("over"):       # the big text changed here: the Studio's heading says it too
@@ -693,15 +688,19 @@ def clip_frame(job, clip, t) -> bytes:
     return jpg
 
 
+def saved_words(folder) -> list:
+    """The video's words as saved beside it (words.json); none when there's no readable file."""
+    try:
+        return json.loads((Path(folder) / "words.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+
+
 def clip_words(job, clip) -> list:
     """The words said around a clip, for its captions in the edit screen: [{"w", "s", "e"}] on the video's clock."""
     raw = clip.get("trans_words") or (clip.get("heard") or {}).get("words") or clip.get("fixed_words")
     if not raw:
-        try:
-            raw = json.loads((Path(job["dir"]) / "words.json").read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            raw = []
-        raw = [w for w in raw if clip["start"] - 60 <= w["s"] <= clip["end"] + 60]
+        raw = [w for w in saved_words(job["dir"]) if clip["start"] - 60 <= w["s"] <= clip["end"] + 60]
     raw = raw if clip.get("trans_words") or not raw else roman.words(raw)
     return [{"w": str(w["w"]), "s": w["s"], "e": w["e"]} for w in raw]
 
@@ -758,11 +757,7 @@ def save_post_text(job, clip, changes: dict):
 
 def spoken_in(job, clip) -> str:
     """What is said during a clip, from the video's transcript."""
-    try:
-        words = json.loads((Path(job["dir"]) / "words.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return ""
-    return " ".join(str(w.get("w", "")) for w in words
+    return " ".join(str(w.get("w", "")) for w in saved_words(job["dir"])
                     if isinstance(w, dict) and clip["start"] - 0.5 <= _f(w.get("s")) <= clip["end"] + 0.5)
 
 
@@ -970,6 +965,22 @@ def _draw_key(job, clip) -> str:
                       + [tl, extras], sort_keys=True, default=str)
 
 
+def _write_post(folder, clip):
+    """The clip's post words, in a file beside its video."""
+    post = {k: clip[k] for k in ("title", "description", "hashtags", "hook", "start", "end", "score")}
+    (folder / f"{clip['id']}.json").write_text(json.dumps(post, indent=1), encoding="utf-8")
+
+
+def _new_clip(job, c, o):
+    """The settings every newly found clip starts with."""
+    c.update(id=f"clip{len(job['clips']) + 1:02d}", style=o["style"], layout=o["layout"],
+             captions=o.get("captions", True), status="queued", version=0)
+    if o.get("look"):
+        c.update(look=o["look"], template=o.get("template", "") if o.get("template") != templates.AUTO_ID else "")
+    if o.get("hook_text"):        # the person's own big text, on every clip, in place of the AI's
+        c["hook"] = o["hook_text"]
+
+
 def can_cut(job, clip) -> bool:
     """A re-trim that needs nothing drawn again: only the start or end moved, inside the clip's wider drawing."""
     full = clip.get("full") or {}
@@ -984,8 +995,7 @@ def _cut_from_full(job, clip):
     meta = {"title": clip.get("title") or "", "description": clip.get("description") or "", "comment": clip.get("description") or ""}
     out = render.cut_clip(d / full["file"], d, clip["id"], clip["start"] - full["at"], clip["end"] - full["at"], meta)
     clip.update(out, status="done", version=clip.get("version", 0) + 1, error=None)
-    post = {k: clip[k] for k in ("title", "description", "hashtags", "hook", "start", "end", "score")}
-    (d / f"{clip['id']}.json").write_text(json.dumps(post, indent=1), encoding="utf-8")
+    _write_post(d, clip)
 
 
 def render_one(job, clip, words):
@@ -1150,7 +1160,7 @@ def layers_info(jid, cid) -> dict:
     camp = {**({"logo": {"pos": lg.get("pos"), "size": lg.get("size"), "box": lg.get("box"), "ext": Path(lg["path"]).suffix.lower()}} if lg else {}),
             **({"note": ex["note"], "note_box": ex.get("note_box")} if ex.get("note") else {})}
     return {"file": lay.get("file"), "hook_y": lay.get("hook_y"), "cap_y": lay.get("cap_y"), "words": lay.get("words") or [],
-            "words_made": lay.get("words") or [], "hook_edit": {}, "campaign": camp}
+            "campaign": camp}
 
 
 def studio_look(clip, lay) -> bool:
@@ -1179,11 +1189,7 @@ def studio_export(jid, cid, settings):
     if not clip:
         raise ValueError("That clip isn't there any more.")
     from . import clipstudio
-    st = dict(clip.get("studio") or {})
-    for k in clipstudio.SETTINGS:
-        st.pop(k, None)
-    st.update(clipstudio.clean(settings, clip))
-    clip["studio"] = st
+    clip["studio"] = clipstudio.replaced(clip, settings)
     clip["status"] = "rendering"
     clip.pop("studio_error", None)
     save(job)
@@ -1390,8 +1396,7 @@ def _render_one(job, clip, words):
             if clip.get("full"):           # an older wider drawing no longer matches: gone
                 (d / "clips" / clip.pop("full")["file"]).unlink(missing_ok=True)
         clip.update({"lead": 0, **out}, status="done", version=clip.get("version", 0) + 1, error=None)
-        post = {k: clip[k] for k in ("title", "description", "hashtags", "hook", "start", "end", "score")}
-        (d / "clips" / f"{clip['id']}.json").write_text(json.dumps(post, indent=1), encoding="utf-8")
+        _write_post(d / "clips", clip)
         if clip["version"] == 1:
             clip.setdefault("made_at", time.time())
             creators.log(job["creator"], f"Clip ready (score {clip['score']}): {clip['title'] or clip['hook']}")
@@ -1466,7 +1471,7 @@ def tidies_sources() -> bool:
     """May PeakCut tidy people's files by itself? Off unless PEAKCUT_TIDY=1: then whole videos are deleted once their
     clips are made (each clip keeps its own stretch), clip stretches sharper than 1080p are made 1080p after a few
     days, and leftover stream pieces of finished recordings are deleted. Off, nothing is ever deleted or re-encoded."""
-    return bool(getattr(config, "TIDY", False))
+    return bool(config.TIDY)
 
 
 def slim(job, audio=None, force=False) -> int:
@@ -1637,11 +1642,11 @@ def set_keep_hours(hours) -> int:
     return h
 
 
-def gone_at(job):
+def gone_at(job, here=None):
     """When this video's full file is deleted (seconds), or None: only with a time set in Storage, for a finished
     video that is still here and has clips (a video with none is left for "Clip anyway")."""
     h = keep_hours()
-    if not h or job.get("kind") == "live" or job.get("status") != "done" or not job.get("clips") or not _source_files(job):
+    if not h or job.get("kind") == "live" or job.get("status") != "done" or not job.get("clips") or not (_source_files(job) if here is None else here):
         return None
     base = float(job.get("done_at") or (float(job.get("created") or 0) + float(job.get("took") or 0)))
     return base + h * 3600
@@ -2033,16 +2038,12 @@ def _run_job(job):
         if fetch_model.state[speech]["doing"]:
             _set(job, stage=f"Waiting for the {fetch_model.label(speech)} speech model to finish downloading")
         fetch_model.ensure(speech, start=False)      # waits for a download already running, else says what to do
-    if forcing:
+    if forcing or resuming:
         try:
             words = json.loads((d / "words.json").read_text(encoding="utf-8"))
         except ValueError:
             words = []
     if resuming:
-        try:
-            words = json.loads((d / "words.json").read_text(encoding="utf-8"))
-        except ValueError:
-            words = []
         done_blocks = min(int(job.get("done_blocks", 0)), len(blocks)) if words else 0
         tokens, model = int((job.get("ai") or {}).get("tokens", 0)), (job.get("ai") or {}).get("model")
         if done_blocks < len(blocks):     # words past the last finished part are transcribed again
@@ -2130,13 +2131,8 @@ def _run_job(job):
                     keep.append(c)
             found = keep
         for c in found:
-            c.update(id=f"clip{len(job['clips']) + 1:02d}", start=round(c["start"] + shift, 2),
-                     end=round(c["end"] + shift, 2), style=o["style"], layout=o["layout"],
-                     captions=o.get("captions", True), status="queued", version=0)
-            if o.get("look"):
-                c.update(look=o["look"], template=o.get("template", "") if o.get("template") != templates.AUTO_ID else "")
-            if o.get("hook_text"):        # the person's own big text, on every clip, in place of the AI's
-                c["hook"] = o["hook_text"]
+            c.update(start=round(c["start"] + shift, 2), end=round(c["end"] + shift, 2))
+            _new_clip(job, c, o)
             if o.get("description_text"):  # ...and their own description, exactly as written
                 c["description"], c["fixed_description"] = o["description_text"], True
             else:                          # no description of their own: 3 to 5 fitting hashtags go at the end of the AI's
@@ -2161,12 +2157,7 @@ def _run_job(job):
                 continue
             taken.append(c)
         for c in sorted(taken, key=lambda c: c["start"]):
-            c.update(id=f"clip{len(job['clips']) + 1:02d}", style=o["style"], layout=o["layout"],
-                     captions=o.get("captions", True), status="queued", version=0)
-            if o.get("look"):
-                c.update(look=o["look"], template=o.get("template", "") if o.get("template") != templates.AUTO_ID else "")
-            if o.get("hook_text"):
-                c["hook"] = o["hook_text"]
+            _new_clip(job, c, o)
             job["clips"].append(c)
             futures.append((renders.submit(ctx.bind(make), c, list(words)), c))
         save(job)
@@ -2242,12 +2233,7 @@ def _cut_watched(job, found, got, speech, game, notes, t0):
         render_one(job, clip, mine)
 
     for c in found:
-        c.update(id=f"clip{len(job['clips']) + 1:02d}", style=o["style"], layout=o["layout"],
-                 captions=o.get("captions", True), status="queued", version=0)
-        if o.get("look"):
-            c.update(look=o["look"], template=o.get("template", "") if o.get("template") != templates.AUTO_ID else "")
-        if o.get("hook_text"):                  # the person's own big text, on every clip, in place of the AI's
-            c["hook"] = o["hook_text"]
+        _new_clip(job, c, o)
         if o.get("description_text"):           # ...and their own description, exactly as written
             c["description"], c["fixed_description"] = o["description_text"], True
         job["clips"].append(c)
@@ -2311,10 +2297,7 @@ def _worker(quick_only=False):
                 _run_job(job)
             else:
                 clip = next(c for c in job["clips"] if c["id"] == cid)
-                try:
-                    words = json.loads((Path(job["dir"]) / "words.json").read_text(encoding="utf-8"))
-                except (OSError, ValueError):
-                    words = []          # no transcript kept: the clip is made without one
+                words = saved_words(job["dir"])      # none kept: the clip is made without one
                 srcf = clip.get("src") or job.get("source_path") or ""
                 if (job.get("source") or {}).get("type") == "url" and not (srcf and Path(srcf).is_file()):
                     # its stretch of the video is not here (its first try failed, or the video was tidied away):
@@ -2425,10 +2408,7 @@ def add_range(jid, a, b, hook=""):
     if sum(1 for c in job["clips"] if c.get("status") in ("queued", "rendering")) >= 5:
         raise ValueError("5 clips of this video are being made already. Wait for one to finish.")
     o = job.get("options") or {}
-    try:
-        words = json.loads((d / "words.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        words = []
+    words = saved_words(d)
     text = " ".join(w["w"] for w in words if a <= w["s"] <= b)
     name = (" ".join(text.split()[:8]) + "…") if text.strip() else (job.get("title") or "Hand-made clip")
     heading = " ".join(str(hook or "").split())[:80]
@@ -2489,9 +2469,10 @@ def kept(job) -> dict:
     """What of a finished video can still be clipped, for its timeline: all of it ("whole": the video is here, or it
     is a link a clip can fetch its own part of), else only the stretches kept around its clips ("parts", seconds).
     "tidy": whole videos are deleted by themselves once their clips are made (PEAKCUT_TIDY=1)."""
-    whole = bool(_source_files(job)) or ((job.get("source") or {}).get("type") == "url" and not job.get("video_deleted"))
+    here = bool(_source_files(job))
+    whole = here or ((job.get("source") or {}).get("type") == "url" and not job.get("video_deleted"))
     parts = sorted([round(float(c["src_offset"]), 2), round(float(c.get("src_end") or c["end"]), 2)]
                    for c in job.get("clips", []) if c.get("src") and Path(c["src"]).is_file() and c.get("src_offset") is not None)
-    g = gone_at(job)
-    return {"whole": whole, "parts": parts, "here": bool(_source_files(job)), "tidy": tidies_sources(),
+    g = gone_at(job, here)
+    return {"whole": whole, "parts": parts, "here": here, "tidy": tidies_sources(),
             "until": round(g) if g else None}

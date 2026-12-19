@@ -417,7 +417,7 @@ flowchart LR
 | `watch_clips` | Gemini watches a YouTube video from its link and picks the moments |
 | `find_clips` | Picking moments from a block of a video's transcript and loudness |
 | `listen`, `fix_heard`, `word_times` | The AI hears a decided clip: exact cut, captions and word times from the sound |
-| `judge_transcript`, `judge_signals`, `find_live_clips` | The live judges |
+| `judge_transcript`, `judge_signals` | The live judges |
 | `review_buffer`, `check_buffer_clip` | The buffered quality review of a recording: a batch, then the moment picked |
 | `describe` | Hook, title and post text for a clip cut by hand |
 | `post_text` | A fresh title, description and hashtags for a finished clip |

@@ -74,13 +74,8 @@ def _frames(path: str | Path, count: int = MAX_FRAMES) -> np.ndarray:
 
 
 def _duration(path: str | Path) -> float:
-    try:
-        proc = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
-                               "-of", "default=nw=1:nk=1", str(path)],
-                              capture_output=True, text=True, timeout=60)
-        return float((proc.stdout or "").strip() or 0)
-    except Exception:  # noqa: BLE001
-        return 0.0
+    from .media import duration
+    return duration(path, 0.0, 60)
 
 
 def _profiles(frames: np.ndarray) -> tuple[np.ndarray, np.ndarray]:

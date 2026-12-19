@@ -584,6 +584,15 @@ def frames(video: Path, n: int = 12) -> list:
         return [f.read_bytes() for f in sorted(Path(t).glob("f*.jpg"))]
 
 
+def duration(path, fallback=0.0, timeout=30):
+    """How long a video or sound is, in seconds, or `fallback` when ffprobe can't say."""
+    try:
+        return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+                                    capture_output=True, text=True, timeout=timeout, creationflags=NO_WINDOW).stdout.strip())
+    except (ValueError, subprocess.SubprocessError, OSError):
+        return fallback
+
+
 def probe(path: Path) -> dict:
     out = run(["ffprobe", "-v", "error", "-print_format", "json", "-show_format", "-show_streams", str(path)])
     data = json.loads(out)

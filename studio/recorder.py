@@ -4,7 +4,6 @@ Started on its own (python -m studio.recorder, the "recorder" service in docker-
 when the app is updated, so a push never cuts a recording. It only runs ffmpeg commands the app writes into
 DATA/recorder/<job>.json (see studio/capture.py), in that recording's own buffer folder, and reports on each in
 <job>.state.json every couple of seconds. It knows nothing else about PeakCut, so it rarely needs updating."""
-import json
 import os
 import signal
 import subprocess
