@@ -524,12 +524,12 @@ def _health_bar(dur):
                 f"{shape}{{\\p0}}")
     red, dim = "552DFF", "50232B"                  # (blue, green, red)
     heart = " ".join(box(c * 13, r * 13, 13, 13) for r, row in enumerate(_BAR_HEART) for c, on in enumerate(row) if on == "#")
-    ev = [draw(0, dur, red, 122, 1294, heart)]
+    ev = [draw(0, dur, red, 178, 1294, heart)]
     for i in range(10):
         gone = dur if i == 0 else dur * (10 - i) / 10
-        ev.append(draw(0, gone, red, 235 + i * 62, 1312, box(0, 0, 52, 42)))
+        ev.append(draw(0, gone, red, 292 + i * 62, 1312, box(0, 0, 52, 42)))
         if i:
-            ev.append(draw(gone, dur, dim, 235 + i * 62, 1312, box(0, 0, 52, 42)))
+            ev.append(draw(gone, dur, dim, 292 + i * 62, 1312, box(0, 0, 52, 42)))
     return ev
 
 

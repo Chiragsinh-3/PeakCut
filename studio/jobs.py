@@ -1043,6 +1043,34 @@ def layers_ready(job, clip) -> bool:
     return bool(lay.get("file")) and lay.get("key") == layer_key(clip) and (Path(job["dir"]) / "clips" / lay["file"]).is_file()
 
 
+def unstretched(heard: list, spoken: list) -> list:
+    """The AI's words, without the stuck ones and the holes. The AI sometimes leaves speech out (a game's own
+    dialogue). The word before comes back many seconds long and stays on screen all that time, or nothing shows: the
+    speech model's own words are used for such a stretch. A stuck word it has nothing for is shown for a second."""
+    out, i = [], 0
+    while i < len(heard):
+        j = i
+        while j < len(heard) and heard[j]["e"] - heard[j]["s"] > 2:
+            j += 1
+        if j == i:
+            out.append(heard[i])
+            i += 1
+            continue
+        a, b = heard[i]["s"], heard[j - 1]["e"]
+        out += [w for w in spoken if a - 0.05 <= w["s"] < b - 0.05] or [dict(w, e=round(w["s"] + 1, 2)) for w in heard[i:j]]
+        i = j
+    filled, upto = [], None
+    for w in [*out, None]:       # a hole of 3 s or more where the speech model heard a sentence: its words go in
+        lo, hi = (upto or 0) + 0.3, w["s"] - 0.3 if w else float("inf")
+        if upto is not None and hi - lo > 2.4:
+            missed = [x for x in spoken if lo <= x["s"] and x["e"] <= hi]
+            filled += missed if len(missed) >= 4 else []          # fewer: more likely noise than speech
+        if w:
+            filled.append(w)
+            upto = w["e"]
+    return filled
+
+
 def _drawn_words(job, clip) -> list:
     """The caption words on a made clip, on the video's clock: translated, heard or tidied where they were kept."""
     a, b = clip["start"], clip["end"]
@@ -1052,12 +1080,13 @@ def _drawn_words(job, clip) -> list:
     if clip.get("trans_words") and tf[:2] == span[:2]:
         return inside(clip["trans_words"])
     heard = clip.get("heard")
+    f = Path(job["dir"]) / "words.json"
+    spoken = lambda: json.loads(f.read_text(encoding="utf-8")) if f.is_file() else []              # noqa: E731
     if heard and heard["a"] - 0.5 <= a and b <= heard["b"] + 0.5:
-        return inside(heard["words"])
+        return inside(unstretched(heard["words"], spoken()))
     if clip.get("fixed_words") and clip.get("fixed_for") == span:
         return inside(clip["fixed_words"])
-    f = Path(job["dir"]) / "words.json"
-    return inside(json.loads(f.read_text(encoding="utf-8"))) if f.is_file() else []
+    return inside(spoken())
 
 
 def _draw_layer(job, clip, progress=lambda p: None):
@@ -1286,7 +1315,7 @@ def _render_one(job, clip, words):
         if not caps:                           # a style without captions: no words, and no AI call for them
             raw = []
         elif _was_heard(clip):
-            raw = [w for w in heard["words"] if clip["start"] - 0.3 <= w["s"] < clip["end"]]   # what the AI heard
+            raw = [w for w in unstretched(heard["words"], words) if clip["start"] - 0.3 <= w["s"] < clip["end"]]   # what the AI heard
             if heard.get("raw") and raw:       # heard while the captions were off: proofread now, once
                 try:
                     usage.set_context(job.get("creator"), job.get("title") or "")

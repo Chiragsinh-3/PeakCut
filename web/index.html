@@ -6133,7 +6133,7 @@ function tplPrev(look, o = {}) {
   // the channel's mark: its logo where the style puts it and its line under the heading, placed as the clip places them
   const mk = look.mark;
   const mark = !mk ? "" : `<img src="/api/mark" alt="" style="position:absolute;z-index:3;left:${mk.box.x}%;top:${mk.box.y}%;width:${mk.box.w}%;transform:translate(-50%,-50%);image-rendering:pixelated">`
-    + (mk.bar ? `<div style="position:absolute;z-index:3;left:${(235 / 10.8).toFixed(2)}%;width:${(610 / 10.8).toFixed(2)}%;top:${pct(1312)};height:${pct(42)};background:repeating-linear-gradient(90deg,#FF2D55 0 8.5%,transparent 8.5% 10.2%)"></div>` : "")
+    + (mk.bar ? `<div style="position:absolute;z-index:3;left:${(292 / 10.8).toFixed(2)}%;width:${(610 / 10.8).toFixed(2)}%;top:${pct(1312)};height:${pct(42)};background:repeating-linear-gradient(90deg,#FF2D55 0 8.5%,transparent 8.5% 10.2%)"></div>` : "")
     + (mk.text ? `<div style="position:absolute;z-index:3;left:0;right:0;text-align:center;top:${pct(hookY + 120)};font:${tplPx(34)} 'pcf Poppins ExtraBold',sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000">${esc(mk.text)}</div>` : "");
   if (o.play) S.tplPlay[o.play] = look;
   const n = Math.max(1, Math.min(look.cap.per, 5)), group = o.play ? Math.floor(performance.now() / 1000 / TPL_STEP / n) : null;
